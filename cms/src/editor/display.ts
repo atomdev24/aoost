@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { GENERATED, selectionOf } from "./theme-gen";
+import { GENERATED_SELECT } from "./themes.generated";
 
 /*
  * Display settings for this browser. The floating toolbars (top bar islands, rail, zoom bar,
@@ -110,7 +110,7 @@ const SELECT: Record<EditorTheme, string> = {
   graphite: "#0a84ff",
   ink: "#6e8bff",
   paper: "#ff9a52",
-  ...Object.fromEntries(GENERATED.map((t) => [t.id, selectionOf(t)])),
+  ...GENERATED_SELECT,
 } as Record<EditorTheme, string>;
 export const frameThemeCss = (t: EditorTheme) => `:root{--ed-sel:${SELECT[t]}}`;
 

@@ -118,7 +118,7 @@ export function setSize(w: number, h: number) {
   const first = !state.size.w;
   set({ size: { w, h } });
   if (first && pendingFit) fitFrame(pendingFit);
-  else if (first && state.pageId && !loadPageBoard(state.pageId)) fit();
+  else if (first && state.pageId && !loadPageBoard(state.pageId)) autoFit();
   else if (first && state.pageId) checkRestored = true;
 }
 
@@ -171,7 +171,7 @@ export function openPage(pageId: string) {
         }),
   });
   if (pendingFit) fitFrame(pendingFit);
-  else if (!saved && state.size.w) fit();
+  else if (!saved && state.size.w) autoFit();
   else if (saved) checkRestored = true;
 }
 
@@ -180,7 +180,7 @@ export function setReady(bp: Breakpoint) {
   if (!state.ready[bp]) set({ ready: { ...state.ready, [bp]: true } });
   if (checkRestored && state.size.w) {
     checkRestored = false;
-    if (!viewShowsPage()) fit();
+    if (!viewShowsPage()) autoFit();
   }
 }
 
@@ -222,6 +222,25 @@ export const fit = () => {
   const v = fitAll([...allRects(), ...extraFitRects()], state.size.w - left - right, state.size.h, topDockRoom());
   setView({ ...v, x: v.x + left });
 };
+/**
+ * The view an automatic Fit chose (opening a page). Notes in the top dock and the version header
+ * line can arrive a moment later (they load after the board); while the view is still that one,
+ * Fit again so they don't cover the frames.
+ */
+let autoView: View | null = null;
+function autoFit() {
+  fit();
+  autoView = state.view;
+}
+export function refitIfUntouched() {
+  const v = autoView;
+  if (!v || !state.size.w) return;
+  if (v.x !== state.view.x || v.y !== state.view.y || v.zoom !== state.view.zoom) {
+    autoView = null;
+    return;
+  }
+  autoFit();
+}
 export const zoomTo = (zoom: number, px = state.size.w / 2, py = state.size.h / 2) => setView(zoomAt(state.view, clampZoom(zoom), px, py));
 export const zoomStep = (dir: 1 | -1) => zoomTo(stepZoom(state.view.zoom, dir));
 export const panBy = (dx: number, dy: number) => setView({ ...state.view, x: state.view.x + dx, y: state.view.y + dy });

@@ -813,7 +813,7 @@ html.ed-commenting #preview-frame {
   height: 26px; padding: 0 4px 0 12px; border-radius: 13px;
   background: color-mix(in srgb, var(--ed-attn) 18%, var(--ed-surface));
   border: 1px solid color-mix(in srgb, var(--ed-attn) 35%, transparent);
-  color: color-mix(in srgb, var(--ed-attn) 70%, var(--ed-on-solid));
+  color: color-mix(in srgb, var(--ed-attn) 70%, var(--ed-text));
   font: 500 12px/1 var(--ed-font, system-ui, sans-serif); white-space: nowrap;
 }
 .ed-demo-strip span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }

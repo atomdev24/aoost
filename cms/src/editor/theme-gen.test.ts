@@ -1,10 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { contrast, GENERATED, oklch, ramp, themesCss, tokens } from "./theme-gen";
+import { contrast, GENERATED, oklch, ramp, selectionTs, themesCss, tokens } from "./theme-gen";
 
 describe("generated themes", () => {
   it("the committed CSS matches the generator (run npx tsx scripts/make-themes.ts)", () => {
     expect(readFileSync(new URL("./themes.generated.css", import.meta.url), "utf8")).toBe(themesCss());
+    expect(readFileSync(new URL("./themes.generated.ts", import.meta.url), "utf8")).toBe(selectionTs());
   });
   it("OKLCH converts as expected", () => {
     expect(oklch(1, 0, 0)).toBe("#ffffff");

@@ -100,7 +100,9 @@
   --ed-variant: #bf5af2;
   --ed-variant-soft: rgba(191, 90, 242, 0.18);
   /* Menus and pop-ups hold words: dense "regular" glass (Apple), never the thin bar glass. */
-  --ed-menu-bg: var(--ed-panel-solid);
+  /* 97%: menus inside a glass bar can't blur what's under the bar (a backdrop can't see past its
+     glass parent), so the surface alone has to hide it. */
+  --ed-menu-bg: var(--ed-solid-bg);
   --ed-menu-backdrop: blur(30px) saturate(140%);
   color-scheme: dark;
 }

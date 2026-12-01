@@ -56,6 +56,26 @@ html[data-ed-theme="light"] {
   color-scheme: light;
 }
 .ed-theme-dot[data-theme="light"] { background: linear-gradient(135deg, #d6d7da 50%, #096acb 50%); }
+html[data-ed-theme="light"],
+html[data-ed-theme="light"] .Puck {
+  --puck-color-white: #ffffff;
+  --puck-color-black: #1a1b1c;
+  --puck-color-grey-01: #1a1b1c;
+  --puck-color-grey-02: #1a1b1c;
+  --puck-color-grey-03: #575859;
+  --puck-color-grey-04: #575859;
+  --puck-color-grey-08: #c6c7ca;
+  --puck-color-grey-09: #d6d7da;
+  --puck-color-grey-10: #dee0e2;
+  --puck-color-grey-11: #e6e8ea;
+  --puck-color-grey-12: #f5f7f9;
+  --puck-color-azure-10: color-mix(in srgb, var(--ed-accent) 16%, white);
+  --puck-color-azure-11: color-mix(in srgb, var(--ed-accent) 10%, white);
+  --puck-color-azure-12: color-mix(in srgb, var(--ed-accent) 6%, white);
+}
+html[data-ed-theme="light"] .Puck :is(input, textarea, select) {
+  color-scheme: light;
+}
 html[data-ed-theme="aerobotics"] {
   --ed-canvas: #09140f;
   --ed-dot: #1d2923;

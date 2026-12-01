@@ -14,7 +14,7 @@ import { LiveFrame } from "./LiveFrame";
 import { FrameStill } from "./FrameStill";
 import { startStills } from "./stills";
 import { countOverrides } from "./overrides";
-import { frameRects, getBoard, openPage, panBy, resetFramePositions, setFrameHidden, setFramePosition, setHeight, setInteracting, setSize, toggleFrameHidden, useBoard, visibleFrameRects } from "./store";
+import { frameRects, getBoard, openPage, panBy, refitIfUntouched, resetFramePositions, setFrameHidden, setFramePosition, setHeight, setInteracting, setSize, toggleFrameHidden, useBoard, visibleFrameRects } from "./store";
 import { FRAME_GAP, isVisible, shortLabels, slotRect } from "./viewport";
 import { onBoardWheel } from "./wheel";
 import { newVariant } from "../variants/actions";
@@ -103,6 +103,19 @@ export function Board() {
   useEffect(() => startStills(), []);
 
   useLayoutEffect(() => openPage(pageId), [pageId]);
+  // Notes that join the top dock, or the version header line, after the first Fit: Fit again if
+  // nobody has moved the board yet.
+  useEffect(() => {
+    const dock = document.getElementById("ed-dock-top");
+    const mo = new MutationObserver(() => refitIfUntouched());
+    if (dock) mo.observe(dock, { childList: true });
+    // The dock itself is made by its first note, and the header line is a part that loads later.
+    const timers = [800, 2500].map((ms) => setTimeout(() => refitIfUntouched(), ms));
+    return () => {
+      mo.disconnect();
+      timers.forEach(clearTimeout);
+    };
+  }, [pageId]);
 
   useEffect(() => {
     const el = host.current!;

@@ -101,6 +101,35 @@ export function tokens(t: ThemeInput): Record<string, string> {
 /** The frame selection colour (page frames are separate documents and get it as a rule). */
 export const selectionOf = (t: ThemeInput) => tokens(t)["--ed-accent"]!;
 
+/** The frame selection colours of the generated themes, as a small module the editor loads up front. */
+export function selectionTs(list: ThemeInput[] = GENERATED): string {
+  const rows = list.map((t) => `  ${t.id}: "${selectionOf(t)}",`).join("\n");
+  return `// Made by src/editor/theme-gen.ts (npx tsx scripts/make-themes.ts). Don't edit by hand.\nexport const GENERATED_SELECT: Record<string, string> = {\n${rows}\n};\n`;
+}
+
+/** Puck's own grey scale is flipped onto dark greys in editor.css; a light theme flips it back. */
+function puckLight(t: ThemeInput): string {
+  const n = ramp(t);
+  const v: Record<string, string> = {
+    white: "#ffffff",
+    black: n[11]!,
+    "grey-01": n[11]!,
+    "grey-02": n[11]!,
+    "grey-03": n[10]!,
+    "grey-04": n[10]!,
+    "grey-08": n[6]!,
+    "grey-09": n[5]!,
+    "grey-10": n[4]!,
+    "grey-11": n[3]!,
+    "grey-12": n[1]!,
+    "azure-10": "color-mix(in srgb, var(--ed-accent) 16%, white)",
+    "azure-11": "color-mix(in srgb, var(--ed-accent) 10%, white)",
+    "azure-12": "color-mix(in srgb, var(--ed-accent) 6%, white)",
+  };
+  const lines = Object.entries(v).map(([k, c]) => `  --puck-color-${k}: ${c};`);
+  return `html[data-ed-theme="${t.id}"],\nhtml[data-ed-theme="${t.id}"] .Puck {\n${lines.join("\n")}\n}\nhtml[data-ed-theme="${t.id}"] .Puck :is(input, textarea, select) {\n  color-scheme: light;\n}`;
+}
+
 /** The CSS for every generated theme. */
 export function themesCss(list: ThemeInput[] = GENERATED): string {
   const blocks = list.map((t) => {
@@ -108,7 +137,8 @@ export function themesCss(list: ThemeInput[] = GENERATED): string {
     if (t.mode === "light") lines.push("  color-scheme: light;");
     const k = tokens(t);
     const dot = `.ed-theme-dot[data-theme="${t.id}"] { background: linear-gradient(135deg, ${k["--ed-dot"]} 50%, ${k["--ed-accent"]} 50%); }`;
-    return `html[data-ed-theme="${t.id}"] {\n${lines.join("\n")}\n}\n${dot}`;
+    const puck = t.mode === "light" ? `\n${puckLight(t)}` : "";
+    return `html[data-ed-theme="${t.id}"] {\n${lines.join("\n")}\n}\n${dot}${puck}`;
   });
   return `/* Made by src/editor/theme-gen.ts (npx tsx scripts/make-themes.ts). Don't edit by hand. */\n${blocks.join("\n")}\n`;
 }

@@ -387,7 +387,7 @@ function MoreMenu({ canDiscard, onDiscard, onPreview }: { canDiscard: boolean; o
           <li role="presentation" className="ed-menu-head ed-desk-only">Panels</li>
           {PANEL_STYLES.map((p) => (
             <li role="none" key={p.id} className="ed-desk-only">
-              <button type="button" role="menuitemradio" aria-checked={panels === p.id} title={p.hint} onClick={() => setPanelStyle(p.id)}>
+              <button type="button" className="is-theme" role="menuitemradio" aria-checked={panels === p.id} title={p.hint} onClick={() => setPanelStyle(p.id)}>
                 {p.name}
                 {panels === p.id ? <span className="ed-menu-check" aria-hidden="true">✓</span> : null}
               </button>
