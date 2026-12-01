@@ -82,6 +82,8 @@
   --ed-layer-toast: 1100;
   /* Washes over the theme: light on dark themes, dark on light ones ("rgb(var(--ed-tint) / 0.08)"). */
   --ed-tint: 255 255 255;
+  /* The lit rim on floating glass (always light: it is light catching an edge). */
+  --ed-rim: 255 255 255;
   --ed-shade: 0 0 0;
   /* Words on a solid colour (a filled button, a red Delete, a green Live chip). */
   --ed-on-solid: #fff;

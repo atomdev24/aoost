@@ -1264,3 +1264,33 @@ select.ed-input option {
     transition-property: transform;
   }
 }
+
+/* Liquid glass v2 (round two): a lit rim on the floating bars, brightest top left where the light
+   comes from. Plain CSS, so Safari and Firefox get it too; Solid toolbars have none. */
+html:not(.ed-no-glass) :is(.ed-island, .ed-rail, .bd-zoombar, .ed-variant-band, .ed-phone-tabs)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: linear-gradient(140deg, rgb(var(--ed-rim) / 0.32), rgb(var(--ed-rim) / 0.05) 30%, transparent 55%, rgb(var(--ed-rim) / 0.12));
+  -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+/* The system asks for more contrast: solid bars and menus with a clear outline (Apple, Linear). */
+@media (prefers-contrast: more) {
+  html,
+  html[data-ed-theme] {
+    --ed-glass-bg: var(--ed-solid-bg);
+    --ed-glass-backdrop: none;
+    --ed-panel-backdrop: none;
+    --ed-menu-backdrop: none;
+    --ed-glass-border: 1px solid rgb(var(--ed-tint) / 0.45);
+    --ed-line: rgb(var(--ed-tint) / 0.24);
+  }
+  :is(.ed-island, .ed-rail, .bd-zoombar, .ed-variant-band, .ed-phone-tabs)::before {
+    display: none;
+  }
+}
