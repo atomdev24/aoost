@@ -106,7 +106,16 @@ export function Board() {
 
   useEffect(() => {
     const el = host.current!;
-    const ro = new ResizeObserver(() => setSize(el.clientWidth, el.clientHeight));
+    // When docked panels open or close the board's left edge moves; the view moves back by the
+    // same amount so the frames stay where they were on screen.
+    let lastLeft = el.getBoundingClientRect().left;
+    const ro = new ResizeObserver(() => {
+      const left = el.getBoundingClientRect().left;
+      const moved = left - lastLeft;
+      lastLeft = left;
+      setSize(el.clientWidth, el.clientHeight);
+      if (moved) panBy(-moved, 0);
+    });
     ro.observe(el);
     const wheel = (e: WheelEvent) => {
       const r = el.getBoundingClientRect();

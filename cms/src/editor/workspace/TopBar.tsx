@@ -25,7 +25,7 @@ import { PageSwitcher } from "./PageSwitcher";
 import { ToolGroup } from "./ToolGroup";
 import { openPalette } from "../commands/palette-store";
 import { openProblemLog, openReport } from "../problems";
-import { GLASS_STYLES, setGlassStyle, setTheme, THEMES, useGlassStyle, useTheme } from "../display";
+import { GLASS_STYLES, PANEL_STYLES, setGlassStyle, setPanelStyle, setTheme, THEMES, useGlassStyle, usePanelStyle, useTheme } from "../display";
 // Opened now and then: loads on first use.
 const DemoModal = lazy(() => import("../team/DemoModal").then((m) => ({ default: m.DemoModal })));
 const InsightsModal = lazy(() => import("../insights/InsightsModal").then((m) => ({ default: m.InsightsModal })));
@@ -288,6 +288,7 @@ function MoreMenu({ canDiscard, onDiscard, onPreview }: { canDiscard: boolean; o
   const [insightsOpen, setInsightsOpen] = useState(false);
   const glass = useGlassStyle();
   const theme = useTheme();
+  const panels = usePanelStyle();
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
@@ -379,6 +380,16 @@ function MoreMenu({ canDiscard, onDiscard, onPreview }: { canDiscard: boolean; o
                 <span className="ed-glass-dot" data-glass={g.id} aria-hidden="true" />
                 {g.name}
                 {glass === g.id ? <span className="ed-menu-check" aria-hidden="true">✓</span> : null}
+              </button>
+            </li>
+          ))}
+          <li role="separator" className="ed-menu-sep ed-desk-only" />
+          <li role="presentation" className="ed-menu-head ed-desk-only">Panels</li>
+          {PANEL_STYLES.map((p) => (
+            <li role="none" key={p.id} className="ed-desk-only">
+              <button type="button" role="menuitemradio" aria-checked={panels === p.id} title={p.hint} onClick={() => setPanelStyle(p.id)}>
+                {p.name}
+                {panels === p.id ? <span className="ed-menu-check" aria-hidden="true">✓</span> : null}
               </button>
             </li>
           ))}

@@ -1294,3 +1294,63 @@ html:not(.ed-no-glass) :is(.ed-island, .ed-rail, .bd-zoombar, .ed-variant-band, 
     display: none;
   }
 }
+
+/* Docked panels ("…" menu › Panels): the rail, the left panel and the inspector sit against the
+   window's sides under the top bar, and the board fills the space between them, so no panel ever
+   covers a frame (Figma UI3's docked panels). Phones keep their own layout. */
+@media (min-width: 900px) {
+  html.ed-docked .ed-shell > .bd {
+    left: 60px;
+    right: 284px;
+    width: auto;
+  }
+  html.ed-docked .ed-shell:has(.ed-flyout) > .bd {
+    left: 320px;
+  }
+  html.ed-docked .ed-rail,
+  html.ed-docked .ed-flyout,
+  html.ed-docked .ed-inspector,
+  html.ed-docked .ed-shell::after {
+    top: 58px;
+    bottom: 0;
+    max-height: none;
+    border-radius: 0;
+    box-shadow: none;
+    border: 0;
+    animation: none;
+  }
+  html.ed-docked .ed-rail {
+    left: 0;
+    border-right: 1px solid var(--ed-line);
+    border-top-right-radius: var(--ed-r-bar);
+  }
+  html.ed-docked .ed-rail::before {
+    display: none;
+  }
+  html.ed-docked .ed-flyout {
+    left: 60px;
+    border-right: 1px solid var(--ed-line);
+  }
+  html.ed-docked .ed-inspector {
+    right: 0;
+    border-left: 1px solid var(--ed-line);
+    border-top-left-radius: var(--ed-r-bar);
+  }
+  /* The inspector's place stays when nothing is selected, so the board doesn't jump. */
+  html.ed-docked .ed-shell::after {
+    content: "Select a block to see its settings";
+    position: absolute;
+    right: 0;
+    width: 284px;
+    box-sizing: border-box;
+    padding: 20px 16px;
+    background: var(--ed-panel-solid);
+    border-left: 1px solid var(--ed-line);
+    border-top-left-radius: var(--ed-r-bar);
+    color: var(--ed-hint);
+    font: var(--ed-fs-label) / 1.4 var(--ed-font);
+    /* Just under the inspector (chrome layer, 90 in workspace.css). */
+    z-index: calc(var(--ed-layer-chrome) - 11);
+    pointer-events: none;
+  }
+}

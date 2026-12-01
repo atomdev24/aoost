@@ -1,3 +1,4 @@
+import { panelStyle } from "../display";
 import { useSyncExternalStore } from "react";
 import type { Breakpoint } from "../../schema";
 import { activateBreakpoint } from "./bridge";
@@ -198,6 +199,8 @@ export const setExtraFitRects = (fn: () => Rect[], key = "refs") => {
 const extraFitRects = () => [...extraFits.values()].flatMap((fn) => fn());
 /** Room for the floating panels, from what is open rather than what has drawn yet (so the first fit is right). */
 function coveredEdges(): { left: number; right: number } {
+  // Docked panels sit beside the board, so they cover none of it.
+  if (panelStyle() === "docked" && state.size.w >= 700) return { left: 0, right: 0 };
   const rail = getRailState();
   // A rail dragged out onto the canvas (or to the right edge) doesn't cover the left edge.
   const side = !rail.pos ? "left" : rail.pos.x <= 12 ? "left" : typeof innerWidth === "number" && rail.pos.x >= innerWidth - 60 ? "right" : "none";
