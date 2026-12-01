@@ -54,6 +54,9 @@
   --ed-dur-press: 140ms;
   --ed-dur-fast: 120ms;
   --ed-dur: 180ms;
+  /* Menus and pop-ups hold words: dense "regular" glass (Apple), never the thin bar glass. */
+  --ed-menu-bg: var(--ed-panel-solid);
+  --ed-menu-backdrop: blur(30px) saturate(140%);
   color-scheme: dark;
 }
 /* Ink: near-black and cool. */

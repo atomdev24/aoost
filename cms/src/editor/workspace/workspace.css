@@ -193,9 +193,9 @@
   margin: 0;
   padding: 4px;
   list-style: none;
-  background: var(--ed-glass-bg);
-  -webkit-backdrop-filter: var(--ed-glass-backdrop);
-  backdrop-filter: var(--ed-glass-backdrop);
+  background: var(--ed-menu-bg);
+  -webkit-backdrop-filter: var(--ed-menu-backdrop);
+  backdrop-filter: var(--ed-menu-backdrop);
   border: var(--ed-glass-border);
   border-radius: var(--ed-glass-radius);
   box-shadow: var(--ed-glass-edge), var(--ed-glass-shadow);
@@ -283,9 +283,9 @@
   width: 300px;
   padding: 14px;
   border-radius: var(--ed-glass-radius);
-  background: var(--ed-glass-bg);
-  -webkit-backdrop-filter: var(--ed-glass-backdrop);
-  backdrop-filter: var(--ed-glass-backdrop);
+  background: var(--ed-menu-bg);
+  -webkit-backdrop-filter: var(--ed-menu-backdrop);
+  backdrop-filter: var(--ed-menu-backdrop);
   border: var(--ed-glass-border);
   box-shadow: var(--ed-glass-shadow);
 }
@@ -1369,9 +1369,9 @@
   z-index: 400;
   box-sizing: border-box;
   padding: 8px;
-  background: rgba(36, 36, 40, 0.82);
-  -webkit-backdrop-filter: var(--ed-glass-backdrop);
-  backdrop-filter: var(--ed-glass-backdrop);
+  background: var(--ed-menu-bg);
+  -webkit-backdrop-filter: var(--ed-menu-backdrop);
+  backdrop-filter: var(--ed-menu-backdrop);
   border: var(--ed-glass-border);
   border-radius: var(--ed-glass-radius);
   box-shadow: var(--ed-glass-edge), 0 12px 32px rgba(0, 0, 0, 0.45);
