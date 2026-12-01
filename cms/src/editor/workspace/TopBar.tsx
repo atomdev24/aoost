@@ -71,7 +71,14 @@ export function TopBar() {
   const canRedo = useEditor((s) => s.future.length > 0);
   const lastLabel = useEditor((s) => s.lastLabel);
   const live = useEditor((s) => s.live);
-  const bp = useEditor((s) => s.bp);
+  const realBp = useEditor((s) => s.bp);
+  // A size button lights up at once; the frame swap (Puck redraws the page at the new width,
+  // ~250 ms) follows on the next frame, so the press never feels stuck (speed, round two).
+  const [pendingBp, setPendingBp] = useState<Breakpoint | null>(null);
+  useEffect(() => {
+    if (pendingBp && pendingBp === realBp) setPendingBp(null);
+  }, [realBp, pendingBp]);
+  const bp = pendingBp ?? realBp;
   const hidden = useBoard((s) => s.hidden);
   const page = useEditor(currentPage);
   const returnPageId = useEditor((s) => s.returnPageId);
@@ -171,8 +178,15 @@ export function TopBar() {
               onClick={(e) => {
                 if (e.shiftKey) toggleFrameHidden(b);
                 else {
-                  setFrameHidden(b, false);
-                  activateBreakpoint(b);
+                  setPendingBp(b);
+                  requestAnimationFrame(() =>
+                    setTimeout(() => {
+                      setFrameHidden(b, false);
+                      activateBreakpoint(b);
+                      // Normally cleared when the editor reports the new size; this is a safety net.
+                      setTimeout(() => setPendingBp((p) => (p === b ? null : p)), 1000);
+                    }, 0),
+                  );
                 }
               }}
             >
