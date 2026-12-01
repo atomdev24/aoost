@@ -346,6 +346,7 @@ function MoreMenu({ canDiscard, onDiscard, onPreview }: { canDiscard: boolean; o
             <button
               type="button"
               role="menuitem"
+              data-danger
               disabled={!canDiscard}
               title={canDiscard ? "Throw away unpublished changes and reload what is live" : "Nothing to discard"}
               onClick={() => {

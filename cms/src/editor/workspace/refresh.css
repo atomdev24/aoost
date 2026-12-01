@@ -1239,3 +1239,28 @@ select.ed-input option {
     animation: none !important;
   }
 }
+
+/* Reach: a press in the strip at the window edge presses the bar's button beside it (ui/reach.ts). */
+.is-edge-press {
+  transform: scale(0.97);
+}
+/* Keys at the end of a menu row, as in the right-click menu. */
+.ed-menu-kbd {
+  margin-left: auto;
+  padding-left: 16px;
+  color: var(--ed-hint);
+  font: var(--ed-fs-hint) var(--ed-font);
+  letter-spacing: 0.04em;
+}
+/* Hover shows at once and leaves softly (Linear): the colour snaps on and fades out over the
+   element's own transition. Only the press scale keeps animating while hovered. */
+@media (hover: hover) {
+  .ed-tool-bp:hover,
+  .ed-tool:hover,
+  .ed-rail-btn:hover,
+  .ed-publish-btn:hover,
+  .ed-icon:hover,
+  .ed-btn:hover {
+    transition-property: transform;
+  }
+}
