@@ -12,7 +12,7 @@
   backdrop-filter: var(--ed-menu-backdrop);
   border: var(--ed-glass-border);
   border-radius: 10px;
-  box-shadow: var(--ed-glass-edge), 0 12px 32px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--ed-glass-edge), 0 12px 32px rgb(var(--ed-shade) / 0.45);
   color: var(--ed-text);
   font: 12px/1.4 var(--ed-font);
   letter-spacing: -0.01em;
@@ -74,7 +74,7 @@
 .ed-ctx button.is-danger:hover:not(:disabled),
 .ed-ctx button.is-danger:focus-visible {
   background: #d33a2f;
-  color: #fff;
+  color: var(--ed-on-solid);
 }
 .ed-ctx button:disabled {
   color: var(--ed-hint);

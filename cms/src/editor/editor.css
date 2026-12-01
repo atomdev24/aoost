@@ -20,16 +20,16 @@
   --ed-panel-solid: rgba(36, 36, 40, 0.94);
   --ed-panel-backdrop: blur(12px) saturate(140%);
   /* A faint bright top edge on floating glass. */
-  --ed-glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --ed-glass-edge: inset 0 1px 0 rgb(var(--ed-tint) / 0.1);
   --ed-glass-backdrop: blur(22px) saturate(170%);
-  --ed-glass-border: 1px solid rgba(255, 255, 255, 0.07);
+  --ed-glass-border: 1px solid rgb(var(--ed-tint) / 0.07);
   --ed-glass-radius: 12px;
-  --ed-glass-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --ed-glass-shadow: 0 8px 24px rgb(var(--ed-shade) / 0.35);
 
   --ed-panel: var(--ed-glass-bg);
   --ed-bar: var(--ed-glass-bg);
-  --ed-line: rgba(255, 255, 255, 0.07);
-  --ed-line-strong: rgba(255, 255, 255, 0.14);
+  --ed-line: rgb(var(--ed-tint) / 0.07);
+  --ed-line-strong: rgb(var(--ed-tint) / 0.14);
   --ed-text: #ececee;
   --ed-sub: #a1a1a8;
   --ed-hint: #8b8b93;
@@ -38,9 +38,9 @@
   --ed-accent-fill: #1a6fe0;
   --ed-on-accent: #fff;
   --ed-accent-soft: color-mix(in srgb, var(--ed-accent) 22%, transparent);
-  --ed-seg: rgba(255, 255, 255, 0.06);
-  --ed-seg-on: rgba(255, 255, 255, 0.14);
-  --ed-input: rgba(0, 0, 0, 0.25);
+  --ed-seg: rgb(var(--ed-tint) / 0.06);
+  --ed-seg-on: rgb(var(--ed-tint) / 0.14);
+  --ed-input: rgb(var(--ed-shade) / 0.25);
   --ed-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif;
   /* Older names used across the panels, mapped onto the tokens above. */
   --ed-bg: var(--ed-canvas);
@@ -54,6 +54,48 @@
   --ed-dur-press: 140ms;
   --ed-dur-fast: 120ms;
   --ed-dur: 180ms;
+  /* The UI kit (EDITOR-UI-RESEARCH.md, round two). New UI uses these names only; scripts/check-ui-kit.mjs
+     stops raw colours, font sizes, corners and stacking values from growing. */
+  --ed-fs-hint: 11px;
+  --ed-fs-label: 12px;
+  --ed-fs-field: 13px;
+  --ed-fs-panel: 15px;
+  --ed-fs-title: 20px;
+  --ed-r-chip: 4px;
+  --ed-r-row: 6px;
+  --ed-r-btn: 8px;
+  --ed-r-bar: 12px;
+  --ed-r-pill: 999px;
+  --ed-space-1: 4px;
+  --ed-space-2: 8px;
+  --ed-space-3: 12px;
+  --ed-space-4: 16px;
+  --ed-space-5: 24px;
+  --ed-space-6: 32px;
+  /* Six layers, bottom to top. */
+  --ed-layer-board: 0;
+  --ed-layer-frames: 10;
+  --ed-layer-chrome: 100;
+  --ed-layer-popup: 400;
+  --ed-layer-sheet: 1000;
+  --ed-layer-toast: 1100;
+  /* Washes over the theme: light on dark themes, dark on light ones ("rgb(var(--ed-tint) / 0.08)"). */
+  --ed-tint: 255 255 255;
+  --ed-shade: 0 0 0;
+  /* Words on a solid colour (a filled button, a red Delete, a green Live chip). */
+  --ed-on-solid: #fff;
+  /* Signals: live, attention, danger; and the variant purple. */
+  --ed-green: #30d158;
+  --ed-green-text: #5be37f;
+  --ed-green-soft: rgba(48, 209, 88, 0.16);
+  --ed-amber: #ff9f0a;
+  --ed-amber-text: #ffb340;
+  --ed-red: #ff453a;
+  --ed-red-text: #ff6961;
+  --ed-red-soft: rgba(255, 69, 58, 0.16);
+  --ed-variant-text: #e2b6f9;
+  --ed-variant: #bf5af2;
+  --ed-variant-soft: rgba(191, 90, 242, 0.18);
   /* Menus and pop-ups hold words: dense "regular" glass (Apple), never the thin bar glass. */
   --ed-menu-bg: var(--ed-panel-solid);
   --ed-menu-backdrop: blur(30px) saturate(140%);
@@ -408,7 +450,7 @@ body {
   flex: none;
   min-width: 34px;
   color: var(--ed-sub);
-  font-size: 11.5px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
