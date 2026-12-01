@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { GENERATED, selectionOf } from "./theme-gen";
 
 /*
  * Display settings for this browser. The floating toolbars (top bar islands, rail, zoom bar,
@@ -81,15 +82,19 @@ export const useGlassStyle = () =>
  * Colour theme for this browser: Graphite (default), Ink or Paper at night.
  * Set in the "…" menu and kept per browser, like the glass setting.
  */
-export type EditorTheme = "graphite" | "ink" | "paper";
+export type EditorTheme = "graphite" | "ink" | "paper" | "contrast" | "light" | "aerobotics";
 export const THEMES: { id: EditorTheme; name: string; hint: string }[] = [
   { id: "graphite", name: "Graphite", hint: "Neutral grey, blue highlights" },
   { id: "ink", name: "Ink", hint: "Near-black and cool" },
   { id: "paper", name: "Paper at night", hint: "Warm and monochrome" },
+  // Made from three inputs each (theme-gen.ts).
+  { id: "contrast", name: "High contrast", hint: "Brighter words and lines" },
+  { id: "light", name: "Light", hint: "For daytime and bright rooms" },
+  { id: "aerobotics", name: "Aerobotics", hint: "Green-black with a green accent" },
 ];
 const THEME_KEY = "aoost.theme";
 /** A saved value back to a theme; anything unknown is Graphite. */
-export const themeFrom = (v: unknown): EditorTheme => (v === "ink" || v === "paper" ? v : "graphite");
+export const themeFrom = (v: unknown): EditorTheme => (THEMES.some((t) => t.id === v) ? (v as EditorTheme) : "graphite");
 
 let theme: EditorTheme = (() => {
   try {
@@ -101,7 +106,12 @@ let theme: EditorTheme = (() => {
 export const currentTheme = () => theme;
 
 /** The selection colour inside page frames (they are separate documents, so they get it as a rule). */
-const SELECT: Record<EditorTheme, string> = { graphite: "#0a84ff", ink: "#6e8bff", paper: "#ff9a52" };
+const SELECT: Record<EditorTheme, string> = {
+  graphite: "#0a84ff",
+  ink: "#6e8bff",
+  paper: "#ff9a52",
+  ...Object.fromEntries(GENERATED.map((t) => [t.id, selectionOf(t)])),
+} as Record<EditorTheme, string>;
 export const frameThemeCss = (t: EditorTheme) => `:root{--ed-sel:${SELECT[t]}}`;
 
 /** Mark a document with the theme. Page frames are documents of their own and get it too. */

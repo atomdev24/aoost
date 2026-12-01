@@ -21,7 +21,8 @@ export function count(css) {
   return { colours, fonts, radii, layers };
 }
 
-const files = globSync("src/editor/**/*.css", { cwd: root }).sort();
+// Generated theme lists (theme-gen.ts) are colour lists by design.
+const files = globSync("src/editor/**/*.css", { cwd: root }).filter((f) => !f.endsWith(".generated.css")).sort();
 const now = {};
 for (const f of files) now[f] = count(readFileSync(join(root, f), "utf8"));
 
