@@ -68,7 +68,7 @@ Before more features: the basics people touch all day. In order:
    notifications for mentions and Claude; no offline editing yet.
 4. **Microsoft Clarity** with cookie consent, and an insights view in the editor (the demo shows
    aoost.com's own numbers). ✓ built (EDITOR-INSIGHTS.md).
-5. **UI research** — ten rules from the best tools, boards on the Design canvas (EDITOR-UI-RESEARCH.md). Round two (1 Dec): UI kit, reach, themes from three inputs incl. Light, liquid glass v2, docked panels.
+5. **UI research** — ten rules from the best tools, boards on the Design canvas (EDITOR-UI-RESEARCH.md). Round two (1 Dec): UI kit, reach, themes from three inputs incl. Light, liquid glass v2, docked panels. Try-outs (2 Dec, EDITOR-TRYOUTS.md): radial menu on Q, marks on others' edits; keep or drop after living with them.
    Step 1 (colour list, Graphite default, Ink and Paper at night in the "…" menu) ✓ built; step 2 motion kit ✓ built
    (by Gemini); step 3 glass tidy ✓ built; next safe sub-menus.
 6. Later (kept, not now): **AI attention preview** (predicted heatmaps before publishing).

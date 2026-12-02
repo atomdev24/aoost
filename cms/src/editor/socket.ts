@@ -1,6 +1,7 @@
 import { agentSaid } from "./agent/store";
 import { noteProblem } from "./problems";
 import type { ClientMessage, ServerMessage } from "../model/protocol";
+import { editedNodeIds } from "../model/edited-nodes";
 import { api } from "./api";
 import { applyRemote, getState, hasUnsavedChanges, replaceSite, setClientId, setLive, setUnpublished, subscribe } from "./store";
 
@@ -72,6 +73,8 @@ function handle(msg: ServerMessage) {
     case "ops": {
       lastVersion = msg.version;
       if (msg.origin === getState().clientId) break;
+      // Another window's save carries whole pages: work out which blocks it touched (Claude says so itself).
+      if (msg.origin !== "sync" && msg.origin !== "demo-reset") msg.changedNodeIds ??= editedNodeIds(getState().site, msg.ops);
       if (msg.origin === "sync") {
         applyRemote(msg.ops, msg.summary ?? "Updated from the live site", msg.changedNodeIds);
         break;
