@@ -293,8 +293,17 @@ function MoreMenu({ canDiscard, onDiscard, onPreview }: { canDiscard: boolean; o
   useEffect(() => {
     if (!open) return;
     const close = (e: MouseEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
+    // A press inside a page frame happens in another document; the window losing focus tells us.
+    const blur = () => setTimeout(() => document.activeElement?.tagName === "IFRAME" && setOpen(false));
+    const key = (e: KeyboardEvent) => e.key === "Escape" && (e.stopPropagation(), setOpen(false));
     document.addEventListener("pointerdown", close);
-    return () => document.removeEventListener("pointerdown", close);
+    document.addEventListener("keydown", key, true);
+    addEventListener("blur", blur);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", key, true);
+      removeEventListener("blur", blur);
+    };
   }, [open]);
   return (
     <div className="ed-more" ref={box}>

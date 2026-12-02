@@ -14,7 +14,7 @@ import { LiveFrame } from "./LiveFrame";
 import { FrameStill } from "./FrameStill";
 import { startStills } from "./stills";
 import { countOverrides } from "./overrides";
-import { frameRects, getBoard, openPage, panBy, refitIfUntouched, resetFramePositions, setFrameHidden, setFramePosition, setHeight, setInteracting, setSize, toggleFrameHidden, useBoard, visibleFrameRects } from "./store";
+import { frameRects, getBoard, openPage, panBy, refitIfUntouched, stopAutoFit, resetFramePositions, setFrameHidden, setFramePosition, setHeight, setInteracting, setSize, toggleFrameHidden, useBoard, visibleFrameRects } from "./store";
 import { FRAME_GAP, isVisible, shortLabels, slotRect } from "./viewport";
 import { onBoardWheel } from "./wheel";
 import { newVariant } from "../variants/actions";
@@ -111,9 +111,14 @@ export function Board() {
     if (dock) mo.observe(dock, { childList: true });
     // The dock itself is made by its first note, and the header line is a part that loads later.
     const timers = [800, 2500].map((ms) => setTimeout(() => refitIfUntouched(), ms));
+    // Never move the board once someone has started working on it.
+    const stop = () => stopAutoFit();
+    const events = ["pointerdown", "keydown", "wheel"] as const;
+    events.forEach((t) => addEventListener(t, stop, { capture: true, passive: true }));
     return () => {
       mo.disconnect();
       timers.forEach(clearTimeout);
+      events.forEach((t) => removeEventListener(t, stop, { capture: true }));
     };
   }, [pageId]);
 

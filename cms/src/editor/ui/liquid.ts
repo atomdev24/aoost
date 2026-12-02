@@ -148,13 +148,20 @@ export function startLiquid(doc: Document): () => void {
     image.setAttribute("y", "0");
     image.setAttribute("preserveAspectRatio", "none");
     image.setAttribute("result", "map");
+    // Frost first, inside the filter: Chrome drops any blur() written after url() in backdrop-filter,
+    // which left the bars see-through over bright pages.
+    const frost = doc.createElementNS(SVG_NS, "feGaussianBlur");
+    frost.setAttribute("in", "SourceGraphic");
+    frost.setAttribute("stdDeviation", "10");
+    frost.setAttribute("edgeMode", "duplicate");
+    frost.setAttribute("result", "frost");
     const shift = doc.createElementNS(SVG_NS, "feDisplacementMap");
-    shift.setAttribute("in", "SourceGraphic");
+    shift.setAttribute("in", "frost");
     shift.setAttribute("in2", "map");
     shift.setAttribute("scale", String(scale));
     shift.setAttribute("xChannelSelector", "R");
     shift.setAttribute("yChannelSelector", "G");
-    filter.append(image, shift);
+    filter.append(image, frost, shift);
     svg.appendChild(filter);
     attached.set(el, { image, size: "" });
     (el as HTMLElement).style.setProperty("--ed-liquid-filter", `url(#${id}) saturate(160%)`);

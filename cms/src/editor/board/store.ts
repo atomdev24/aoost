@@ -232,6 +232,10 @@ function autoFit() {
   fit();
   autoView = state.view;
 }
+/** Someone has started working (a press, a key, a scroll): the view is theirs now, no more automatic Fit. */
+export function stopAutoFit() {
+  autoView = null;
+}
 export function refitIfUntouched() {
   const v = autoView;
   if (!v || !state.size.w) return;
