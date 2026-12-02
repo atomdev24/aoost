@@ -74,6 +74,11 @@ export const raiseRef = (id: string) => {
   const i = state.items.findIndex((r) => r.id === id);
   if (i >= 0 && i < state.items.length - 1) update((items) => [...items.filter((r) => r.id !== id), items[i]!]);
 };
+/** Send a reference to the back (first drawn = under the others). */
+export const lowerRef = (id: string) => {
+  const i = state.items.findIndex((r) => r.id === id);
+  if (i > 0) update((items) => [items[i]!, ...items.filter((r) => r.id !== id)]);
+};
 export const removeRef = (id: string) => {
   update((items) => items.filter((r) => r.id !== id));
   if (state.selected === id) set({ selected: null });
