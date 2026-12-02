@@ -7,6 +7,8 @@ import { mediaUsage } from "../media-usage";
 import { useEditor } from "../store";
 import { DEMO } from "../demo";
 import { DemoLocked } from "../demo/DemoLock";
+import { openRowsMenu } from "../menu/context-store";
+import { runRow, SEP, type Row } from "../menu/rows";
 import { tagName, versionCounts, versionKey } from "./media-names";
 
 const KIND_FILTER: Record<MediaKind, (item: MediaItem) => boolean> = {
@@ -107,6 +109,33 @@ export function MediaLibrary({ kind = "any", onPick, compact }: { kind?: MediaKi
       (!q || i.name.toLowerCase().includes(q)),
   );
 
+  const copyUrl = (item: MediaItem) => {
+    void navigator.clipboard?.writeText(item.url);
+    setCopied(item.key);
+    setTimeout(() => setCopied(null), 1200);
+  };
+  const toggleDemo = (item: MediaItem) =>
+    setDemoPick(item.key, !inDemo.has(item.key))
+      .then((k) => setInDemo(new Set(k)))
+      .catch((err: Error) => setError(err.message));
+  const removeItem = (item: MediaItem) => {
+    const used = usage.get(item.url) ?? [];
+    if (!window.confirm(`Delete ${item.name}?${used.length ? ` It is used on ${used.join(", ")}, which will show a broken image.` : ""}`)) return;
+    deleteMedia(item.key)
+      .then(() => setItems((prev) => (prev ?? []).filter((x) => x.key !== item.key)))
+      .catch((err: Error) => setError(err.message));
+  };
+  /** A right-click on a picture or file: the tile's buttons as a menu. */
+  const itemRows = (item: MediaItem): Row[] => [
+    ...(onPick ? [runRow(`Use ${item.kind === "video" ? "this video" : item.kind === "image" ? "this picture" : "this file"}`, () => onPick(item)), SEP] : []),
+    runRow("Copy URL", () => copyUrl(item)),
+    runRow("Open in a new tab", () => void window.open(item.url, "_blank", "noopener")),
+    ...(!DEMO && item.kind === "image" ? [runRow("Use in the demo", () => void toggleDemo(item), { checked: inDemo.has(item.key) })] : []),
+    SEP,
+    runRow("Delete from the library…", () => removeItem(item), { danger: true }),
+  ];
+  const menuFor = (item: MediaItem) => (e: React.MouseEvent) => openRowsMenu(e, item.name, itemRows(item));
+
   const tools = (item: MediaItem) => (
     <span className="ed-asset-tools">
       {!DEMO && item.kind === "image" ? (
@@ -118,9 +147,7 @@ export function MediaLibrary({ kind = "any", onPick, compact }: { kind?: MediaKi
           title={inDemo.has(item.key) ? "In the demo's library · click to take it out" : "Use in the demo's library"}
           onClick={(e) => {
             e.stopPropagation();
-            setDemoPick(item.key, !inDemo.has(item.key))
-              .then((k) => setInDemo(new Set(k)))
-              .catch((err: Error) => setError(err.message));
+            void toggleDemo(item);
           }}
         >
           Demo
@@ -133,9 +160,7 @@ export function MediaLibrary({ kind = "any", onPick, compact }: { kind?: MediaKi
         title="Copy URL"
         onClick={(e) => {
           e.stopPropagation();
-          void navigator.clipboard?.writeText(item.url);
-          setCopied(item.key);
-          setTimeout(() => setCopied(null), 1200);
+          copyUrl(item);
         }}
       >
         {copied === item.key ? "✓" : "⧉"}
@@ -147,11 +172,7 @@ export function MediaLibrary({ kind = "any", onPick, compact }: { kind?: MediaKi
         title="Delete from the library"
         onClick={(e) => {
           e.stopPropagation();
-          const used = usage.get(item.url) ?? [];
-          if (!window.confirm(`Delete ${item.name}?${used.length ? ` It is used on ${used.join(", ")}, which will show a broken image.` : ""}`)) return;
-          deleteMedia(item.key)
-            .then(() => setItems((prev) => (prev ?? []).filter((x) => x.key !== item.key)))
-            .catch((err: Error) => setError(err.message));
+          removeItem(item);
         }}
       >
         ×
@@ -255,7 +276,7 @@ export function MediaLibrary({ kind = "any", onPick, compact }: { kind?: MediaKi
             const used = usage.get(item.url) ?? [];
             return (
               <li key={item.key} className="ed-masonry-item" data-used={used.length ? "true" : "false"}>
-                <button type="button" className="ed-masonry-tile" draggable onDragStart={dragStart(item)} onClick={() => onPick?.(item)} title={`${item.name}${used.length ? ` · used on ${used.join(", ")}` : " · not used"}${onPick ? "" : " · drag onto the page"}`} aria-label={onPick ? `Use ${item.name}` : item.name}>
+                <button type="button" className="ed-masonry-tile" draggable onContextMenu={menuFor(item)} onDragStart={dragStart(item)} onClick={() => onPick?.(item)} title={`${item.name}${used.length ? ` · used on ${used.join(", ")}` : " · not used"}${onPick ? "" : " · drag onto the page"}`} aria-label={onPick ? `Use ${item.name}` : item.name}>
                   <span className="ed-masonry-media" style={item.width && item.height ? { aspectRatio: `${item.width} / ${item.height}` } : undefined}>
                     {preview(item)}
                     {item.kind === "video" ? <span className="ed-play" aria-hidden="true">▶</span> : null}
@@ -279,7 +300,7 @@ export function MediaLibrary({ kind = "any", onPick, compact }: { kind?: MediaKi
             const used = usage.get(item.url) ?? [];
             return (
               <li key={item.key} data-used={used.length ? "true" : "false"}>
-                <button type="button" className="ed-medialist-row" draggable onDragStart={dragStart(item)} onClick={() => onPick?.(item)} aria-label={onPick ? `Use ${item.name}` : item.name}>
+                <button type="button" className="ed-medialist-row" draggable onContextMenu={menuFor(item)} onDragStart={dragStart(item)} onClick={() => onPick?.(item)} aria-label={onPick ? `Use ${item.name}` : item.name}>
                   <span className="ed-medialist-thumb">
                     {item.kind === "video" ? <VideoThumb item={item} /> : preview(item, 96)}
                     {used.length ? <span className="ed-used-dot" role="img" aria-label="Used" /> : null}

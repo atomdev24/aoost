@@ -548,3 +548,8 @@ body.ed-hide-comments .ed-cmt-pin:not(.is-draft):not(.is-open) {
     animation: none;
   }
 }
+.bd-menu-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--ed-line);
+}
