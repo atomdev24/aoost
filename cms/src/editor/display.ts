@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { GENERATED_SELECT } from "./themes.generated";
 
 /*
  * Display settings for this browser. The floating toolbars (top bar islands, rail, zoom bar,
@@ -81,15 +82,19 @@ export const useGlassStyle = () =>
  * Colour theme for this browser: Graphite (default), Ink or Paper at night.
  * Set in the "…" menu and kept per browser, like the glass setting.
  */
-export type EditorTheme = "graphite" | "ink" | "paper";
+export type EditorTheme = "graphite" | "ink" | "paper" | "contrast" | "light" | "aerobotics";
 export const THEMES: { id: EditorTheme; name: string; hint: string }[] = [
   { id: "graphite", name: "Graphite", hint: "Neutral grey, blue highlights" },
   { id: "ink", name: "Ink", hint: "Near-black and cool" },
   { id: "paper", name: "Paper at night", hint: "Warm and monochrome" },
+  // Made from three inputs each (theme-gen.ts).
+  { id: "contrast", name: "High contrast", hint: "Brighter words and lines" },
+  { id: "light", name: "Light", hint: "For daytime and bright rooms" },
+  { id: "aerobotics", name: "Aerobotics", hint: "Green-black with a green accent" },
 ];
 const THEME_KEY = "aoost.theme";
 /** A saved value back to a theme; anything unknown is Graphite. */
-export const themeFrom = (v: unknown): EditorTheme => (v === "ink" || v === "paper" ? v : "graphite");
+export const themeFrom = (v: unknown): EditorTheme => (THEMES.some((t) => t.id === v) ? (v as EditorTheme) : "graphite");
 
 let theme: EditorTheme = (() => {
   try {
@@ -101,7 +106,12 @@ let theme: EditorTheme = (() => {
 export const currentTheme = () => theme;
 
 /** The selection colour inside page frames (they are separate documents, so they get it as a rule). */
-const SELECT: Record<EditorTheme, string> = { graphite: "#0a84ff", ink: "#6e8bff", paper: "#ff9a52" };
+const SELECT: Record<EditorTheme, string> = {
+  graphite: "#0a84ff",
+  ink: "#6e8bff",
+  paper: "#ff9a52",
+  ...GENERATED_SELECT,
+} as Record<EditorTheme, string>;
 export const frameThemeCss = (t: EditorTheme) => `:root{--ed-sel:${SELECT[t]}}`;
 
 /** Mark a document with the theme. Page frames are documents of their own and get it too. */
@@ -136,4 +146,45 @@ export const useTheme = () =>
 export function startDisplay() {
   apply();
   applyTheme();
+  applyPanels();
 }
+
+/*
+ * Panels: floating over the board (default) or docked to the window's sides like Figma's
+ * panels, where the board sits between them and nothing covers the frames. Kept per browser.
+ * Phones keep their own layout either way.
+ */
+export type PanelStyle = "floating" | "docked";
+export const PANEL_STYLES: { id: PanelStyle; name: string; hint: string }[] = [
+  { id: "floating", name: "Floating", hint: "Panels float over the board" },
+  { id: "docked", name: "Docked to the sides", hint: "Panels sit beside the board, like Figma" },
+];
+const PANEL_KEY = "aoost.panels";
+export const panelStyleFrom = (v: unknown): PanelStyle => (v === "docked" ? "docked" : "floating");
+let panels: PanelStyle = (() => {
+  try {
+    return panelStyleFrom(localStorage.getItem(PANEL_KEY));
+  } catch {
+    return "floating";
+  }
+})();
+export const panelStyle = () => panels;
+const applyPanels = () => document.documentElement.classList.toggle("ed-docked", panels === "docked");
+export function setPanelStyle(next: PanelStyle) {
+  panels = panelStyleFrom(next);
+  try {
+    localStorage.setItem(PANEL_KEY, panels);
+  } catch {
+    /* storage blocked: still applies for this visit */
+  }
+  applyPanels();
+  listeners.forEach((l) => l());
+}
+export const usePanelStyle = () =>
+  useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => void listeners.delete(l);
+    },
+    () => panels,
+  );

@@ -1,0 +1,110 @@
+{
+  "src/editor/board/board.css": {
+    "colours": 3,
+    "fonts": 4,
+    "radii": 10,
+    "layers": 6
+  },
+  "src/editor/commands/palette.css": {
+    "colours": 3,
+    "fonts": 2,
+    "radii": 2,
+    "layers": 1
+  },
+  "src/editor/editor.css": {
+    "colours": 33,
+    "fonts": 3,
+    "radii": 14,
+    "layers": 1
+  },
+  "src/editor/insights/insights.css": {
+    "colours": 0,
+    "fonts": 1,
+    "radii": 2,
+    "layers": 0
+  },
+  "src/editor/menu/context-menu.css": {
+    "colours": 2,
+    "fonts": 1,
+    "radii": 1,
+    "layers": 1
+  },
+  "src/editor/play/play.css": {
+    "colours": 7,
+    "fonts": 0,
+    "radii": 2,
+    "layers": 1
+  },
+  "src/editor/quick.css": {
+    "colours": 0,
+    "fonts": 3,
+    "radii": 0,
+    "layers": 1
+  },
+  "src/editor/rich/rich.css": {
+    "colours": 0,
+    "fonts": 2,
+    "radii": 2,
+    "layers": 1
+  },
+  "src/editor/templates/templates.css": {
+    "colours": 1,
+    "fonts": 1,
+    "radii": 2,
+    "layers": 1
+  },
+  "src/editor/ui/liquid.css": {
+    "colours": 0,
+    "fonts": 0,
+    "radii": 0,
+    "layers": 0
+  },
+  "src/editor/ui/tooltip.css": {
+    "colours": 0,
+    "fonts": 0,
+    "radii": 0,
+    "layers": 1
+  },
+  "src/editor/ui/uploads.css": {
+    "colours": 4,
+    "fonts": 0,
+    "radii": 4,
+    "layers": 2
+  },
+  "src/editor/ui/wire-thumb.css": {
+    "colours": 9,
+    "fonts": 0,
+    "radii": 6,
+    "layers": 0
+  },
+  "src/editor/variants/variants.css": {
+    "colours": 8,
+    "fonts": 3,
+    "radii": 8,
+    "layers": 5
+  },
+  "src/editor/workspace/phone.css": {
+    "colours": 4,
+    "fonts": 4,
+    "radii": 4,
+    "layers": 4
+  },
+  "src/editor/workspace/refresh.css": {
+    "colours": 71,
+    "fonts": 4,
+    "radii": 27,
+    "layers": 9
+  },
+  "src/editor/workspace/workspace.css": {
+    "colours": 43,
+    "fonts": 6,
+    "radii": 39,
+    "layers": 21
+  },
+  "src/editor/writer/writer.css": {
+    "colours": 7,
+    "fonts": 1,
+    "radii": 0,
+    "layers": 1
+  }
+}

@@ -7,19 +7,16 @@
   margin: 0;
   padding: 4px;
   list-style: none;
-  background: rgba(36, 36, 40, 0.86);
-  -webkit-backdrop-filter: var(--ed-glass-backdrop);
-  backdrop-filter: var(--ed-glass-backdrop);
+  background: var(--ed-menu-bg);
+  -webkit-backdrop-filter: var(--ed-menu-backdrop);
+  backdrop-filter: var(--ed-menu-backdrop);
   border: var(--ed-glass-border);
   border-radius: 10px;
-  box-shadow: var(--ed-glass-edge), 0 12px 32px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--ed-glass-edge), 0 12px 32px rgb(var(--ed-shade) / 0.45);
   color: var(--ed-text);
   font: 12px/1.4 var(--ed-font);
   letter-spacing: -0.01em;
   animation: ed-ctx-in var(--ed-dur-fast, 120ms) var(--ed-ease-out);
-}
-html.ed-no-glass .ed-ctx {
-  background: var(--ed-panel-solid, #232326);
 }
 @keyframes ed-ctx-in {
   from {
@@ -77,7 +74,7 @@ html.ed-no-glass .ed-ctx {
 .ed-ctx button.is-danger:hover:not(:disabled),
 .ed-ctx button.is-danger:focus-visible {
   background: #d33a2f;
-  color: #fff;
+  color: var(--ed-on-solid);
 }
 .ed-ctx button:disabled {
   color: var(--ed-hint);

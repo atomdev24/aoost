@@ -80,6 +80,10 @@ export function ContextMenuHost() {
 }
 
 type Pt = { x: number; y: number };
+/** Space between the pointer and a menu that opened upwards. */
+const UP_GAP = 6;
+/** A destructive row (Delete) ignores presses this long after the menu opens. */
+const DANGER_WAIT = 350;
 /** Is p inside the triangle a-b-c? */
 const inTriangle = (p: Pt, a: Pt, b: Pt, c: Pt) => {
   const s = (p1: Pt, p2: Pt, p3: Pt) => (p1.x - p3.x) * (p2.y - p3.y) - (p2.x - p3.x) * (p1.y - p3.y);
@@ -91,21 +95,27 @@ const inTriangle = (p: Pt, a: Pt, b: Pt, c: Pt) => {
 
 function Menu({ rows, x, y, label, onDone, root, side = "right", onBack }: { rows: Row[]; x: number; y: number; label: string; onDone: () => void; root?: boolean; side?: "right" | "left"; onBack?: () => void }) {
   const ref = useRef<HTMLUListElement>(null);
-  const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
+  const [pos, setPos] = useState<{ left: number; top: number; origin: string } | null>(null);
+  // When it opened: a destructive row ignores presses for a moment, so a slip can't delete.
+  const openedAt = useRef(performance.now());
   const [open, setOpen] = useState<number | null>(null);
   const [subAt, setSubAt] = useState<{ x: number; y: number; side: "right" | "left" } | null>(null);
   const subRef = useRef<HTMLUListElement | null>(null);
   const last = useRef<Pt | null>(null);
   const pending = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  // Stay inside the window: a root menu flips up/left at the edges; a sub-menu flips to the other side.
+  // Stay inside the window: a root menu flips up/left at the edges (up, it keeps a small gap above
+  // the pointer so the last row, Delete, isn't under it); a sub-menu flips to the other side.
+  // It grows out of the pointer: the transform origin is where the pointer sits.
   useLayoutEffect(() => {
     const el = ref.current!;
     const w = el.offsetWidth;
     const h = el.offsetHeight;
     const left = side === "left" ? x - w : x + w > innerWidth - 8 ? (root ? Math.max(8, x - w) : x) : x;
-    const top = y + h > innerHeight - 8 ? Math.max(8, root ? y - h : innerHeight - h - 8) : y;
-    setPos({ left, top });
+    const top = y + h > innerHeight - 8 ? Math.max(8, root ? y - h - UP_GAP : innerHeight - h - 8) : y;
+    const ox = Math.min(w, Math.max(0, x - left));
+    const oy = Math.min(h, Math.max(0, y - top));
+    setPos({ left, top, origin: `${Math.round(ox)}px ${Math.round(oy)}px` });
     if (root) el.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus({ preventScroll: true });
   }, [x, y, side, root]);
 
@@ -156,6 +166,7 @@ function Menu({ rows, x, y, label, onDone, root, side = "right", onBack }: { row
 
   const run = (r: Row, i: number, el: HTMLElement) => {
     if (!enabled(r)) return;
+    if (r.kind === "action" && r.danger && performance.now() - openedAt.current < DANGER_WAIT) return;
     if (r.kind === "sub") return openSub(i, el);
     onDone();
     if (r.kind === "action") runAction(r.id);
@@ -187,7 +198,7 @@ function Menu({ rows, x, y, label, onDone, root, side = "right", onBack }: { row
         className={`ed-ctx${root ? " is-root" : ""}`}
         role="menu"
         aria-label={label}
-        style={{ left: pos?.left ?? -9999, top: pos?.top ?? -9999, transformOrigin: side === "left" ? "top right" : "top left" }}
+        style={{ left: pos?.left ?? -9999, top: pos?.top ?? -9999, transformOrigin: pos?.origin ?? (side === "left" ? "top right" : "top left") }}
         onKeyDown={keys}
         onContextMenu={(e) => e.preventDefault()}
       >

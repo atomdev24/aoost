@@ -43,7 +43,7 @@
   height: 6px;
   margin-top: 1px;
   border-radius: 3px;
-  background: #0a84ff;
+  background: var(--ed-accent);
 }
 .wt-split {
   display: flex;
@@ -80,7 +80,7 @@
   border-radius: 3px;
 }
 .wt-row i.is-hl {
-  border-color: #0a84ff;
+  border-color: var(--ed-accent);
 }
 .wt-stats {
   display: flex;

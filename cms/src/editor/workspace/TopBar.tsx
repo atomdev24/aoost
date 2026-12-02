@@ -25,7 +25,7 @@ import { PageSwitcher } from "./PageSwitcher";
 import { ToolGroup } from "./ToolGroup";
 import { openPalette } from "../commands/palette-store";
 import { openProblemLog, openReport } from "../problems";
-import { GLASS_STYLES, setGlassStyle, setTheme, THEMES, useGlassStyle, useTheme } from "../display";
+import { GLASS_STYLES, PANEL_STYLES, setGlassStyle, setPanelStyle, setTheme, THEMES, useGlassStyle, usePanelStyle, useTheme } from "../display";
 // Opened now and then: loads on first use.
 const DemoModal = lazy(() => import("../team/DemoModal").then((m) => ({ default: m.DemoModal })));
 const InsightsModal = lazy(() => import("../insights/InsightsModal").then((m) => ({ default: m.InsightsModal })));
@@ -71,7 +71,14 @@ export function TopBar() {
   const canRedo = useEditor((s) => s.future.length > 0);
   const lastLabel = useEditor((s) => s.lastLabel);
   const live = useEditor((s) => s.live);
-  const bp = useEditor((s) => s.bp);
+  const realBp = useEditor((s) => s.bp);
+  // A size button lights up at once; the frame swap (Puck redraws the page at the new width,
+  // ~250 ms) follows on the next frame, so the press never feels stuck (speed, round two).
+  const [pendingBp, setPendingBp] = useState<Breakpoint | null>(null);
+  useEffect(() => {
+    if (pendingBp && pendingBp === realBp) setPendingBp(null);
+  }, [realBp, pendingBp]);
+  const bp = pendingBp ?? realBp;
   const hidden = useBoard((s) => s.hidden);
   const page = useEditor(currentPage);
   const returnPageId = useEditor((s) => s.returnPageId);
@@ -171,8 +178,15 @@ export function TopBar() {
               onClick={(e) => {
                 if (e.shiftKey) toggleFrameHidden(b);
                 else {
-                  setFrameHidden(b, false);
-                  activateBreakpoint(b);
+                  setPendingBp(b);
+                  requestAnimationFrame(() =>
+                    setTimeout(() => {
+                      setFrameHidden(b, false);
+                      activateBreakpoint(b);
+                      // Normally cleared when the editor reports the new size; this is a safety net.
+                      setTimeout(() => setPendingBp((p) => (p === b ? null : p)), 1000);
+                    }, 0),
+                  );
                 }
               }}
             >
@@ -274,12 +288,22 @@ function MoreMenu({ canDiscard, onDiscard, onPreview }: { canDiscard: boolean; o
   const [insightsOpen, setInsightsOpen] = useState(false);
   const glass = useGlassStyle();
   const theme = useTheme();
+  const panels = usePanelStyle();
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
     const close = (e: MouseEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
+    // A press inside a page frame happens in another document; the window losing focus tells us.
+    const blur = () => setTimeout(() => document.activeElement?.tagName === "IFRAME" && setOpen(false));
+    const key = (e: KeyboardEvent) => e.key === "Escape" && (e.stopPropagation(), setOpen(false));
     document.addEventListener("pointerdown", close);
-    return () => document.removeEventListener("pointerdown", close);
+    document.addEventListener("keydown", key, true);
+    addEventListener("blur", blur);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", key, true);
+      removeEventListener("blur", blur);
+    };
   }, [open]);
   return (
     <div className="ed-more" ref={box}>
@@ -346,6 +370,7 @@ function MoreMenu({ canDiscard, onDiscard, onPreview }: { canDiscard: boolean; o
             <button
               type="button"
               role="menuitem"
+              data-danger
               disabled={!canDiscard}
               title={canDiscard ? "Throw away unpublished changes and reload what is live" : "Nothing to discard"}
               onClick={() => {
@@ -364,6 +389,16 @@ function MoreMenu({ canDiscard, onDiscard, onPreview }: { canDiscard: boolean; o
                 <span className="ed-glass-dot" data-glass={g.id} aria-hidden="true" />
                 {g.name}
                 {glass === g.id ? <span className="ed-menu-check" aria-hidden="true">✓</span> : null}
+              </button>
+            </li>
+          ))}
+          <li role="separator" className="ed-menu-sep ed-desk-only" />
+          <li role="presentation" className="ed-menu-head ed-desk-only">Panels</li>
+          {PANEL_STYLES.map((p) => (
+            <li role="none" key={p.id} className="ed-desk-only">
+              <button type="button" className="is-theme" role="menuitemradio" aria-checked={panels === p.id} title={p.hint} onClick={() => setPanelStyle(p.id)}>
+                {p.name}
+                {panels === p.id ? <span className="ed-menu-check" aria-hidden="true">✓</span> : null}
               </button>
             </li>
           ))}

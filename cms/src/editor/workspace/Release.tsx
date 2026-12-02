@@ -4,6 +4,7 @@ import type { Release } from "../../model/release";
 import { api } from "../api";
 import { anchorOf, Popover, type Anchor } from "../ui/Popover";
 import { Button } from "../ui/kit";
+import { isMac, keyLabels, shortcutFor } from "../commands/shortcuts";
 import { openSheet, publish } from "./publish";
 
 /**
@@ -47,6 +48,11 @@ const ScheduleDialog = lazy(() => import("./ScheduleDialog").then((m) => ({ defa
 
 // ------------------------------------------------------------ Publish's menu
 
+const sheetKeys = (() => {
+  const s = shortcutFor("publish.sheet");
+  return s ? keyLabels(s).join(isMac() ? "" : "+") : "";
+})();
+
 export function PublishMenu({ canPromote }: { canPromote: boolean }) {
   const [at, setAt] = useState<Anchor | null>(null);
   const [scheduling, setScheduling] = useState(false);
@@ -61,7 +67,7 @@ export function PublishMenu({ canPromote }: { canPromote: boolean }) {
         <Popover anchor={at} onClose={() => setAt(null)} className="ed-pop-menu" label="Publish options" width={220}>
           <ul role="menu" className="ed-release-menu">
             <li role="none">
-              <button type="button" role="menuitem" onClick={() => (setAt(null), void publish())}>
+              <button type="button" role="menuitem" data-danger onClick={() => (setAt(null), void publish())}>
                 Publish now
               </button>
             </li>
@@ -73,6 +79,7 @@ export function PublishMenu({ canPromote }: { canPromote: boolean }) {
             <li role="none">
               <button type="button" role="menuitem" onClick={() => (setAt(null), openSheet())}>
                 Send to staging…
+                <kbd className="ed-menu-kbd">{sheetKeys}</kbd>
               </button>
             </li>
           </ul>

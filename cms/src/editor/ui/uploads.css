@@ -50,9 +50,9 @@
   background: var(--ed-panel-solid);
   -webkit-backdrop-filter: var(--ed-panel-backdrop);
   backdrop-filter: var(--ed-panel-backdrop);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgb(var(--ed-tint) / 0.08);
   border-radius: 12px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 10px 30px rgb(var(--ed-shade) / 0.4);
   animation: ed-uploads-in 180ms var(--ed-ease-out);
 }
 .ed-uploads-head {
@@ -62,12 +62,12 @@
   padding: 9px 12px 6px;
   color: var(--ed-sub);
   font-weight: 600;
-  font-size: 11.5px;
+  font-size: 12px;
 }
 .ed-uploads-all {
   border: 0;
   background: none;
-  color: #ff8a80;
+  color: var(--ed-red-text);
   font: inherit;
   cursor: pointer;
 }
@@ -104,15 +104,15 @@
 }
 .ed-upload.is-done .ed-upload-icon {
   background: rgba(48, 209, 88, 0.2);
-  color: #30d158;
+  color: var(--ed-green);
 }
 .ed-upload.is-cancelled .ed-upload-icon {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgb(var(--ed-tint) / 0.1);
   color: var(--ed-sub);
 }
 .ed-upload.is-failed .ed-upload-icon {
   background: rgba(255, 69, 58, 0.2);
-  color: #ff6961;
+  color: var(--ed-red-text);
 }
 .ed-upload-name {
   flex: 1;
@@ -125,9 +125,9 @@
 .ed-upload-cancel {
   flex: none;
   padding: 4px 10px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgb(var(--ed-tint) / 0.14);
   border-radius: 7px;
-  background: rgba(255, 255, 255, 0.06);
+  background: rgb(var(--ed-tint) / 0.06);
   color: var(--ed-text);
   font: 500 12px var(--ed-font);
   cursor: pointer;
@@ -135,8 +135,8 @@
 .ed-upload-cancel:hover,
 .ed-upload-cancel:focus-visible {
   border-color: rgba(255, 105, 97, 0.6);
-  background: rgba(255, 69, 58, 0.16);
-  color: #ffb4ae;
+  background: var(--ed-red-soft);
+  color: var(--ed-red-text);
   outline: none;
 }
 .ed-upload-bar {
@@ -145,7 +145,7 @@
   margin: 8px 0 0 28px;
   overflow: hidden;
   border-radius: 3px;
-  background: rgba(255, 255, 255, 0.09);
+  background: rgb(var(--ed-tint) / 0.09);
 }
 .ed-upload-bar i {
   position: absolute;
@@ -161,7 +161,7 @@
 .ed-upload-note {
   margin: 5px 0 0 28px;
   color: var(--ed-sub);
-  font-size: 11.5px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 .ed-upload-note b {
@@ -172,7 +172,7 @@
   color: #7ee2a0;
 }
 .ed-upload.is-failed .ed-upload-note {
-  color: #ff8a80;
+  color: var(--ed-red-text);
 }
 @keyframes ed-upload-wait {
   from {
