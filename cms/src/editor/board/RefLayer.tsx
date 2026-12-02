@@ -4,7 +4,9 @@ import { activateBreakpoint } from "./bridge";
 import { framePointAt, previewRefDrop, refToPage } from "./ref-page";
 // Parked blocks render the page's own code, so they load only when one is on the board.
 const ParkedBlock = lazy(() => import("./ParkedBlock").then((m) => ({ default: m.ParkedBlock })));
-import { getRefs, loadRefs, moveRef, raiseRef, removeRef, selectRef, sizeRef, useRefs } from "./refs-store";
+import { getRefs, loadRefs, lowerRef, moveRef, raiseRef, removeRef, selectRef, sizeRef, useRefs } from "./refs-store";
+import { openRowsMenu } from "../menu/context-store";
+import { runRow, SEP } from "../menu/rows";
 import { getBoard, setInteracting } from "./store";
 import { getState } from "../store";
 
@@ -89,7 +91,20 @@ export function RefLayer({ pageId, zoom }: { pageId: string; zoom: number }) {
             data-ref={r.id}
             style={{ left: r.x, top: r.y, width: r.w, height: r.h, outlineWidth: on ? line : 0, outlineOffset: line }}
             title="Reference: only on this board, never on the site"
+            onContextMenu={(e) => {
+              if (getState().selection.length) activateBreakpoint(getState().bp, null);
+              selectRef(r.id);
+              openRowsMenu(e, "Reference picture", [
+                runRow("Bring to front", () => raiseRef(r.id)),
+                runRow("Send to back", () => lowerRef(r.id)),
+                ...(r.src ? [runRow("Copy picture address", () => void navigator.clipboard?.writeText(new URL(r.src, location.origin).href))] : []),
+                SEP,
+                runRow("Delete reference", () => removeRef(r.id), { danger: true, keys: "⌫" }),
+              ]);
+            }}
             onPointerDown={(e) => {
+              // A right press is for the menu (onContextMenu): no drag, no reorder.
+              if (e.button === 2) return void e.stopPropagation();
               // A reference is picked on its own: the page's selection is let go.
               if (getState().selection.length) activateBreakpoint(getState().bp, null);
               selectRef(r.id);

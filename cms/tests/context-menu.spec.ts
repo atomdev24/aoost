@@ -120,5 +120,13 @@ test.describe("right-click menu", () => {
       })
       .toEqual({ somewhere: true, desktop: false });
   });
+
+  test("right-click the add-a-breakpoint card: add a size from the menu", async ({ page }) => {
+    const slot = page.locator(".bd-slot");
+    await expect(slot).toBeVisible();
+    await slot.click({ button: "right", position: { x: 20, y: 20 } });
+    const menu = page.getByRole("menu", { name: "Add a breakpoint" });
+    await expect(menu.getByRole("menuitem").first()).toHaveText(/^Add /);
+  });
 });
 

@@ -290,7 +290,24 @@ export function Board() {
         {/* Other versions of this page (it and its variants), as rows under it (EDITOR-VARIANTS.md). */}
         <VersionRowFrames frames={frames} view={view} size={size} after={addable.length && !simple ? slot.x + slot.w : undefined} />
         {addable.length && !simple ? (
-          <div className="bd-slot" style={{ left: slot.x, top: slot.y, width: slot.w, height: slot.h }} role="group" aria-label="Add a breakpoint">
+          <div
+            className="bd-slot"
+            style={{ left: slot.x, top: slot.y, width: slot.w, height: slot.h }}
+            role="group"
+            aria-label="Add a breakpoint"
+            onContextMenu={(e) =>
+              openRowsMenu(
+                e,
+                "Add a breakpoint",
+                addable.map((b) =>
+                  runRow(`Add ${NAME[b]} (${DESIGN_WIDTH[b]})`, () => {
+                    setFrameHidden(b, false);
+                    activateBreakpoint(b);
+                  }),
+                ),
+              )
+            }
+          >
             <span className="bd-slot-plus">+</span>
             <span>Add a breakpoint</span>
             {addable.map((b) => (
