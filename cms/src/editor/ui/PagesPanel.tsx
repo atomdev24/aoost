@@ -3,7 +3,9 @@ import { openVersion } from "../variants/actions";
 import { openDesigns } from "../templates/designs-open";
 import { createPortal } from "react-dom";
 import { onOpenPageSettings, takePageSettings } from "./page-settings-open";
-import { deletePage, setShowInNav } from "../../model/pages";
+import { deletePage, duplicatePage, setShowInNav } from "../../model/pages";
+import { openRowsMenu } from "../menu/context-store";
+import { runRow, SEP, type Row } from "../menu/rows";
 import { newVariant } from "../workspace/PageSwitcher";
 import type { Page } from "../../schema";
 import { setPage, update, useEditor } from "../store";
@@ -190,8 +192,34 @@ export function PagesPanel() {
     );
   };
 
+  /** A right-click on a page: the row's buttons, plus duplicate, copy address and delete. */
+  const pageRows = (p: P): Row[] => {
+    const duplicate = () => {
+      let made: string | null = null;
+      update((site) => {
+        const r = duplicatePage(site, p.id);
+        made = r?.pageId ?? null;
+        return r?.site ?? site;
+      }, `Duplicate ${p.title}`);
+      if (made) setPage(made);
+    };
+    const inNav = !p.isHome && (!p.kind || p.kind === "page");
+    return [
+      runRow("Open", () => setPage(p.id), { enabled: p.id !== pageId }),
+      ...(p.kind === "post" ? [runRow("Open the writer", () => (setPage(p.id), openWriter(p.id)))] : []),
+      runRow("Page settings…", () => setSettingsFor(p.id)),
+      SEP,
+      runRow("Duplicate", duplicate),
+      runRow("New variant", () => newVariant(p.id)),
+      ...(variantsOf(p).length ? [runRow(`Review ${variantsOf(p).length + 1} side by side`, () => openDesigns(p.id))] : []),
+      ...(inNav ? [runRow(p.showInNav ? "Hide from the navigation" : "Show in the navigation", () => update((site) => setShowInNav(site, p.id, !p.showInNav), p.showInNav ? `Hide ${p.title} from the nav` : `Show ${p.title} in the nav`))] : []),
+      runRow("Copy address", () => void navigator.clipboard?.writeText(new URL(p.isHome ? "/" : `/${p.slug.replace(/^\//, "")}`, location.origin).href)),
+      ...(p.isHome ? [] : [SEP, runRow("Delete page…", () => window.confirm(`Delete ${p.title}? Its address will stop working when you next publish.`) && update((site) => deletePage(site, p.id), `Delete ${p.title}`), { danger: true })]),
+    ];
+  };
+
   const row = (p: P, child: boolean) => (
-    <div className={`ed-prow${child ? " is-child" : ""}${p.id === pageId ? " is-selected" : ""}`}>
+    <div className={`ed-prow${child ? " is-child" : ""}${p.id === pageId ? " is-selected" : ""}`} onContextMenu={(e) => openRowsMenu(e, p.title, pageRows(p))}>
       <button type="button" className="ed-page" aria-current={p.id === pageId ? "page" : undefined} onClick={() => setPage(p.id)}>
         {child ? null : <span className="ed-page-icon">{p.isHome ? <HomeIcon /> : <PageIcon />}</span>}
         <span className="ed-page-text">

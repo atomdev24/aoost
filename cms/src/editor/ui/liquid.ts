@@ -1,19 +1,46 @@
 import "./liquid.css";
-import { glassOn, isChromium, onDisplayChange } from "../display";
+import { glassStyle, isChromium, onDisplayChange } from "../display";
 
 /*
- * Liquid glass on two floating pieces: the top-left island (page name and status) and the
- * phone tab bar (EDITOR-UI-RESEARCH.md, step 3). An SVG displacement map, the size of the
- * element, shifts what is behind it near the rounded edges; the middle stays still.
- * Only Chromium can use an SVG filter in backdrop-filter, so everywhere else (and with glass
- * off, or reduced motion or transparency) nothing happens and the frosted glass stays.
+ * Liquid glass on every floating toolbar: the top bar's islands, the rail, the zoom bar, the
+ * variant band and the phone tab bar (the "Liquid glass" setting, display.ts). An SVG
+ * displacement map, the size of the element, shifts what is behind it near the rounded edges;
+ * the middle stays still. Only Chromium can use an SVG filter in backdrop-filter, so everywhere
+ * else (and with Frosted or Solid chosen, or reduced motion or transparency) nothing happens and
+ * the frosted glass stays.
  */
 
 const TARGETS: { selector: string; scale: number }[] = [
-  { selector: ".ed-island-left", scale: 30 },
-  { selector: ".ed-phone-tabs", scale: 36 },
+  { selector: ".ed-island", scale: 40 },
+  { selector: ".ed-rail", scale: 34 },
+  { selector: ".bd-zoombar", scale: 34 },
+  { selector: ".ed-variant-band", scale: 34 },
+  { selector: ".ed-phone-tabs", scale: 46 },
 ];
 const SVG_NS = "http://www.w3.org/2000/svg";
+
+/**
+ * How much a convex squircle lens of glass (index 1.5) shifts what's behind it, from the edge
+ * (t = 0) to where it turns flat (t = 1), worked out with Snell's law and scaled to 1 at the edge
+ * (kube.io's method; round two of the UI research). Rounder than a plain eased push: the bend
+ * stays strong near the rim and lets go smoothly.
+ */
+const LENS_STEPS = 64;
+const LENS: number[] = (() => {
+  const n = 1.5;
+  const height = (u: number) => (1 - (1 - Math.min(1, Math.max(0, u))) ** 4) ** 0.25;
+  const out: number[] = [];
+  for (let i = 0; i <= LENS_STEPS; i++) {
+    const u = i / LENS_STEPS;
+    const e = 1e-3;
+    const slope = (height(Math.min(1, u + e)) - height(Math.max(0, u - e))) / (u < e || u > 1 - e ? e : 2 * e);
+    const into = Math.atan(slope);
+    out.push(Math.tan(into - Math.asin(Math.sin(into) / n)));
+  }
+  const max = Math.max(...out);
+  return out.map((v) => v / max);
+})();
+export const lens = (t: number) => (t >= 1 ? 0 : LENS[Math.round(Math.max(0, t) * LENS_STEPS)]!);
 
 /**
  * How far a point of a w×h rounded box (corner radius r) is pushed, from -1 to 1 on each axis.
@@ -43,7 +70,7 @@ export function edgeOffset(x: number, y: number, w: number, h: number, r: number
     nx = 0;
     ny = Math.sign(py);
   }
-  const k = (1 - Math.max(0, depth) / band) ** 2;
+  const k = lens(Math.max(0, depth) / band);
   return [-nx * k + 0, -ny * k + 0];
 }
 
@@ -71,7 +98,7 @@ function mapUrl(doc: Document, w: number, h: number, r: number): string {
 }
 
 const wanted = (win: Window) =>
-  isChromium() && glassOn() && !win.matchMedia("(prefers-reduced-motion: reduce)").matches && !win.matchMedia("(prefers-reduced-transparency: reduce)").matches;
+  isChromium() && glassStyle() === "liquid" && !win.matchMedia("(prefers-reduced-motion: reduce)").matches && !win.matchMedia("(prefers-reduced-transparency: reduce)").matches && !win.matchMedia("(prefers-contrast: more)").matches;
 
 export function startLiquid(doc: Document): () => void {
   const win = doc.defaultView;
@@ -121,13 +148,20 @@ export function startLiquid(doc: Document): () => void {
     image.setAttribute("y", "0");
     image.setAttribute("preserveAspectRatio", "none");
     image.setAttribute("result", "map");
+    // Frost first, inside the filter: Chrome drops any blur() written after url() in backdrop-filter,
+    // which left the bars see-through over bright pages.
+    const frost = doc.createElementNS(SVG_NS, "feGaussianBlur");
+    frost.setAttribute("in", "SourceGraphic");
+    frost.setAttribute("stdDeviation", "10");
+    frost.setAttribute("edgeMode", "duplicate");
+    frost.setAttribute("result", "frost");
     const shift = doc.createElementNS(SVG_NS, "feDisplacementMap");
-    shift.setAttribute("in", "SourceGraphic");
+    shift.setAttribute("in", "frost");
     shift.setAttribute("in2", "map");
     shift.setAttribute("scale", String(scale));
     shift.setAttribute("xChannelSelector", "R");
     shift.setAttribute("yChannelSelector", "G");
-    filter.append(image, shift);
+    filter.append(image, frost, shift);
     svg.appendChild(filter);
     attached.set(el, { image, size: "" });
     (el as HTMLElement).style.setProperty("--ed-liquid-filter", `url(#${id}) saturate(160%)`);
@@ -159,7 +193,7 @@ export function startLiquid(doc: Document): () => void {
     for (const t of TARGETS) doc.querySelectorAll(t.selector).forEach((el) => attach(el, t.scale));
   }
 
-  // The two pieces mount (and the phone layout swaps in) after start: watch for them.
+  // The bars mount (and the phone layout swaps in) after start: watch for them.
   let queued = false;
   const mounts = new MutationObserver(() => {
     if (queued) return;

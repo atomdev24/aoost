@@ -1,3 +1,4 @@
+import { panelStyle } from "../display";
 import { useSyncExternalStore } from "react";
 import type { Breakpoint } from "../../schema";
 import { activateBreakpoint } from "./bridge";
@@ -117,7 +118,22 @@ export function setSize(w: number, h: number) {
   const first = !state.size.w;
   set({ size: { w, h } });
   if (first && pendingFit) fitFrame(pendingFit);
-  else if (first && state.pageId && !loadPageBoard(state.pageId)) fit();
+  else if (first && state.pageId && !loadPageBoard(state.pageId)) autoFit();
+  else if (first && state.pageId) checkRestored = true;
+}
+
+/** A remembered view is checked once the page has drawn: if it shows none of the page, Fit instead. */
+let checkRestored = false;
+function viewShowsPage(): boolean {
+  const { zoom, x, y } = state.view;
+  const { w, h } = state.size;
+  return allRects().some((r) => {
+    const left = r.x * zoom + x;
+    const top = r.y * zoom + y;
+    const right = left + r.w * zoom;
+    const bottom = top + r.h * zoom;
+    return Math.min(right, w) - Math.max(left, 0) > 80 && Math.min(bottom, h) - Math.max(top, 0) > 80;
+  });
 }
 
 /** A frame to fit once the board knows its size (the phone opens on the Mobile frame). */
@@ -155,12 +171,17 @@ export function openPage(pageId: string) {
         }),
   });
   if (pendingFit) fitFrame(pendingFit);
-  else if (!saved && state.size.w) fit();
+  else if (!saved && state.size.w) autoFit();
+  else if (saved) checkRestored = true;
 }
 
 /** A frame has drawn the open page. */
 export function setReady(bp: Breakpoint) {
   if (!state.ready[bp]) set({ ready: { ...state.ready, [bp]: true } });
+  if (checkRestored && state.size.w) {
+    checkRestored = false;
+    if (!viewShowsPage()) autoFit();
+  }
 }
 
 export function setHeight(bp: Breakpoint, h: number) {
@@ -170,23 +191,30 @@ export function setHeight(bp: Breakpoint, h: number) {
 }
 
 /** Other things on the board that Fit should include (reference images). */
-let extraFitRects: () => Rect[] = () => [];
-export const setExtraFitRects = (fn: () => Rect[]) => {
-  extraFitRects = fn;
+/** Other things on the board that Fit should take in (reference boards, the variants beside the page), by name. */
+const extraFits = new Map<string, () => Rect[]>();
+export const setExtraFitRects = (fn: () => Rect[], key = "refs") => {
+  extraFits.set(key, fn);
 };
+const extraFitRects = () => [...extraFits.values()].flatMap((fn) => fn());
 /** Room for the floating panels, from what is open rather than what has drawn yet (so the first fit is right). */
 function coveredEdges(): { left: number; right: number } {
+  // Docked panels sit beside the board, so they cover none of it.
+  if (panelStyle() === "docked" && state.size.w >= 700) return { left: 0, right: 0 };
   const rail = getRailState();
   // A rail dragged out onto the canvas (or to the right edge) doesn't cover the left edge.
   const side = !rail.pos ? "left" : rail.pos.x <= 12 ? "left" : typeof innerWidth === "number" && rail.pos.x >= innerWidth - 60 ? "right" : "none";
   return panelRoom(state.size.w, rail.active !== null && side === "left", rail.active !== null && side === "right");
 }
 /** Notes in the top dock (the demo strip, draft sync, Claude at work): Fit leaves room for them above the frame labels. */
+/** The version header line above the frames (page and variants) needs this much more room at the top. */
+const HEAD_ROOM = 44;
 function topDockRoom(): number {
   if (typeof document === "undefined") return 0;
+  const heads = document.querySelector(".vr-head-line") ? HEAD_ROOM : 0;
   const dock = document.getElementById("ed-dock-top");
-  if (!dock || !dock.childElementCount) return 0;
-  return Math.max(0, Math.round(dock.getBoundingClientRect().bottom + 34 - 92));
+  if (!dock || !dock.childElementCount) return heads;
+  return Math.max(heads, Math.round(dock.getBoundingClientRect().bottom + 34 + heads - 92));
 }
 export const fit = () => {
   if (!state.size.w) return;
@@ -194,6 +222,29 @@ export const fit = () => {
   const v = fitAll([...allRects(), ...extraFitRects()], state.size.w - left - right, state.size.h, topDockRoom());
   setView({ ...v, x: v.x + left });
 };
+/**
+ * The view an automatic Fit chose (opening a page). Notes in the top dock and the version header
+ * line can arrive a moment later (they load after the board); while the view is still that one,
+ * Fit again so they don't cover the frames.
+ */
+let autoView: View | null = null;
+function autoFit() {
+  fit();
+  autoView = state.view;
+}
+/** Someone has started working (a press, a key, a scroll): the view is theirs now, no more automatic Fit. */
+export function stopAutoFit() {
+  autoView = null;
+}
+export function refitIfUntouched() {
+  const v = autoView;
+  if (!v || !state.size.w) return;
+  if (v.x !== state.view.x || v.y !== state.view.y || v.zoom !== state.view.zoom) {
+    autoView = null;
+    return;
+  }
+  autoFit();
+}
 export const zoomTo = (zoom: number, px = state.size.w / 2, py = state.size.h / 2) => setView(zoomAt(state.view, clampZoom(zoom), px, py));
 export const zoomStep = (dir: 1 | -1) => zoomTo(stepZoom(state.view.zoom, dir));
 export const panBy = (dx: number, dy: number) => setView({ ...state.view, x: state.view.x + dx, y: state.view.y + dy });

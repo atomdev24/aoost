@@ -4,7 +4,9 @@ import { components } from "../../components/registry";
 import { pageCss, PageBody } from "../../render/document";
 import { updateNavItem } from "../../model/nav";
 import { BREAKPOINT_LABEL, type Breakpoint, type Page, type Site } from "../../schema";
-import { currentPage, megaItemId, useEditor } from "../store";
+import { currentPage, getState, megaItemId, setBreakpoint, useEditor } from "../store";
+import { locate } from "../../model/page-ops";
+import { openContextMenu } from "../menu/context-store";
 import { activateBreakpoint } from "./bridge";
 import { pieceFromClick, selectPiece } from "../canvas/ResizePiece";
 import { overriddenIds } from "./overrides";
@@ -140,8 +142,28 @@ export function LiveFrame({ bp, visible }: { bp: Breakpoint; visible: boolean })
       activateBreakpoint(bp, blockIdAt(e.target));
       selectPiece(piece);
     };
+    // Right-click in a frame you aren't editing: the same menu as in the edited frame, for this
+    // size. It opens at once; switching to this size (~300 ms while Puck redraws) follows behind.
+    const menu = (e: MouseEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const page = currentPage(getState());
+      const raw = blockIdAt(e.target);
+      const at = raw ? locate(page, raw) : null;
+      const id = at ? raw : null;
+      const kind = !at ? "page" : at.kind === "section" ? "section" : "node";
+      const frame = doc.defaultView?.frameElement as HTMLElement | null;
+      const r = frame?.getBoundingClientRect();
+      const scale = r && doc.documentElement.clientWidth ? r.width / doc.documentElement.clientWidth : 1;
+      // Inside the selection keeps it (several blocks stay selected); anything else selects just that.
+      const keep = !!id && getState().selection.includes(id);
+      setBreakpoint(bp);
+      activateBreakpoint(bp, keep ? undefined : id);
+      openContextMenu({ x: (r?.left ?? 0) + e.clientX * scale, y: (r?.top ?? 0) + e.clientY * scale, id, kind, bp });
+    };
     doc.addEventListener("wheel", wheel, { passive: false });
     doc.addEventListener("click", click, true);
+    doc.addEventListener("contextmenu", menu, true);
     const detachTouch = attachFrameGestures(
       doc,
       (e) => {
@@ -168,6 +190,7 @@ export function LiveFrame({ bp, visible }: { bp: Breakpoint; visible: boolean })
       detachTouch();
       doc.removeEventListener("wheel", wheel);
       doc.removeEventListener("click", click, true);
+      doc.removeEventListener("contextmenu", menu, true);
       doc.removeEventListener("pointerdown", closeUnpinnedFlyout, true);
       ro.disconnect();
     };

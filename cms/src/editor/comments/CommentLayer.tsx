@@ -10,6 +10,8 @@ import { nodeSlots, samePath } from "../canvas/slots";
 import { currentPage, getState, setBreakpoint, setPage, useEditor } from "../store";
 import { isCommentMode, setCanvasCommentHandler, setCommentMode, useCommentMode } from "./mode";
 import { getAuthor, getComments, isUnread, newId, openThread, send, setAuthor, startComments, startDraft, useComments } from "./store";
+import { openRowsMenu } from "../menu/context-store";
+import { runRow, SEP } from "../menu/rows";
 
 /**
  * Comments on the canvas: pins on the editable frame, the open thread beside its pin, and the box
@@ -164,6 +166,17 @@ export function CommentLayer() {
             aria-label={`Comment by ${first.by.name}${unread ? ", new" : ""}${t.status === "resolved" ? ", resolved" : ""}: ${first.text.slice(0, 60)}`}
             title={`${first.by.name}: ${first.text.slice(0, 80)}`}
             onClick={() => openThread(open === t.id ? null : t.id)}
+            onContextMenu={(e) => {
+              const author = getAuthor();
+              openRowsMenu(e, `Comment by ${first.by.name}`, [
+                runRow("Open", () => openThread(t.id)),
+                t.status === "resolved"
+                  ? runRow("Reopen", () => void send({ op: "reopen", id: t.id }))
+                  : runRow("Resolve", () => author && void send({ op: "resolve", id: t.id, by: author }).then((ok) => ok && openThread(null)), { enabled: !!author }),
+                SEP,
+                runRow("Delete comment…", () => confirm("Delete this comment and its replies?") && void send({ op: "delete", id: t.id }).then(() => openThread(null)), { danger: true }),
+              ]);
+            }}
           >
             {t.status === "resolved" ? "✓" : initials(first.by.name) || i + 1}
           </button>

@@ -43,10 +43,10 @@
   flex: none;
 }
 .ed-richbtn:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgb(var(--ed-tint) / 0.08);
 }
 .ed-richbtn[aria-pressed="true"] {
-  background: rgba(255, 255, 255, 0.16);
+  background: rgb(var(--ed-tint) / 0.16);
 }
 .ed-richbtn:focus-visible,
 .ed-richdone:focus-visible {
@@ -57,7 +57,7 @@
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  border: 1.5px solid rgba(255, 255, 255, 0.5);
+  border: 1.5px solid rgb(var(--ed-tint) / 0.5);
 }
 .ed-richnum {
   font-size: 12px;
@@ -67,7 +67,7 @@
   width: 1px;
   height: 18px;
   margin: 0 3px;
-  background: rgba(255, 255, 255, 0.12);
+  background: rgb(var(--ed-tint) / 0.12);
   flex: none;
 }
 .ed-richdone {
@@ -117,7 +117,7 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 1px solid rgb(var(--ed-tint) / 0.25);
   cursor: pointer;
 }
 .ed-richswatch[aria-pressed="true"] {
@@ -132,3 +132,47 @@
   }
 }
 
+
+/* Text size (a few words bigger or smaller) */
+.ed-richsize {
+  display: inline-flex;
+  align-items: baseline;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1;
+}
+.ed-richsize small {
+  font-size: 11px;
+}
+.ed-richsizes {
+  display: flex;
+  gap: 4px;
+}
+.ed-richsizebtn {
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: 4px;
+  min-width: 52px;
+  height: 58px;
+  padding: 6px 6px 7px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ed-text);
+  font: inherit;
+  cursor: pointer;
+}
+.ed-richsizebtn span {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+}
+.ed-richsizebtn small {
+  color: var(--ed-sub);
+  font-size: 11px;
+}
+.ed-richsizebtn:hover,
+.ed-richsizebtn[aria-pressed="true"] {
+  background: var(--ed-seg-on);
+}

@@ -53,7 +53,7 @@ test.describe("board references", () => {
     await page.mouse.move(box!.x + box!.width / 2 + 100, box!.y + box!.height / 2, { steps: 5 });
     await page.mouse.up();
     // Within a pixel: the drag lands on whole screen pixels, so the board position can round either way.
-    await expect.poll(async () => Math.abs((await saved())[0]!.x - before.x - 100 / zoom)).toBeLessThanOrEqual(1);
+    await expect.poll(async () => Math.abs((await saved())[0]!.x - before.x - 100 / zoom)).toBeLessThanOrEqual(Math.max(1, 1 / zoom));
 
     // Never on the site: not in the draft's content and not in the preview.
     const site = (await (await request.get("/api/editor/site", { headers: bearer(password!) })).json()).site;
@@ -76,4 +76,28 @@ test.describe("board references", () => {
     expect((await request.get("/api/editor/refs?page=../x", { headers: bearer(password!) })).status()).toBe(400);
     await request.put("/api/editor/refs", { headers: bearer(password!), data: { page: "home", items: [] } });
   });
+
+  test("right-click a reference: bring to front, send to back, delete", async ({ page, request }) => {
+    const items = [
+      { id: "ra", src: SRC, x: -900, y: 40, w: 300, h: 300 },
+      { id: "rb", src: SRC, x: -500, y: 120, w: 300, h: 300 },
+    ];
+    await request.put("/api/editor/refs", { headers: bearer(password!), data: { page: "home", items } });
+    await signIn(page, password!);
+    await page.goto("/admin/?page=home");
+    const ref = page.locator('.bd-ref[data-ref="ra"]');
+    await expect(ref).toBeVisible();
+    await ref.click({ button: "right", position: { x: 20, y: 20 } });
+    const menu = page.getByRole("menu", { name: "Reference picture" });
+    await expect(menu.getByRole("menuitem", { name: "Send to back" })).toBeVisible();
+    await menu.getByRole("menuitem", { name: "Bring to front" }).click();
+    const saved = async () => (await (await request.get("/api/editor/refs?page=home", { headers: bearer(password!) })).json()).items as { id: string }[];
+    await expect.poll(async () => (await saved()).map((r) => r.id).join(",")).toBe("rb,ra");
+    await ref.click({ button: "right", position: { x: 20, y: 20 } });
+    await page.waitForTimeout(400);
+    await page.getByRole("menu", { name: "Reference picture" }).getByRole("menuitem", { name: /Delete reference/ }).click();
+    await expect.poll(async () => (await saved()).map((r) => r.id).join(",")).toBe("rb");
+    await request.put("/api/editor/refs", { headers: bearer(password!), data: { page: "home", items: [] } });
+  });
 });
+

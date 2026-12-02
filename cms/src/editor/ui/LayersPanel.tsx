@@ -8,6 +8,8 @@ import { usePuck } from "../puck/usePuck";
 import { currentPage, getState, setOverlay, updatePage, useEditor } from "../store";
 import { Select } from "./kit";
 import { LayerIcon } from "./LayerIcon";
+import { openContextMenu } from "../menu/context-store";
+import { runRow } from "../menu/rows";
 
 const KIND_LABEL: Record<Section["kind"], string> = { flow: "", grid: "Grid", canvas: "Free layout" };
 
@@ -141,7 +143,24 @@ export function LayersPanel() {
         }}
       />
     ) : (
-      <button type="button" className="ed-layer-name" onClick={onSelect} onDoubleClick={() => setRenaming(id)} onKeyDown={onKey} title="Click to select, double-click to rename, drag to move">
+      <button
+        type="button"
+        className="ed-layer-name"
+        onClick={onSelect}
+        onDoubleClick={() => setRenaming(id)}
+        onKeyDown={onKey}
+        onContextMenu={(e) => {
+          // The same menu as a right-click on the page, with Rename on top.
+          e.preventDefault();
+          e.stopPropagation();
+          if (!getState().selection.includes(id)) onSelect();
+          const kind = page.sections.some((sec) => sec.id === id) ? "section" : "node";
+          const at = { x: e.clientX, y: e.clientY };
+          // After the selection settles (it can move focus), so the menu keeps the keyboard.
+          setTimeout(() => openContextMenu({ ...at, id, kind, extra: [runRow("Rename", () => setRenaming(id), { keys: "Double-click" })] }), 60);
+        }}
+        title="Click to select, double-click to rename, drag to move"
+      >
         <span>{label}</span>
         {meta ? <small>{meta}</small> : null}
       </button>

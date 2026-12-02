@@ -17,7 +17,7 @@
 }
 .bd-play:hover {
   background: #ff4fa3;
-  color: #fff;
+  color: var(--ed-on-solid);
 }
 .bd-play:active {
   transform: scale(0.94);
@@ -80,8 +80,8 @@
   position: relative;
   overflow: hidden;
   border-radius: 10px;
-  background: #fff;
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+  background: var(--ed-on-solid);
+  box-shadow: 0 24px 80px rgb(var(--ed-shade) / 0.6);
 }
 .pl-frame {
   position: absolute;

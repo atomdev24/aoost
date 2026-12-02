@@ -56,6 +56,13 @@ export function FrameStill({ bp, pageId, active }: { bp: Breakpoint; pageId: str
       className={`bd-still${phase === "leaving" ? " is-leaving" : ""}`}
       aria-hidden="true"
       onClick={active ? undefined : (e) => clickThrough(bp, e.currentTarget, e.clientX, e.clientY)}
+      onContextMenu={(e) => {
+        // A right-click reaches the page under the picture too, so it gets that block's menu.
+        // Nothing to hit (still loading): the frame's own menu (Board) takes it.
+        if (!hitThrough(e.currentTarget, e.clientX, e.clientY, "contextmenu")) return;
+        e.preventDefault();
+        e.stopPropagation();
+      }}
     >
       <StillCanvas canvas={still.canvas} />
     </div>
@@ -83,6 +90,11 @@ export function StillCanvas({ canvas }: { canvas: HTMLCanvasElement }) {
  * board; inside its own document everything is still there to hit.
  */
 export function clickThrough(bp: Breakpoint, el: HTMLElement, clientX: number, clientY: number, otherwise: () => void = () => activateBreakpoint(bp, null)) {
+  if (!hitThrough(el, clientX, clientY, "click")) otherwise();
+}
+
+/** Send a click or right-click to the live page under a frame's picture; false when nothing is there. */
+export function hitThrough(el: HTMLElement, clientX: number, clientY: number, type: "click" | "contextmenu"): boolean {
   const r = el.getBoundingClientRect();
   const zoom = getBoard().view.zoom;
   const x = (clientX - r.left) / zoom;
@@ -90,6 +102,7 @@ export function clickThrough(bp: Breakpoint, el: HTMLElement, clientX: number, c
   const frame = el.parentElement?.querySelector("iframe");
   const doc = frame?.contentDocument;
   const target = doc?.elementFromPoint(x, y);
-  if (!doc || !target) return otherwise();
-  target.dispatchEvent(new (doc.defaultView as Window & typeof globalThis).MouseEvent("click", { bubbles: true, cancelable: true, clientX: x, clientY: y, view: doc.defaultView }));
+  if (!doc || !target) return false;
+  target.dispatchEvent(new (doc.defaultView as Window & typeof globalThis).MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, button: type === "contextmenu" ? 2 : 0, view: doc.defaultView }));
+  return true;
 }

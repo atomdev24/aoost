@@ -29,6 +29,12 @@ async function addTestGrid(page: Page, request: Parameters<typeof draftSite>[0])
   return id;
 }
 
+/** Columns live on the inspector's Layout tab. */
+async function splitInto(page: Page, n: number) {
+  await page.locator(".ed-inspector").getByRole("tab", { name: "Layout" }).click();
+  await page.getByRole("group", { name: "Split into columns" }).getByRole("button", { name: String(n), exact: true }).click();
+}
+
 test.describe("breakpoint board", () => {
   test.skip(!password, "needs EDITOR_PASSWORD in .dev.vars");
   test.use({ viewport: { width: 1440, height: 900 } });
@@ -68,14 +74,14 @@ test.describe("breakpoint board", () => {
     await bpSwitch(page, "Mobile").click();
     const columnsLabel = page.locator(".ed-inspector .ed-label.is-over", { hasText: "Columns" });
     await expect(columnsLabel).toHaveCount(0);
-    await page.getByRole("group", { name: "Split into columns" }).getByRole("button", { name: "2", exact: true }).click();
+    await splitInto(page, 2);
     await expect.poll(async () => {
       const l = await sectionLayout(request, id);
       return [l.base.columns, l.desktop?.columns];
     }).toEqual([2, 3]);
     await expect(columnsLabel).toBeVisible();
     await expect(page.locator(".ed-scope")).toContainText(/Editing Mobile · \d+ changes?/);
-    await expect(page.locator(".bd-badge")).toContainText("override");
+    await expect(page.locator(".bd-badge")).toContainText(/changes? for phones/);
     // Desktop still shows three columns; Mobile shows two.
     await expect(live(page, "desktop").locator(`.s#${id} > .si`)).toHaveCSS("grid-template-columns", /^(\S+\s){2}\S+$/);
     await expect(editable(page).locator(`.s#${id} > .si`)).toHaveCSS("grid-template-columns", /^\S+\s\S+$/);
@@ -84,7 +90,7 @@ test.describe("breakpoint board", () => {
   test("Reset to desktop removes the override", async ({ page, request }) => {
     const id = await addTestGrid(page, request);
     await bpSwitch(page, "Mobile").click();
-    await page.getByRole("group", { name: "Split into columns" }).getByRole("button", { name: "2", exact: true }).click();
+    await splitInto(page, 2);
     await expect.poll(async () => (await sectionLayout(request, id)).base.columns).toBe(2);
     await page.locator(".ed-inspector .ed-label.is-over", { hasText: "Columns" }).click();
     await page.getByRole("menuitem", { name: "Reset to desktop" }).click();
@@ -111,7 +117,7 @@ test.describe("breakpoint board", () => {
     expect(fitted).toBeLessThan(60);
     // Fit all: every frame and the breakpoint slot sit inside the board.
     const board = (await page.locator(".bd").boundingBox())!;
-    for (const sel of ['.bd-frame[data-bp="desktop"]', '.bd-frame[data-bp="mobile"]', ".bd-slot"]) {
+    for (const sel of ['.bd-frame:not(.vr-frame)[data-bp="desktop"]', '.bd-frame:not(.vr-frame)[data-bp="mobile"]', ".bd-slot"]) {
       const b = (await page.locator(sel).boundingBox())!;
       expect(b.x).toBeGreaterThanOrEqual(board.x);
       expect(b.x + b.width).toBeLessThanOrEqual(board.x + board.width);
@@ -123,7 +129,7 @@ test.describe("breakpoint board", () => {
     await expect(page.locator(".bd-zoom-pct")).toHaveText("100%");
     await page.getByRole("button", { name: "Zoom out" }).click();
     await expect(page.locator(".bd-zoom-pct")).toHaveText("75%");
-    const desktopWidth = (await page.locator('.bd-frame[data-bp="desktop"]').boundingBox())!.width;
+    const desktopWidth = (await page.locator('.bd-frame:not(.vr-frame)[data-bp="desktop"]').boundingBox())!.width;
     expect(Math.round(desktopWidth)).toBe(1080);
 
     // Remembered after a reload…
@@ -137,10 +143,10 @@ test.describe("breakpoint board", () => {
 
   test("the add-a-breakpoint slot shows the hidden Tablet and Widescreen frames", async ({ page }) => {
     const slot = page.locator(".bd-slot");
-    await expect(page.locator('.bd-frame[data-bp="tablet"]')).toHaveCount(0);
+    await expect(page.locator('.bd-frame:not(.vr-frame)[data-bp="tablet"]')).toHaveCount(0);
     await expect(slot.getByRole("button")).toHaveText(["Tablet 834", "Widescreen 1920"]);
     await slot.getByRole("button", { name: /Tablet/ }).click();
-    await expect(page.locator('.bd-frame[data-bp="tablet"]')).toBeVisible();
+    await expect(page.locator('.bd-frame:not(.vr-frame)[data-bp="tablet"]')).toBeVisible();
     await expect(slot.getByRole("button")).toHaveText(["Widescreen 1920"]);
   });
 });

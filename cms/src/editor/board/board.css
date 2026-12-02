@@ -35,14 +35,14 @@
   position: absolute;
   border-radius: 10px;
   overflow: hidden;
-  background: #fff;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 16px 48px rgba(0, 0, 0, 0.55);
+  background: var(--ed-on-solid);
+  box-shadow: 0 0 0 1px rgb(var(--ed-tint) / 0.06), 0 16px 48px rgb(var(--ed-shade) / 0.55);
 }
 .bd-frame[data-bp="mobile"] {
   border-radius: 22px;
 }
 .bd-frame-active {
-  box-shadow: 0 0 0 1px var(--ed-accent), 0 16px 48px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 0 0 1px var(--ed-accent), 0 16px 48px rgb(var(--ed-shade) / 0.55);
 }
 .bd-frame #puck-preview,
 .bd-frame .bd-live {
@@ -52,7 +52,7 @@
   border: 0;
 }
 .bd-live {
-  background: #fff;
+  background: var(--ed-on-solid);
   cursor: pointer;
 }
 .bd-slot {
@@ -140,7 +140,7 @@
   height: 18px;
   padding: 0 7px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgb(var(--ed-tint) / 0.08);
   color: var(--ed-sub);
   font-size: 11px;
   font-weight: 600;
@@ -226,10 +226,6 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-}
-.ed-shell.is-interacting .bd-zoombar,
-body:has(.ed-shell.is-interacting) .ed-dock {
-  opacity: 0.7;
 }
 
 /* The "…" frame menu beside each label. */
@@ -357,7 +353,7 @@ body:has(.ed-shell.is-interacting) .ed-dock {
   pointer-events: none;
   user-select: none;
   -webkit-user-drag: none;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 10px 30px rgb(var(--ed-shade) / 0.35);
 }
 .bd-ref.is-selected {
   outline-style: solid;
@@ -375,7 +371,7 @@ body:has(.ed-shell.is-interacting) .ed-dock {
 .bd-ref-handle {
   position: absolute;
   box-sizing: border-box;
-  background: #fff;
+  background: var(--ed-on-solid);
   border: solid var(--ed-accent);
   border-radius: 2px;
   cursor: nwse-resize;
@@ -397,7 +393,7 @@ body:has(.ed-shell.is-interacting) .ed-dock {
   height: 100%;
   overflow: hidden;
   z-index: 2;
-  background: #fff;
+  background: var(--ed-on-solid);
   cursor: pointer;
   opacity: 1;
 }
@@ -430,7 +426,7 @@ body:has(.ed-shell.is-interacting) .ed-dock {
 .bd-over-ghost { position: absolute; z-index: -1; overflow: hidden; opacity: 0.45; outline: 1px dashed color-mix(in srgb, var(--ed-accent) 80%, transparent); }
 .bd-over-ghost img { display: block; width: 100%; height: 100%; }
 .bd-over-sel { position: absolute; z-index: 3; outline: calc(1px / var(--z, 1)) solid var(--ed-accent); }
-.bd-over-h { position: absolute; width: 10px; height: 10px; margin: -5px; background: #fff; border: 1px solid var(--ed-accent); pointer-events: auto; transform: scale(calc(1 / var(--bd-zoom, 1))); }
+.bd-over-h { position: absolute; width: 10px; height: 10px; margin: -5px; background: var(--ed-on-solid); border: 1px solid var(--ed-accent); pointer-events: auto; transform: scale(calc(1 / var(--bd-zoom, 1))); }
 .bd-over-h[data-h="nw"] { left: 0; top: 0; cursor: nwse-resize; } .bd-over-h[data-h="n"] { left: 50%; top: 0; cursor: ns-resize; }
 .bd-over-h[data-h="ne"] { left: 100%; top: 0; cursor: nesw-resize; } .bd-over-h[data-h="e"] { left: 100%; top: 50%; cursor: ew-resize; }
 .bd-over-h[data-h="se"] { left: 100%; top: 100%; cursor: nwse-resize; } .bd-over-h[data-h="s"] { left: 50%; top: 100%; cursor: ns-resize; }
@@ -439,7 +435,7 @@ body:has(.ed-shell.is-interacting) .ed-dock {
 /* A reference held over the page: it becomes a picture there when let go (board/ref-page.ts). */
 .bd-ref.is-into-page { z-index: 50; opacity: 0.75; outline: 3px dashed var(--ed-accent, var(--ed-accent)) !important; outline-offset: 0 !important; }
 /* A block parked on the board, drawn live (board/ParkedBlock.tsx). */
-.bd-parked { position: absolute; inset: 0; overflow: hidden; pointer-events: none; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
+.bd-parked { position: absolute; inset: 0; overflow: hidden; pointer-events: none; box-shadow: 0 10px 30px rgb(var(--ed-shade) / 0.35); }
 .bd-parked iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: transparent; pointer-events: none; }
 /* A block held outside the page: let go to park it on the board. */
 html.ed-drag-out .bd { box-shadow: inset 0 0 0 3px var(--ed-accent, var(--ed-accent)); }
@@ -450,13 +446,13 @@ html.ed-drag-out .bd { box-shadow: inset 0 0 0 3px var(--ed-accent, var(--ed-acc
   border: 1px dashed rgba(191, 90, 242, 0.6);
   border-radius: 7px;
   background: rgba(191, 90, 242, 0.08);
-  color: #e2b6f9;
+  color: var(--ed-variant-text);
   font-weight: 600;
   cursor: pointer;
 }
 .bd-label.bd-label-variant:hover {
-  background: rgba(191, 90, 242, 0.18);
-  color: #fff;
+  background: var(--ed-variant-soft);
+  color: var(--ed-on-solid);
 }
 
 /* Motion: a thin grey line in the board's margin beside each section that moves (motion-marks.ts). */
@@ -551,4 +547,9 @@ body.ed-hide-comments .ed-cmt-pin:not(.is-draft):not(.is-open) {
   .bd-show-menu {
     animation: none;
   }
+}
+.bd-menu-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--ed-line);
 }

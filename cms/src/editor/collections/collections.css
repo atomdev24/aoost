@@ -2,10 +2,10 @@
 .ed-cms {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: var(--ed-layer-sheet);
   display: grid;
   grid-template-rows: auto 1fr;
-  background: #121214;
+  background: var(--ed-bg);
   color: var(--ed-text);
   font: 13px/1.4 var(--ed-font);
 }
@@ -70,7 +70,7 @@
   width: 100%;
   padding: 8px 10px;
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--ed-r-btn);
   background: transparent;
   color: var(--ed-text);
   font: inherit;
@@ -89,7 +89,7 @@
 .ed-cms-new {
   padding: 8px 10px;
   border: 1px dashed var(--ed-line-strong);
-  border-radius: 7px;
+  border-radius: var(--ed-r-btn);
   background: transparent;
   color: var(--ed-sub);
   font: inherit;
@@ -128,7 +128,7 @@
 }
 .ed-cms-title h2 {
   margin: 0;
-  font-size: 18px;
+  font-size: var(--ed-fs-title);
   font-weight: 600;
 }
 .ed-cms-title small {
@@ -181,7 +181,7 @@
   position: sticky;
   top: 0;
   z-index: 1;
-  background: #121214;
+  background: var(--ed-bg);
   text-align: left;
   font-weight: 500;
   color: var(--ed-sub);
@@ -206,13 +206,13 @@
   max-width: 320px;
 }
 .ed-cms-table tr:hover td {
-  background: rgba(255, 255, 255, 0.025);
+  background: rgb(var(--ed-tint) / 0.025);
 }
 .ed-cms-table tr.is-open td {
   background: var(--ed-accent-soft);
 }
 .ed-cms-table tr.is-picked td {
-  background: rgba(10, 132, 255, 0.1);
+  background: color-mix(in srgb, var(--ed-accent) 10%, transparent);
 }
 .ed-cms-check {
   width: 28px;
@@ -267,7 +267,7 @@ textarea.ed-cms-cell:focus {
   height: 120px;
   white-space: normal;
   overflow: auto;
-  background: #1d1d20;
+  background: var(--ed-raised-2);
 }
 .has-prefix .ed-cms-cell {
   padding-left: 1px;
@@ -312,7 +312,7 @@ select.ed-cms-cell {
   min-width: 160px;
 }
 .ed-cms-menu .is-danger {
-  color: #ff6961;
+  color: var(--ed-red-text);
 }
 .ed-cms-pill {
   height: 24px;
@@ -325,9 +325,9 @@ select.ed-cms-cell {
   cursor: pointer;
 }
 .ed-cms-pill.is-live {
-  border-color: rgba(48, 209, 88, 0.5);
-  background: rgba(48, 209, 88, 0.16);
-  color: #6ee58b;
+  border-color: color-mix(in srgb, var(--ed-green) 50%, transparent);
+  background: var(--ed-green-soft);
+  color: var(--ed-green-text);
 }
 .ed-cms-pic {
   display: inline-flex;
@@ -343,7 +343,7 @@ select.ed-cms-cell {
   padding: 0;
   overflow: hidden;
   border: 1px solid var(--ed-line-strong);
-  border-radius: 5px;
+  border-radius: var(--ed-r-row);
   background: var(--ed-input);
   color: var(--ed-sub);
   cursor: pointer;
@@ -386,7 +386,7 @@ select.ed-cms-cell {
   gap: 6px;
   padding: 16px;
   border: 1px solid var(--ed-line-strong);
-  border-radius: 10px;
+  border-radius: var(--ed-r-bar);
   background: var(--ed-seg);
   color: var(--ed-text);
   font: inherit;
@@ -408,7 +408,7 @@ select.ed-cms-cell {
   min-width: 0;
   min-height: 0;
   border-left: 1px solid var(--ed-line);
-  background: #17171a;
+  background: var(--ed-surface);
 }
 .ed-cms-itemhead {
   display: flex;
@@ -481,8 +481,8 @@ select.ed-cms-cell {
   height: 100%;
   min-height: 420px;
   border: 0;
-  border-radius: 10px;
-  background: #fff;
+  border-radius: var(--ed-r-bar);
+  background: white; /* the page itself */
 }
 
 /* Fields and settings. */
@@ -596,9 +596,9 @@ select.ed-cms-cell {
 .ed-connect {
   margin: 0 0 10px;
   padding: 10px;
-  border: 1px solid rgba(175, 82, 222, 0.45);
-  border-radius: 10px;
-  background: rgba(175, 82, 222, 0.1);
+  border: 1px solid color-mix(in srgb, var(--ed-variant) 45%, transparent);
+  border-radius: var(--ed-r-bar);
+  background: color-mix(in srgb, var(--ed-variant) 10%, transparent);
 }
 .ed-connect header {
   display: flex;
@@ -636,8 +636,8 @@ select.ed-cms-cell {
   font-size: 12px;
 }
 .ed-connect li.is-on .ed-input {
-  border-color: #af52de;
-  color: #e1b6f5;
+  border-color: var(--ed-variant);
+  color: var(--ed-variant-text);
 }
 
 /* The band on a page design. */
@@ -645,16 +645,16 @@ select.ed-cms-cell {
   position: fixed;
   left: 50%;
   top: 60px;
-  z-index: 40;
+  z-index: var(--ed-layer-chrome);
   display: flex;
   align-items: center;
   gap: 10px;
   max-width: min(860px, calc(100vw - 32px));
   padding: 8px 10px 8px 14px;
   transform: translateX(-50%);
-  border: 1px solid rgba(175, 82, 222, 0.5);
+  border: 1px solid color-mix(in srgb, var(--ed-variant) 50%, transparent);
   border-radius: 12px;
-  background: rgba(40, 24, 48, 0.95);
+  background: color-mix(in srgb, var(--ed-variant) 14%, var(--ed-panel-solid));
   color: var(--ed-text);
   font: 12px/1.35 var(--ed-font);
   box-shadow: var(--ed-glass-shadow);
@@ -664,7 +664,7 @@ select.ed-cms-cell {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #af52de;
+  background: var(--ed-variant);
 }
 .ed-designband .ed-input {
   width: 170px;

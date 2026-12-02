@@ -1,3 +1,4 @@
+import { usePanelStyle } from "../display";
 import { useSimple } from "./mode";
 import { PhoneTabs } from "./PhoneTabs";
 import { usePhone } from "../touch/device";
@@ -306,7 +307,9 @@ export function LeftPanel() {
     };
   }, []);
   // Phones keep their own layout; on a desktop the rail can be dragged anywhere by its grip.
-  const movable = win.w >= 768;
+  // Docked panels (the "…" menu) keep the rail at the left edge.
+  const docked = usePanelStyle() === "docked";
+  const movable = win.w >= 768 && !docked;
   const place = movable ? railLayout(pos, win.w, win.h, railH) : null;
   const [dragging, setDragging] = useState(false);
 

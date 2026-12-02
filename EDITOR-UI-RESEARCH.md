@@ -50,3 +50,17 @@ entrance; tooltips for icon-only buttons that have no `title` yet.
 - Liquid glass (`ui/liquid.ts`, loaded only in Chromium, and only with Glass toolbars on and no reduced
   motion or transparency): the top-left island and the phone tab bar bend what's behind them at the edges,
   using a displacement map drawn to each one's size. During zoom and pan they go back to plain frosted.
+
+## Toolbars setting (27 Nov 2026)
+Liquid glass now covers every floating bar (islands, rail, zoom bar, variant band, phone tabs), and the "…" menu has a
+Toolbars choice: Liquid glass (default), Frosted glass, Solid. Replaces the "Glass toolbars" on/off switch.
+
+## Round two (1 Dec 2026)
+Research doc: https://claude.ai/artifact/6DDjCdVKDdRHHf6RYvLAJJ (Linear, Figma, Apple, Vercel, Emil Kowalski, Rauno;
+14-area scorecard, 16-rule rulebook). Boards: https://claude.ai/artifact/D8frZWFFPkSXQdgCXC33eb.
+Built (one PR): dense menu glass and the right-click menu fixes, the UI kit and its build check, reach (press-drag-release,
+edge hits, keys in the Publish menu, instant hover), instant size buttons, themes from three inputs (High contrast, Light,
+Aerobotics), liquid glass v2 (lens, rim, more-contrast mode), docked or floating panels. See DECISIONS.md, 1 Dec.
+Not done: "current value under the pointer" (the editor's single-choice lists are native selects, which already do it on a
+Mac); a radial menu and change flashes (try-outs); moving the remaining 195 raw colours onto names (the check only lets
+the count go down).

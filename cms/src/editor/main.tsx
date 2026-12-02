@@ -6,6 +6,7 @@ import { startLoadGuard } from "./load-guard";
 import { isChromium, startDisplay } from "./display";
 import { guardPinch } from "./pinch-guard";
 import { startTooltips } from "./ui/tooltip";
+import { startReach } from "./ui/reach";
 import "./editor.css";
 import "./workspace/workspace.css";
 
@@ -19,6 +20,7 @@ if (import.meta.env.PROD && !DEMO && "serviceWorker" in navigator) {
 
 startDisplay();
 startTooltips(document);
+startReach(document);
 // While someone types in the editor, the hero's dot board in the canvas holds still (AoostHero).
 const busy = () => ((window as Window & { __edBusyUntil?: number }).__edBusyUntil = Date.now() + 700);
 document.addEventListener("input", busy, true);

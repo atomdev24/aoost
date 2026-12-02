@@ -8,11 +8,11 @@ import { activateBreakpoint } from "../board/bridge";
 import { frameBaseCss, pinViewportUnits, SCREEN_HEIGHT, stillMotion } from "../board/frame-css";
 import { passiveCss } from "../board/LiveFrame";
 import { ZoomVar } from "../board/PuckFrame";
-import { getBoard, useBoard } from "../board/store";
+import { getBoard, setExtraFitRects, useBoard } from "../board/store";
 import { isVisible, type FrameRect, type View } from "../board/viewport";
 import { onBoardWheel } from "../board/wheel";
 import { useOpenComments } from "./comment-count";
-import { useEditor } from "../store";
+import { getState, useEditor } from "../store";
 import { attachFrameGestures } from "../touch/gestures";
 import { usePhone } from "../touch/device";
 import { closeUnpinnedFlyout } from "../workspace/rail-store";
@@ -25,6 +25,8 @@ import { CHANGED_CSS } from "./changed-css";
 import { PlayButton } from "../play/PlayButton";
 import { hiddenList, useMarks } from "../board/marks";
 import { VersionStill } from "./VersionStill";
+import { openRowsMenu } from "../menu/context-store";
+import { runRow, SEP, type Row } from "../menu/rows";
 import "./variants.css";
 
 /**
@@ -149,8 +151,16 @@ function VersionFrame({ page, bp, x, y, w, visible, outline }: { page: Page; bp:
       openVersion(page.id);
       activateBreakpoint(bp, id);
     };
+    // Right-click: this version's menu (its blocks belong to a page that isn't open).
+    const fresh = () => getState().site.pages.find((p) => p.id === page.id) ?? page;
+    const menu = (e: MouseEvent) => {
+      const r = (doc.defaultView?.frameElement as HTMLElement | null)?.getBoundingClientRect();
+      const scale = r && doc.documentElement.clientWidth ? r.width / doc.documentElement.clientWidth : 1;
+      openRowsMenu({ clientX: (r?.left ?? 0) + e.clientX * scale, clientY: (r?.top ?? 0) + e.clientY * scale, preventDefault: () => e.preventDefault(), stopPropagation: () => e.stopPropagation() }, page.variantName ?? page.title, versionRows(fresh(), !page.variantOf, false));
+    };
     doc.addEventListener("wheel", wheel, { passive: false });
     doc.addEventListener("click", click, true);
+    doc.addEventListener("contextmenu", menu, true);
     doc.addEventListener("pointerdown", closeUnpinnedFlyout, true);
     const detachTouch = attachFrameGestures(doc, toBoard, () => []);
     const ro = new (doc.defaultView!.ResizeObserver)(() => {
@@ -162,6 +172,7 @@ function VersionFrame({ page, bp, x, y, w, visible, outline }: { page: Page; bp:
       detachTouch();
       doc.removeEventListener("wheel", wheel);
       doc.removeEventListener("click", click, true);
+      doc.removeEventListener("contextmenu", menu, true);
       doc.removeEventListener("pointerdown", closeUnpinnedFlyout, true);
       ro.disconnect();
     };
@@ -179,7 +190,7 @@ function VersionFrame({ page, bp, x, y, w, visible, outline }: { page: Page; bp:
   });
 
   return (
-    <div className="bd-frame vr-frame" data-bp={bp} style={{ left: x, top: y, width: w, height }}>
+    <div className="bd-frame vr-frame" data-bp={bp} style={{ left: x, top: y, width: w, height }} onContextMenu={(e) => openRowsMenu(e, page.variantName ?? page.title, versionRows(page, !page.variantOf, false))}>
       <iframe ref={ref} className="bd-live" title={`${page.variantName ?? page.title}, ${BREAKPOINT_LABEL[bp]}`} tabIndex={-1} />
       <VersionStill doc={doc} ready={visible} stamp={stamp} bp={bp} pageId={page.id} />
       {doc && visible
@@ -209,8 +220,21 @@ function useStamp(deps: unknown[]): number {
 export function VersionRowFrames({ frames, view, size, after }: { frames: FrameRect[]; view: View; size: { w: number; h: number }; after?: number }) {
   const layout = useVersionLayout(frames, after);
   const prefs = useVariantPrefs();
+  const phone = usePhone();
+  // Fit takes in the versions beside the page (and room for the "New variant" button after them).
+  const fitRef = useRef(layout);
+  fitRef.current = layout;
+  useEffect(() => {
+    if (phone) return;
+    setExtraFitRects(() => {
+      const l = fitRef.current;
+      if (!l.rows.length) return [];
+      return [...l.rows.map((r) => ({ x: l.left + r.dx, y: l.top, w: r.w, h: r.h })), { x: l.end, y: l.top, w: 260, h: 10 }];
+    }, "versions");
+    return () => setExtraFitRects(() => [], "versions");
+  }, [phone]);
   // Phones show one frame at a time: versions are reached from the variant band and Review there.
-  if (usePhone()) return null;
+  if (phone) return null;
   return (
     <>
       {layout.rows.map((r) =>
@@ -233,6 +257,23 @@ export function VersionRowFrames({ frames, view, size, after }: { frames: FrameR
   );
 }
 
+/** A version's menu (its "···" button and a right-click on its header). */
+export function versionRows(page: Page, isOwner: boolean, current: boolean): Row[] {
+  const status = statusOf(page);
+  const rename = () => {
+    const name = window.prompt("Name this variant", page.variantName ?? "");
+    if (name?.trim()) update((s) => renameVariant(s, page.id, name), "Rename variant");
+  };
+  return [
+    ...(!current ? [runRow("Edit this one", () => openVersion(page.id))] : []),
+    ...(!isOwner ? [runRow(status === "proposed" ? "Back to draft" : "Propose for review", () => propose(page.id, status !== "proposed")), runRow("Rename…", rename)] : []),
+    runRow("Review side by side", () => openDesigns(page.variantOf ?? page.id)),
+    ...(!isOwner ? [runRow("Pick this one…", () => openPick(page.id))] : []),
+    runRow("New variant from this", () => newVariant(page.id)),
+    ...(!isOwner ? [SEP, runRow("Delete variant", () => window.confirm(`Delete ${page.variantName}? The page itself stays as it is.`) && removeVariant(page.id), { danger: true })] : []),
+  ];
+}
+
 function RowMenu({ page, isOwner, current }: { page: Page; isOwner: boolean; current: boolean }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -242,11 +283,6 @@ function RowMenu({ page, isOwner, current }: { page: Page; isOwner: boolean; cur
     document.addEventListener("pointerdown", away);
     return () => document.removeEventListener("pointerdown", away);
   }, [open]);
-  const run = (fn: () => void) => () => {
-    setOpen(false);
-    fn();
-  };
-  const status = statusOf(page);
   return (
     <div className="vr-menu-wrap" ref={box}>
       <button type="button" className="vr-more" aria-haspopup="menu" aria-expanded={open} aria-label={`More for ${page.variantName ?? page.title}`} onClick={() => setOpen(!open)}>
@@ -254,58 +290,23 @@ function RowMenu({ page, isOwner, current }: { page: Page; isOwner: boolean; cur
       </button>
       {open ? (
         <ul className="ed-menu vr-menu" role="menu">
-          {!current ? (
-            <li role="none">
-              <button type="button" role="menuitem" onClick={run(() => openVersion(page.id))}>
-                Edit this one
-              </button>
-            </li>
-          ) : null}
-          {!isOwner ? (
-            <>
-              <li role="none">
-                <button type="button" role="menuitem" onClick={run(() => propose(page.id, status !== "proposed"))}>
-                  {status === "proposed" ? "Back to draft" : "Propose for review"}
-                </button>
-              </li>
-              <li role="none">
+          {versionRows(page, isOwner, current).map((r, i) =>
+            r.kind === "run" ? (
+              <li key={i} role="none">
                 <button
                   type="button"
                   role="menuitem"
-                  onClick={run(() => {
-                    const name = window.prompt("Name this variant", page.variantName ?? "");
-                    if (name?.trim()) update((s) => renameVariant(s, page.id, name), "Rename variant");
-                  })}
+                  className={r.danger ? "is-danger" : undefined}
+                  onClick={() => {
+                    setOpen(false);
+                    r.run();
+                  }}
                 >
-                  Rename
+                  {r.label}
                 </button>
               </li>
-            </>
-          ) : null}
-          <li role="none">
-            <button type="button" role="menuitem" onClick={run(() => openDesigns(page.variantOf ?? page.id))}>
-              Review side by side
-            </button>
-          </li>
-          {!isOwner ? (
-            <li role="none">
-              <button type="button" role="menuitem" onClick={run(() => openPick(page.id))}>
-                Pick this one…
-              </button>
-            </li>
-          ) : null}
-          <li role="none">
-            <button type="button" role="menuitem" onClick={run(() => newVariant(page.id))}>
-              New variant from this
-            </button>
-          </li>
-          {!isOwner ? (
-            <li role="none">
-              <button type="button" role="menuitem" className="is-danger" onClick={run(() => window.confirm(`Delete ${page.variantName}? The page itself stays as it is.`) && removeVariant(page.id))}>
-                Delete variant
-              </button>
-            </li>
-          ) : null}
+            ) : null,
+          )}
         </ul>
       ) : null}
     </div>
@@ -339,7 +340,7 @@ function VersionHeader({ page, current, owner, hidden, style }: { page: Page; cu
   const name = isOwner ? page.title : (page.variantName ?? "Variant");
   const state = isOwner ? (owner.status === "published" ? "Live page" : "The page") : STATUS_LABEL[status!];
   return (
-    <div className={`vr-head-line${isOwner ? " is-owner" : " is-variant"}${current ? " is-current" : ""}${hidden ? " is-hidden" : ""}`} style={style} onPointerDown={(e) => e.stopPropagation()}>
+    <div className={`vr-head-line${isOwner ? " is-owner" : " is-variant"}${current ? " is-current" : ""}${hidden ? " is-hidden" : ""}`} style={style} onPointerDown={(e) => e.stopPropagation()} onContextMenu={(e) => openRowsMenu(e, name, versionRows(page, isOwner, current))}>
       <span className="vr-dot" aria-hidden="true" />
       {current ? (
         <strong title={name}>{name}</strong>

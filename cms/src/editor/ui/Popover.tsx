@@ -42,10 +42,15 @@ export function Popover({ anchor, onClose, children, className = "", side = "bel
     // Wait a tick so the press that opened the popover doesn't close it.
     const t = setTimeout(() => document.addEventListener("pointerdown", down, true));
     document.addEventListener("keydown", key, true);
+    // A press inside a page frame happens in another document; the window losing focus tells us.
+    // Only when focus went into a frame: a file dialog or the eyedropper also blurs the window.
+    const blur = () => setTimeout(() => document.activeElement?.tagName === "IFRAME" && onClose());
+    addEventListener("blur", blur);
     return () => {
       clearTimeout(t);
       document.removeEventListener("pointerdown", down, true);
       document.removeEventListener("keydown", key, true);
+      removeEventListener("blur", blur);
     };
   }, [onClose]);
   return createPortal(
