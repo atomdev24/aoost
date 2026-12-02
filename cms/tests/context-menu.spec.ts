@@ -103,5 +103,22 @@ test.describe("right-click menu", () => {
     await expect(pageMenu.getByRole("menuitem", { name: /Page settings/ })).toBeVisible();
     await page.screenshot({ path: test.info().outputPath("pages-menu.png") });
   });
+
+  test("right-click in a frame you aren't editing: that size's menu, and Hide changes only that size", async ({ page, request }) => {
+    const mobile = page.frameLocator('.bd-live[data-bp="mobile"]');
+    const title = await onBoard(page, mobile.locator(".n-sample-title"));
+    await page.mouse.click(title.x + 10, title.y + 8, { button: "right" });
+    const menu = page.getByRole("menu", { name: "Block · Mobile" });
+    await expect(menu).toBeVisible();
+    await expect(page.getByRole("button", { name: "Edit the Mobile frame" })).toHaveAttribute("aria-pressed", "true");
+    await menu.getByRole("menuitem", { name: "Hide on Mobile" }).click();
+    await expect(menu).toBeHidden();
+    await expect
+      .poll(async () => {
+        const st = (await sample(request)).sections[0].children.find((n: { content: { text?: string } }) => n.content.text === "Dust and neon.")?.style ?? {};
+        return { somewhere: JSON.stringify(st).includes('"hidden":true'), desktop: (st.desktop?.hidden ?? st.base?.hidden ?? false) === true };
+      })
+      .toEqual({ somewhere: true, desktop: false });
+  });
 });
 

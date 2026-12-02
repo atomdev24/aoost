@@ -273,7 +273,14 @@ export function Board() {
         {frames
           .filter((f) => f.bp !== bp)
           .map((f) => (
-            <div key={f.bp} className="bd-frame" data-bp={f.bp} style={{ left: f.x, top: f.y, width: f.w, height: f.h }}>
+            <div
+              key={f.bp}
+              className="bd-frame"
+              data-bp={f.bp}
+              style={{ left: f.x, top: f.y, width: f.w, height: f.h }}
+              // While the board moves a frame is a still picture (no blocks to pick): its frame menu.
+              onContextMenu={(e) => openRowsMenu(e, `${NAME[f.bp]} frame`, frameRows(f.bp, frames.length > 1, () => activateBreakpoint(f.bp)))}
+            >
               {/* A screen of margin, so a frame panned back into view is already drawn (it used to blank, then pop in). */}
               <LiveFrame bp={f.bp} visible={!size.w || isVisible(view, f, size.w, size.h, Math.max(size.w, size.h))} />
               <FrameStill bp={f.bp} pageId={pageId} active={false} />
