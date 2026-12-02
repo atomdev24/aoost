@@ -8,24 +8,18 @@ import { actionById, type ActionId } from "../commands/registry";
 import { isMac, keyLabels, shortcutFor } from "../commands/shortcuts";
 import { currentPage, getState } from "../store";
 import { closeContextMenu, useContextMenu, type ContextTarget } from "./context-store";
+import { act, SEP, type Row } from "./rows";
+export type { Row };
 import "./context-menu.css";
 
 /*
- * The right-click menu on the page (menu/attach.ts opens it). Rows run the same actions as the
- * shortcuts and ⌘K, and show their keys. Sub-menus open to the side and stay open while the
+ * The editor's right-click menu: on the page (menu/attach.ts opens it) and, with rows of their
+ * own, on the board, frame labels, version headers, Layers, Pages and Media (openRowsMenu). Rows
+ * run the same actions as the shortcuts and ⌘K, and show their keys. Sub-menus open to the side and stay open while the
  * pointer heads into them across a corner (the "safe triangle", EDITOR-UI-RESEARCH.md rule 8).
  */
 
-type Row =
-  | { kind: "action"; id: ActionId; label?: string; enabled?: boolean; danger?: boolean }
-  | { kind: "run"; label: string; run: () => void; enabled?: boolean }
-  | { kind: "sub"; label: string; rows: Row[] }
-  | { kind: "sep" };
-
-const act = (id: ActionId, extra: Partial<Extract<Row, { kind: "action" }>> = {}): Row => ({ kind: "action", id, ...extra });
-const SEP: Row = { kind: "sep" };
-
-function rowsFor(t: ContextTarget): Row[] {
+function rowsFor(t: Extract<ContextTarget, { kind: "node" | "section" | "page" }>): Row[] {
   const page = currentPage(getState());
   const sel = getState().selection;
   const canvas = t.id && t.kind === "node" ? findCanvas(page, t.id) : undefined;
@@ -74,9 +68,11 @@ const keysOf = (id: ActionId) => {
 export function ContextMenuHost() {
   const t = useContextMenu();
   if (!t) return null;
+  if (t.kind === "custom") return createPortal(<Menu key={`${t.x},${t.y}`} rows={t.rows} x={t.x} y={t.y} label={t.label} onDone={closeContextMenu} root />, document.body);
   // The target may have gone (undo, another person's edit).
   if (t.id && !locate(currentPage(getState()), t.id)) return null;
-  return createPortal(<Menu rows={rowsFor(t)} x={t.x} y={t.y} label={t.kind === "page" ? "Page" : t.kind === "section" ? "Section" : "Block"} onDone={closeContextMenu} root />, document.body);
+  const rows = t.extra?.length ? [...t.extra, SEP, ...rowsFor(t)] : rowsFor(t);
+  return createPortal(<Menu key={`${t.x},${t.y}`} rows={rows} x={t.x} y={t.y} label={t.kind === "page" ? "Page" : t.kind === "section" ? "Section" : "Block"} onDone={closeContextMenu} root />, document.body);
 }
 
 type Pt = { x: number; y: number };
@@ -127,13 +123,16 @@ function Menu({ rows, x, y, label, onDone, root, side = "right", onBack }: { row
     const t = setTimeout(() => document.addEventListener("pointerdown", down, true));
     // On the window, so it runs before the editor's own Escape (step out of the selection).
     addEventListener("keydown", key, true);
-    addEventListener("blur", onDone);
+    // Selecting from Layers can move focus into the page frame just after the menu opens: ignore
+    // that first moment, so the menu doesn't vanish under the pointer.
+    const blur = () => performance.now() - openedAt.current > 400 && onDone();
+    addEventListener("blur", blur);
     addEventListener("wheel", onDone, { passive: true });
     return () => {
       clearTimeout(t);
       document.removeEventListener("pointerdown", down, true);
       removeEventListener("keydown", key, true);
-      removeEventListener("blur", onDone);
+      removeEventListener("blur", blur);
       removeEventListener("wheel", onDone);
     };
   }, [root, onDone]);
@@ -166,7 +165,7 @@ function Menu({ rows, x, y, label, onDone, root, side = "right", onBack }: { row
 
   const run = (r: Row, i: number, el: HTMLElement) => {
     if (!enabled(r)) return;
-    if (r.kind === "action" && r.danger && performance.now() - openedAt.current < DANGER_WAIT) return;
+    if ((r.kind === "action" || r.kind === "run") && r.danger && performance.now() - openedAt.current < DANGER_WAIT) return;
     if (r.kind === "sub") return openSub(i, el);
     onDone();
     if (r.kind === "action") runAction(r.id);
@@ -214,12 +213,12 @@ function Menu({ rows, x, y, label, onDone, root, side = "right", onBack }: { row
                 disabled={!enabled(r)}
                 aria-haspopup={r.kind === "sub" ? "menu" : undefined}
                 aria-expanded={r.kind === "sub" ? open === i : undefined}
-                className={`${r.kind === "action" && r.danger ? "is-danger" : ""}${open === i ? " is-open" : ""}`}
+                className={`${(r.kind === "action" || r.kind === "run") && r.danger ? "is-danger" : ""}${open === i ? " is-open" : ""}`}
                 onPointerMove={(e) => hover(i, e.currentTarget, e)}
                 onClick={(e) => run(r, i, e.currentTarget)}
               >
                 <span>{r.kind === "action" ? (r.label ?? actionById(r.id).title) : r.label}</span>
-                {r.kind === "action" ? <kbd>{keysOf(r.id)}</kbd> : r.kind === "sub" ? <span className="ed-ctx-more" aria-hidden="true">›</span> : null}
+                {r.kind === "action" ? <kbd>{keysOf(r.id)}</kbd> : r.kind === "run" && (r.keys || r.checked) ? <kbd>{r.checked ? "✓" : r.keys}</kbd> : r.kind === "sub" ? <span className="ed-ctx-more" aria-hidden="true">›</span> : null}
               </button>
             </li>
           ),

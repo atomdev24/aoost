@@ -70,4 +70,38 @@ test.describe("right-click menu", () => {
     await page.keyboard.press("Escape");
     await expect(menu).toBeHidden();
   });
+
+  test("the same menu on the empty board, a frame label, Layers and Pages", async ({ page }) => {
+    // Empty board, far right of the frames.
+    const board = await page.locator(".bd").boundingBox();
+    await page.mouse.click(board!.x + board!.width - 40, board!.y + board!.height - 120, { button: "right" });
+    const boardMenu = page.getByRole("menu", { name: "Board" });
+    await expect(boardMenu.getByRole("menuitem", { name: /Fit all frames/ })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(boardMenu).toBeHidden();
+    // A frame's label: its "…" items, with Edit and Fit on top.
+    await page.locator(".bd-label").first().click({ button: "right" });
+    const frameMenu = page.getByRole("menu", { name: /frame$/ });
+    await expect(frameMenu.getByRole("menuitem", { name: "Fit this frame" })).toBeVisible();
+    await expect(frameMenu.getByRole("menuitem", { name: "Reset positions" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    // Layers: the block menu with Rename on top.
+    await page.keyboard.press("Alt+1").catch(() => {});
+    await page.getByRole("button", { name: /^Layers/ }).first().click();
+    await page.locator(".ed-layer-name").nth(1).click({ button: "right" });
+    const blockMenu = page.getByRole("menu", { name: /Block|Section/ });
+    await expect(blockMenu.getByRole("menuitem", { name: /^Rename/ })).toBeVisible();
+    await expect(blockMenu.getByRole("menuitem", { name: /^Duplicate/ })).toBeVisible();
+    await blockMenu.getByRole("menuitem", { name: /^Rename/ }).click();
+    await expect(page.locator(".ed-layers input").first()).toBeFocused();
+    await page.keyboard.press("Escape");
+    // Pages: open, duplicate, settings, delete.
+    await page.getByRole("button", { name: /^Pages/ }).first().click();
+    await page.locator(".ed-prow", { hasText: "Work" }).first().click({ button: "right" });
+    const pageMenu = page.getByRole("menu", { name: "Work" });
+    await expect(pageMenu.getByRole("menuitem", { name: "Duplicate" })).toBeVisible();
+    await expect(pageMenu.getByRole("menuitem", { name: /Page settings/ })).toBeVisible();
+    await page.screenshot({ path: test.info().outputPath("pages-menu.png") });
+  });
 });
+

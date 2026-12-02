@@ -14,10 +14,12 @@ import { LiveFrame } from "./LiveFrame";
 import { FrameStill } from "./FrameStill";
 import { startStills } from "./stills";
 import { countOverrides } from "./overrides";
-import { frameRects, getBoard, openPage, panBy, refitIfUntouched, stopAutoFit, resetFramePositions, setFrameHidden, setFramePosition, setHeight, setInteracting, setSize, toggleFrameHidden, useBoard, visibleFrameRects } from "./store";
+import { fitFrame, frameRects, getBoard, openPage, panBy, zoomTo, refitIfUntouched, stopAutoFit, resetFramePositions, setFrameHidden, setFramePosition, setHeight, setInteracting, setSize, toggleFrameHidden, useBoard, visibleFrameRects } from "./store";
 import { FRAME_GAP, isVisible, shortLabels, slotRect } from "./viewport";
 import { onBoardWheel } from "./wheel";
 import { newVariant } from "../variants/actions";
+import { openRowsMenu } from "../menu/context-store";
+import { act, runRow, SEP, type Row } from "../menu/rows";
 import { ZoomBar } from "./ZoomBar";
 import { RefLayer, RefNotice } from "./RefLayer";
 import { OverflowLayer } from "./OverflowLayer";
@@ -251,6 +253,11 @@ export function Board() {
         if (e.target === host.current && !spaceDown && e.button === 0 && e.pointerType !== "touch") activateBreakpoint(bp, null);
       }}
       data-zoom={view.zoom.toFixed(3)}
+      onContextMenu={(e) => {
+        // Empty board only: frames, labels and headers open their own menus.
+        const t = e.target as Element;
+        if (t === host.current || t.classList?.contains("bd-world")) openRowsMenu(e, "Board", boardRows());
+      }}
     >
       <div className="bd-world" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.zoom})`, ["--bd-zoom" as string]: String(view.zoom) }}>
         {/* Reference images: behind the frames, never on the site. */}
@@ -312,6 +319,7 @@ export function Board() {
               }
               activateBreakpoint(f.bp);
             }}
+            onContextMenu={(e) => openRowsMenu(e, `${NAME[f.bp]} frame`, frameRows(f.bp, frames.length > 1, () => activateBreakpoint(f.bp)))}
             aria-pressed={f.bp === bp}
             aria-label={`Edit the ${NAME[f.bp]} frame`}
             title="Click to edit, drag to move"
@@ -402,23 +410,48 @@ function FrameMenu({ bp, canHide, open, setOpen }: { bp: Breakpoint; canHide: bo
       </button>
       {open ? (
         <ul className="bd-menu" role="menu" aria-label={`${NAME[bp]} frame`}>
-          <li role="none">
-            <button type="button" role="menuitem" disabled={!canHide} title={canHide ? undefined : "At least one frame stays visible"} onClick={pick(() => toggleFrameHidden(bp))}>
-              Hide frame
-            </button>
-          </li>
-          <li role="none">
-            <button type="button" role="menuitem" onClick={pick(resetFramePositions)}>
-              Reset positions
-            </button>
-          </li>
-          <li role="none">
-            <button type="button" role="menuitem" onClick={pick(() => newVariant())}>
-              New variant of this page
-            </button>
-          </li>
+          {frameRows(bp, canHide).map((r, i) =>
+            r.kind === "sep" ? (
+              <li key={i} role="separator" className="bd-menu-sep" />
+            ) : r.kind === "run" ? (
+              <li key={i} role="none">
+                <button type="button" role="menuitem" disabled={r.enabled === false} title={r.enabled === false ? "At least one frame stays visible" : undefined} onClick={pick(r.run)}>
+                  {r.label}
+                </button>
+              </li>
+            ) : null,
+          )}
         </ul>
       ) : null}
     </div>
   );
+}
+
+/** A frame's menu (its "…" button and a right-click on its label). With `edit`, "Edit this size" leads. */
+function frameRows(bp: Breakpoint, canHide: boolean, edit?: () => void): Row[] {
+  return [
+    ...(edit ? [runRow(`Edit ${NAME[bp]}`, edit), runRow("Fit this frame", () => fitFrame(bp)), SEP] : []),
+    runRow("Hide frame", () => toggleFrameHidden(bp), { enabled: canHide }),
+    runRow("Reset positions", resetFramePositions),
+    runRow("New variant of this page", () => newVariant()),
+  ];
+}
+
+/** A right-click on empty board. */
+function boardRows(): Row[] {
+  return [
+    act("insert.quick", { label: "Add a block…" }),
+    act("tool.section", { label: "Add a section" }),
+    SEP,
+    act("canvas.fitAll"),
+    act("canvas.zoomIn"),
+    act("canvas.zoomOut"),
+    runRow("Zoom to 100%", () => zoomTo(1)),
+    act("canvas.grid"),
+    SEP,
+    runRow("New variant of this page", () => newVariant()),
+    runRow("Reset frame positions", resetFramePositions),
+    SEP,
+    act("page.preview"),
+  ];
 }

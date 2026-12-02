@@ -25,6 +25,8 @@ import { CHANGED_CSS } from "./changed-css";
 import { PlayButton } from "../play/PlayButton";
 import { hiddenList, useMarks } from "../board/marks";
 import { VersionStill } from "./VersionStill";
+import { openRowsMenu } from "../menu/context-store";
+import { runRow, SEP, type Row } from "../menu/rows";
 import "./variants.css";
 
 /**
@@ -246,6 +248,23 @@ export function VersionRowFrames({ frames, view, size, after }: { frames: FrameR
   );
 }
 
+/** A version's menu (its "···" button and a right-click on its header). */
+export function versionRows(page: Page, isOwner: boolean, current: boolean): Row[] {
+  const status = statusOf(page);
+  const rename = () => {
+    const name = window.prompt("Name this variant", page.variantName ?? "");
+    if (name?.trim()) update((s) => renameVariant(s, page.id, name), "Rename variant");
+  };
+  return [
+    ...(!current ? [runRow("Edit this one", () => openVersion(page.id))] : []),
+    ...(!isOwner ? [runRow(status === "proposed" ? "Back to draft" : "Propose for review", () => propose(page.id, status !== "proposed")), runRow("Rename…", rename)] : []),
+    runRow("Review side by side", () => openDesigns(page.variantOf ?? page.id)),
+    ...(!isOwner ? [runRow("Pick this one…", () => openPick(page.id))] : []),
+    runRow("New variant from this", () => newVariant(page.id)),
+    ...(!isOwner ? [SEP, runRow("Delete variant", () => window.confirm(`Delete ${page.variantName}? The page itself stays as it is.`) && removeVariant(page.id), { danger: true })] : []),
+  ];
+}
+
 function RowMenu({ page, isOwner, current }: { page: Page; isOwner: boolean; current: boolean }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -255,11 +274,6 @@ function RowMenu({ page, isOwner, current }: { page: Page; isOwner: boolean; cur
     document.addEventListener("pointerdown", away);
     return () => document.removeEventListener("pointerdown", away);
   }, [open]);
-  const run = (fn: () => void) => () => {
-    setOpen(false);
-    fn();
-  };
-  const status = statusOf(page);
   return (
     <div className="vr-menu-wrap" ref={box}>
       <button type="button" className="vr-more" aria-haspopup="menu" aria-expanded={open} aria-label={`More for ${page.variantName ?? page.title}`} onClick={() => setOpen(!open)}>
@@ -267,58 +281,23 @@ function RowMenu({ page, isOwner, current }: { page: Page; isOwner: boolean; cur
       </button>
       {open ? (
         <ul className="ed-menu vr-menu" role="menu">
-          {!current ? (
-            <li role="none">
-              <button type="button" role="menuitem" onClick={run(() => openVersion(page.id))}>
-                Edit this one
-              </button>
-            </li>
-          ) : null}
-          {!isOwner ? (
-            <>
-              <li role="none">
-                <button type="button" role="menuitem" onClick={run(() => propose(page.id, status !== "proposed"))}>
-                  {status === "proposed" ? "Back to draft" : "Propose for review"}
-                </button>
-              </li>
-              <li role="none">
+          {versionRows(page, isOwner, current).map((r, i) =>
+            r.kind === "run" ? (
+              <li key={i} role="none">
                 <button
                   type="button"
                   role="menuitem"
-                  onClick={run(() => {
-                    const name = window.prompt("Name this variant", page.variantName ?? "");
-                    if (name?.trim()) update((s) => renameVariant(s, page.id, name), "Rename variant");
-                  })}
+                  className={r.danger ? "is-danger" : undefined}
+                  onClick={() => {
+                    setOpen(false);
+                    r.run();
+                  }}
                 >
-                  Rename
+                  {r.label}
                 </button>
               </li>
-            </>
-          ) : null}
-          <li role="none">
-            <button type="button" role="menuitem" onClick={run(() => openDesigns(page.variantOf ?? page.id))}>
-              Review side by side
-            </button>
-          </li>
-          {!isOwner ? (
-            <li role="none">
-              <button type="button" role="menuitem" onClick={run(() => openPick(page.id))}>
-                Pick this one…
-              </button>
-            </li>
-          ) : null}
-          <li role="none">
-            <button type="button" role="menuitem" onClick={run(() => newVariant(page.id))}>
-              New variant from this
-            </button>
-          </li>
-          {!isOwner ? (
-            <li role="none">
-              <button type="button" role="menuitem" className="is-danger" onClick={run(() => window.confirm(`Delete ${page.variantName}? The page itself stays as it is.`) && removeVariant(page.id))}>
-                Delete variant
-              </button>
-            </li>
-          ) : null}
+            ) : null,
+          )}
         </ul>
       ) : null}
     </div>
@@ -352,7 +331,7 @@ function VersionHeader({ page, current, owner, hidden, style }: { page: Page; cu
   const name = isOwner ? page.title : (page.variantName ?? "Variant");
   const state = isOwner ? (owner.status === "published" ? "Live page" : "The page") : STATUS_LABEL[status!];
   return (
-    <div className={`vr-head-line${isOwner ? " is-owner" : " is-variant"}${current ? " is-current" : ""}${hidden ? " is-hidden" : ""}`} style={style} onPointerDown={(e) => e.stopPropagation()}>
+    <div className={`vr-head-line${isOwner ? " is-owner" : " is-variant"}${current ? " is-current" : ""}${hidden ? " is-hidden" : ""}`} style={style} onPointerDown={(e) => e.stopPropagation()} onContextMenu={(e) => openRowsMenu(e, name, versionRows(page, isOwner, current))}>
       <span className="vr-dot" aria-hidden="true" />
       {current ? (
         <strong title={name}>{name}</strong>
