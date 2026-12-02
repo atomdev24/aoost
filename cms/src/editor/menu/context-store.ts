@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import type { Breakpoint } from "../../schema";
 import type { Row } from "./rows";
 
 /**
@@ -8,7 +9,7 @@ import type { Row } from "./rows";
  * caller hands over its own rows.
  */
 export type ContextTarget =
-  | { x: number; y: number; id: string | null; kind: "node" | "section" | "page"; extra?: Row[] }
+  | { x: number; y: number; id: string | null; kind: "node" | "section" | "page"; extra?: Row[]; bp?: Breakpoint }
   | { x: number; y: number; kind: "custom"; label: string; rows: Row[]; id?: undefined };
 
 let state: ContextTarget | null = null;

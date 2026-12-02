@@ -12,7 +12,7 @@ import { getBoard, setExtraFitRects, useBoard } from "../board/store";
 import { isVisible, type FrameRect, type View } from "../board/viewport";
 import { onBoardWheel } from "../board/wheel";
 import { useOpenComments } from "./comment-count";
-import { useEditor } from "../store";
+import { getState, useEditor } from "../store";
 import { attachFrameGestures } from "../touch/gestures";
 import { usePhone } from "../touch/device";
 import { closeUnpinnedFlyout } from "../workspace/rail-store";
@@ -151,8 +151,16 @@ function VersionFrame({ page, bp, x, y, w, visible, outline }: { page: Page; bp:
       openVersion(page.id);
       activateBreakpoint(bp, id);
     };
+    // Right-click: this version's menu (its blocks belong to a page that isn't open).
+    const fresh = () => getState().site.pages.find((p) => p.id === page.id) ?? page;
+    const menu = (e: MouseEvent) => {
+      const r = (doc.defaultView?.frameElement as HTMLElement | null)?.getBoundingClientRect();
+      const scale = r && doc.documentElement.clientWidth ? r.width / doc.documentElement.clientWidth : 1;
+      openRowsMenu({ clientX: (r?.left ?? 0) + e.clientX * scale, clientY: (r?.top ?? 0) + e.clientY * scale, preventDefault: () => e.preventDefault(), stopPropagation: () => e.stopPropagation() }, page.variantName ?? page.title, versionRows(fresh(), !page.variantOf, false));
+    };
     doc.addEventListener("wheel", wheel, { passive: false });
     doc.addEventListener("click", click, true);
+    doc.addEventListener("contextmenu", menu, true);
     doc.addEventListener("pointerdown", closeUnpinnedFlyout, true);
     const detachTouch = attachFrameGestures(doc, toBoard, () => []);
     const ro = new (doc.defaultView!.ResizeObserver)(() => {
@@ -164,6 +172,7 @@ function VersionFrame({ page, bp, x, y, w, visible, outline }: { page: Page; bp:
       detachTouch();
       doc.removeEventListener("wheel", wheel);
       doc.removeEventListener("click", click, true);
+      doc.removeEventListener("contextmenu", menu, true);
       doc.removeEventListener("pointerdown", closeUnpinnedFlyout, true);
       ro.disconnect();
     };
@@ -181,7 +190,7 @@ function VersionFrame({ page, bp, x, y, w, visible, outline }: { page: Page; bp:
   });
 
   return (
-    <div className="bd-frame vr-frame" data-bp={bp} style={{ left: x, top: y, width: w, height }}>
+    <div className="bd-frame vr-frame" data-bp={bp} style={{ left: x, top: y, width: w, height }} onContextMenu={(e) => openRowsMenu(e, page.variantName ?? page.title, versionRows(page, !page.variantOf, false))}>
       <iframe ref={ref} className="bd-live" title={`${page.variantName ?? page.title}, ${BREAKPOINT_LABEL[bp]}`} tabIndex={-1} />
       <VersionStill doc={doc} ready={visible} stamp={stamp} bp={bp} pageId={page.id} />
       {doc && visible

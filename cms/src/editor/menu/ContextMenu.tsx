@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { locate } from "../../model/page-ops";
+import { isHidden, locate } from "../../model/page-ops";
+import { BREAKPOINT_LABEL } from "../../schema";
 import { alignSelection, distributeSelection, findCanvas } from "../canvas/actions";
 import { hasClip, hasStyleClip } from "../canvas/clipboard-actions";
 import { canRun, runAction } from "../commands/run";
@@ -52,8 +53,12 @@ function rowsFor(t: Extract<ContextTarget, { kind: "node" | "section" | "page" }
         { kind: "run", label: "Space evenly down", run: () => distributeSelection("y"), enabled: layers >= 3 },
       ],
     });
-  rows.push(act("block.hide"));
-  if (getState().bp !== "desktop") rows.push(act("block.resetOverrides", { label: "Reset to desktop" }));
+  // Size-specific rows name the size: from another frame, "this size" would be unclear.
+  const bp = t.bp ?? getState().bp;
+  const at = t.id ? locate(page, t.id) : null;
+  const hidden = at && at.kind !== "overlay" ? isHidden(at.kind === "section" ? at.section : at.node, bp) : false;
+  rows.push(act("block.hide", { label: `${hidden ? "Show" : "Hide"} on ${BREAKPOINT_LABEL[bp]}` }));
+  if (bp !== "desktop") rows.push(act("block.resetOverrides", { label: `Reset ${BREAKPOINT_LABEL[bp]} to desktop` }));
   if (node) rows.push(SEP, act("block.toBoard"));
   rows.push(SEP, act("block.delete", { danger: true }));
   return rows;
@@ -72,7 +77,7 @@ export function ContextMenuHost() {
   // The target may have gone (undo, another person's edit).
   if (t.id && !locate(currentPage(getState()), t.id)) return null;
   const rows = t.extra?.length ? [...t.extra, SEP, ...rowsFor(t)] : rowsFor(t);
-  return createPortal(<Menu key={`${t.x},${t.y}`} rows={rows} x={t.x} y={t.y} label={t.kind === "page" ? "Page" : t.kind === "section" ? "Section" : "Block"} onDone={closeContextMenu} root />, document.body);
+  return createPortal(<Menu key={`${t.x},${t.y}`} rows={rows} x={t.x} y={t.y} label={`${t.kind === "page" ? "Page" : t.kind === "section" ? "Section" : "Block"}${t.bp ? ` · ${BREAKPOINT_LABEL[t.bp]}` : ""}`} onDone={closeContextMenu} root />, document.body);
 }
 
 type Pt = { x: number; y: number };
