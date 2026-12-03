@@ -1311,7 +1311,7 @@ html:not(.ed-no-glass) :is(.ed-island, .ed-rail, .bd-zoombar, .ed-variant-band, 
   html.ed-docked .ed-flyout,
   html.ed-docked .ed-inspector,
   html.ed-docked .ed-shell::after {
-    top: 58px;
+    top: var(--ed-under-bar, 58px);
     bottom: 0;
     max-height: none;
     border-radius: 0;

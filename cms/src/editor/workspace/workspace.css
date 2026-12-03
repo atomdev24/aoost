@@ -360,7 +360,7 @@
 /* --------------------------------------------------------------- icon rail & flyouts */
 .ed-rail {
   position: absolute;
-  top: 58px;
+  top: var(--ed-under-bar, 58px);
   left: 10px;
   width: 60px;
   box-sizing: border-box;
@@ -418,7 +418,7 @@
 /* Frosted flyout beside the rail */
 .ed-flyout {
   position: absolute;
-  top: 58px;
+  top: var(--ed-under-bar, 58px);
   left: 76px;
   width: 260px;
   max-height: calc(100vh - 68px);
@@ -493,7 +493,7 @@
   overflow: hidden;
   z-index: 90;
   position: absolute;
-  top: 58px;
+  top: var(--ed-under-bar, 58px);
   right: 10px;
   width: 284px;
   /* Ends above the zoom pill at the bottom right. */
@@ -2859,7 +2859,7 @@ button.ed-card {
 .ed-sync-toast,
 .ed-sync-banner {
   position: fixed;
-  top: 68px;
+  top: calc(var(--ed-under-bar, 58px) + 10px);
   left: 50%;
   transform: translateX(-50%);
   z-index: 40;
@@ -3366,7 +3366,7 @@ button.ed-card {
   display: none;
 }
 .ed-dock-top {
-  top: 58px;
+  top: var(--ed-under-bar, 58px);
 }
 .ed-dock-bottom {
   bottom: 16px;
@@ -3469,6 +3469,44 @@ body:has(.ed-flyout) .ed-dock {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+}
+/* Narrower desktop windows and tablets in landscape (768–1279px). Below 1280 the three bars
+   don't fit in one row: Publish and "…" ran off the right edge and the page name slid under the
+   tools. 1180–1279: the sizes take their short names (Wide, Desk, Tab, Mob) and it all fits.
+   768–1179: the tools and sizes move to a second row, centred, and the panels start below it. */
+@media (min-width: 768px) and (max-width: 1279px) {
+  .ed-tool-bp[data-short] {
+    font-size: 0;
+  }
+  .ed-tool-bp[data-short]::before {
+    content: attr(data-short);
+    font-size: 12px;
+  }
+}
+@media (min-width: 768px) and (max-width: 1179px) {
+  :root {
+    --ed-under-bar: 106px;
+  }
+  .ed-islands {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "left right" "center center";
+    height: auto;
+    gap: 10px 8px;
+  }
+  .ed-island-left {
+    grid-area: left;
+    justify-self: start;
+    max-width: 100%;
+  }
+  .ed-island-right {
+    grid-area: right;
+  }
+  .ed-island-center {
+    grid-area: center;
+    justify-self: center;
+    margin-inline: 0;
   }
 }
 /* The demo strip under the top bar says it's the demo (its Details opens the same card), so the
