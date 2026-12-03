@@ -1,5 +1,6 @@
 import { authenticate, safeEqual, type Identity } from "./auth";
 import { draftStub, type Env } from "./env";
+import { blocked, note, TOO_MANY } from "./guard";
 
 /**
  * OAuth 2.1 for the Claude connector (the MCP spec's authorization flow), so a claude.ai account can
@@ -65,6 +66,9 @@ export async function oauthRoute(request: Request, env: Env, url: URL): Promise<
 }
 
 async function register(request: Request, env: Env): Promise<Response> {
+  // Each registration is kept, so one address may register only a few an hour.
+  if (await blocked(request, env, "register", 20)) return oauthError("too_many_requests", "Too many apps registered from this network. Try again in an hour.", 429);
+  await note(request, env, "register", 60 * 60_000);
   let body: { redirect_uris?: unknown; client_name?: unknown };
   try {
     body = (await request.json()) as typeof body;
@@ -105,9 +109,14 @@ async function authorize(request: Request, env: Env, url: URL): Promise<Response
   // Who is approving: the editor sign-in (cookie or Cloudflare Access), or the editor password typed here.
   let who: Identity | null = await authenticate(request, env);
   let wrong = false;
-  if (!who && form && env.AUTH_MODE !== "access" && env.EDITOR_PASSWORD) {
-    if (await safeEqual(String(form.get("password") ?? ""), env.EDITOR_PASSWORD)) who = { via: "session", who: "editor" };
-    else wrong = !!form.get("password");
+  let tooMany = false;
+  if (!who && form && env.AUTH_MODE !== "access" && env.EDITOR_PASSWORD && form.get("password")) {
+    if (await blocked(request, env)) tooMany = true;
+    else if (await safeEqual(String(form.get("password") ?? ""), env.EDITOR_PASSWORD)) who = { via: "session", who: "editor" };
+    else {
+      wrong = true;
+      await note(request, env);
+    }
   }
   if (form && who && form.get("decision") === "deny") return back({ error: "access_denied" });
   if (form && who && form.get("decision") === "allow") {
@@ -119,8 +128,8 @@ async function authorize(request: Request, env: Env, url: URL): Promise<Response
   const needsPassword = !who;
   return page(
     "Connect Claude",
-    `<h1>Let ${esc(client.name)} edit this site?</h1><p>It can read the site and change the <b>draft</b>, which you see live in the editor and can undo. It only publishes when you ask it to in the chat.</p>
-<form method=post>${hidden}${needsPassword ? `<input type=password name=password placeholder="Editor password" autocomplete=current-password autofocus>${wrong ? `<p class=err>Wrong password.</p>` : ""}` : ""}
+    `<h1>Let ${esc(client.name)} edit this site?</h1><p>It can read the site and change the <b>draft</b>, which you see live in the editor and can undo. It only publishes when you ask it to in the chat.</p><p>After you allow it, you go to <b>${esc(new URL(redirectUri).host)}</b>. Only allow it if you started this from an app you trust (for Claude, claude.ai).</p>
+<form method=post>${hidden}${needsPassword ? `<input type=password name=password placeholder="Editor password" autocomplete=current-password autofocus>${wrong ? `<p class=err>Wrong password.</p>` : ""}${tooMany ? `<p class=err>${TOO_MANY}</p>` : ""}` : ""}
 <div class=row><button class=no name=decision value=deny>Cancel</button><button class=go name=decision value=allow>Allow</button></div></form>`,
   );
 }

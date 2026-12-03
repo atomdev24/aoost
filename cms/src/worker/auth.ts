@@ -1,4 +1,5 @@
 import type { Env } from "./env";
+import { blocked, note, TOO_MANY } from "./guard";
 
 /**
  * Editor auth, built so that moving from the password to Cloudflare Access is
@@ -107,6 +108,7 @@ export async function login(request: Request, env: Env): Promise<Response> {
   if (env.AUTH_MODE === "access") return Response.json({ ok: true });
   const password = env.EDITOR_PASSWORD;
   if (!password) return Response.json({ ok: false, error: "EDITOR_PASSWORD is not set. See BLOCKERS.md." }, { status: 503 });
+  if (await blocked(request, env)) return Response.json({ ok: false, error: TOO_MANY }, { status: 429, headers: { "Retry-After": "900" } });
   let given = "";
   try {
     given = String(((await request.json()) as { password?: unknown }).password ?? "");
@@ -114,6 +116,7 @@ export async function login(request: Request, env: Env): Promise<Response> {
     // fall through to the failure below
   }
   if (!(await safeEqual(given, password))) {
+    await note(request, env);
     await new Promise((r) => setTimeout(r, 400)); // slow down guessing
     return Response.json({ ok: false, error: "Wrong password." }, { status: 401 });
   }
