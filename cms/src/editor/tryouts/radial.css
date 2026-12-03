@@ -1,0 +1,109 @@
+/* The radial menu (tryouts/RadialMenu.tsx): a ring of glass pills round the pointer. */
+.ed-radial-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ed-layer-popup);
+  cursor: default;
+}
+.ed-radial {
+  position: fixed;
+  width: 0;
+  height: 0;
+  outline: none;
+}
+.ed-radial-hub {
+  position: absolute;
+  left: -26px;
+  top: -26px;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: var(--ed-glass-border);
+  border-radius: var(--ed-r-pill);
+  background: var(--ed-menu-bg);
+  -webkit-backdrop-filter: var(--ed-menu-backdrop);
+  backdrop-filter: var(--ed-menu-backdrop);
+  box-shadow: var(--ed-glass-edge), 0 8px 24px rgb(var(--ed-shade) / 0.35);
+  animation: ed-radial-in var(--ed-dur-fast) var(--ed-ease-out);
+}
+.ed-radial-hub-label {
+  max-width: 46px;
+  overflow: hidden;
+  color: var(--ed-sub);
+  font: 600 var(--ed-fs-hint) / 1.1 var(--ed-font);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* A short tick on the hub's rim, pointing at the lit wedge. */
+.ed-radial-pointer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ed-radial-pointer::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 3px;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: var(--ed-r-pill);
+  background: var(--ed-accent);
+}
+.ed-radial-item {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 28px;
+  margin: -14px 0 0;
+  padding: 0 12px;
+  border: var(--ed-glass-border);
+  border-radius: var(--ed-r-pill);
+  background: var(--ed-menu-bg);
+  -webkit-backdrop-filter: var(--ed-menu-backdrop);
+  backdrop-filter: var(--ed-menu-backdrop);
+  box-shadow: var(--ed-glass-edge), 0 8px 24px rgb(var(--ed-shade) / 0.35);
+  color: var(--ed-text);
+  font: 500 var(--ed-fs-label) / 1 var(--ed-font);
+  white-space: nowrap;
+  cursor: default;
+  translate: -50% 0;
+  animation: ed-radial-in var(--ed-dur-fast) var(--ed-ease-out) both;
+}
+/* Labels on the sides grow away from the middle, so long ones never cover the hub. */
+.ed-radial-item[data-side="right"] {
+  translate: -12px 0;
+}
+.ed-radial-item[data-side="left"] {
+  translate: calc(-100% + 12px) 0;
+}
+.ed-radial-item[data-active]:not(:disabled) {
+  border-color: transparent;
+  background: var(--ed-accent);
+  color: var(--ed-on-accent);
+}
+.ed-radial-item.is-danger[data-active]:not(:disabled) {
+  background: var(--ed-red);
+}
+.ed-radial-item:disabled {
+  color: var(--ed-hint);
+}
+.ed-radial-item:focus-visible {
+  outline: 2px solid var(--ed-accent);
+  outline-offset: 2px;
+}
+@keyframes ed-radial-in {
+  from {
+    opacity: 0;
+    scale: 0.92;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ed-radial-hub,
+  .ed-radial-item {
+    animation: none;
+  }
+}
