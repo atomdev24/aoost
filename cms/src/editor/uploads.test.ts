@@ -21,6 +21,9 @@ describe("upload tray state", () => {
     // a second click does nothing more
     cancelUpload(id);
     expect(stop).toHaveBeenCalledOnce();
+    // a progress event the browser had already queued doesn't bring it back
+    updateUpload(id, { status: "uploading", loaded: 12 * MB });
+    expect(getUploads()[0]).toMatchObject({ status: "cancelled", loaded: 10 * MB });
     vi.advanceTimersByTime(LINGER_MS.cancelled + 10);
     expect(getUploads()).toHaveLength(0);
   });

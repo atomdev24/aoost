@@ -48,8 +48,14 @@ export function startUpload(name: string, size: number, cancel: () => void): str
   return id;
 }
 
+const FINISHED = new Set<UploadStatus>(["done", "cancelled", "failed"]);
+
 export function updateUpload(id: string, patch: Partial<Upload>) {
   let changed = false;
+  // A finished upload stays finished: a progress event the browser had already queued can arrive
+  // after Cancel, and must not bring the row back to "uploading".
+  const prev = uploads.find((u) => u.id === id);
+  if (prev && FINISHED.has(prev.status) && patch.status && !FINISHED.has(patch.status)) return;
   uploads = uploads.map((u) => (u.id === id ? ((changed = true), { ...u, ...patch }) : u));
   if (!changed) return;
   const u = uploads.find((x) => x.id === id)!;
