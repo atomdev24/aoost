@@ -3,6 +3,8 @@ import { OverrideMarks } from "../canvas/OverrideMarks";
 import { ChangedMarks } from "../variants/ChangedMarks";
 import { MatBands } from "../canvas/MatBands";
 import { AgentMarks } from "../agent/AgentMarks";
+import { EditMarks } from "../parts";
+import { useTryouts } from "../tryouts/settings";
 import { openPanel } from "../workspace/rail-store";
 import { useMemo, type ReactNode } from "react";
 import { makeCtx } from "../../render/context";
@@ -27,6 +29,7 @@ import { FieldEditingPart } from "../rich/part";
  */
 export function Root({ children }: { children: ReactNode }) {
   const theme = useTheme();
+  const tryouts = useTryouts();
   const site = useEditor((s) => s.site);
   const stored = useEditor(currentPage);
   const bp = useEditor((s) => s.bp);
@@ -72,6 +75,7 @@ export function Root({ children }: { children: ReactNode }) {
       <ChangedMarks />
       <MatBands />
       <AgentMarks />
+      {tryouts.edits ? <EditMarks /> : null}
     </>
   );
 }

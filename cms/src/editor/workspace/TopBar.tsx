@@ -25,6 +25,7 @@ import { PageSwitcher } from "./PageSwitcher";
 import { ToolGroup } from "./ToolGroup";
 import { openPalette } from "../commands/palette-store";
 import { openProblemLog, openReport } from "../problems";
+import { setTryout, TRYOUTS, useTryouts } from "../tryouts/settings";
 import { GLASS_STYLES, PANEL_STYLES, setGlassStyle, setPanelStyle, setTheme, THEMES, useGlassStyle, usePanelStyle, useTheme } from "../display";
 // Opened now and then: loads on first use.
 const DemoModal = lazy(() => import("../team/DemoModal").then((m) => ({ default: m.DemoModal })));
@@ -289,6 +290,7 @@ function MoreMenu({ canDiscard, onDiscard, onPreview }: { canDiscard: boolean; o
   const glass = useGlassStyle();
   const theme = useTheme();
   const panels = usePanelStyle();
+  const tryouts = useTryouts();
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
@@ -399,6 +401,16 @@ function MoreMenu({ canDiscard, onDiscard, onPreview }: { canDiscard: boolean; o
               <button type="button" className="is-theme" role="menuitemradio" aria-checked={panels === p.id} title={p.hint} onClick={() => setPanelStyle(p.id)}>
                 {p.name}
                 {panels === p.id ? <span className="ed-menu-check" aria-hidden="true">✓</span> : null}
+              </button>
+            </li>
+          ))}
+          <li role="separator" className="ed-menu-sep" />
+          <li role="presentation" className="ed-menu-head">Try-outs</li>
+          {TRYOUTS.map((t) => (
+            <li role="none" key={t.id} className={t.id === "radial" ? "ed-desk-only" : undefined}>
+              <button type="button" className="is-theme" role="menuitemcheckbox" aria-checked={tryouts[t.id]} title={t.hint} onClick={() => setTryout(t.id, !tryouts[t.id])}>
+                {t.name}
+                {tryouts[t.id] ? <span className="ed-menu-check" aria-hidden="true">✓</span> : null}
               </button>
             </li>
           ))}

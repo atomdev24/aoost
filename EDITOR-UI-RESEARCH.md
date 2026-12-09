@@ -62,5 +62,6 @@ Built (one PR): dense menu glass and the right-click menu fixes, the UI kit and 
 edge hits, keys in the Publish menu, instant hover), instant size buttons, themes from three inputs (High contrast, Light,
 Aerobotics), liquid glass v2 (lens, rim, more-contrast mode), docked or floating panels. See DECISIONS.md, 1 Dec.
 Not done: "current value under the pointer" (the editor's single-choice lists are native selects, which already do it on a
-Mac); a radial menu and change flashes (try-outs); moving the remaining 195 raw colours onto names (the check only lets
+Mac); moving the remaining 195 raw colours onto names (the check only lets
 the count go down).
+The try-outs (a radial menu and marks on others' edits) were built on 2 Dec: see EDITOR-TRYOUTS.md.
