@@ -13,7 +13,7 @@ describe("starting layouts", () => {
 
   it("each makes a valid page with the page's name as its heading and fresh ids", () => {
     for (const s of STRUCTURES) {
-      const { site, pageId } = createPage(demoSite, { name: `Test ${s.name}`, sections: s.sections(), structureId: s.id });
+      const { site, pageId } = createPage(demoSite(), { name: `Test ${s.name}`, sections: s.sections(), structureId: s.id });
       expect(validateSite(site).ok, s.id).toBe(true);
       const page = site.pages.find((p) => p.id === pageId)!;
       expect(page.template).toBe(s.id);

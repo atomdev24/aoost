@@ -5,6 +5,7 @@ import { aeroboticsDemoPages, linkNavToDemoPages } from "./aerobotics-pages";
 import { node } from "../seed/build";
 import { page } from "../seed/site";
 import { starterTemplates } from "../seed/templates";
+import { addExample } from "../editor/collections/examples";
 
 /**
  * The demo editor's site (/demo/): an Aerobotics site (the homepage concept and one page per
@@ -53,7 +54,7 @@ const home = (): Page => page({ id: "home", title: "Home", slug: "/", isHome: tr
 let pages: Page[] | null = null;
 const demoPages = () => (pages ??= [home(), ...aeroboticsDemoPages()]);
 
-export const demoSite: Site = {
+const wireframe: Site = {
   settings: {
     title: "Aerobotics (demo)",
     socials: [],
@@ -71,8 +72,32 @@ export const demoSite: Site = {
     ],
     playlists: [],
   },
+  cms: [],
   get pages() {
     return demoPages();
   },
   redirects: [],
 };
+
+/**
+ * The demo starts with the two example collections (Success stories, Events) and their page
+ * designs. Ids are made stable here, so the demo's "live" content is the same on every server.
+ */
+function withExampleCollections(site: Site): Site {
+  let next = site;
+  for (const id of ["stories", "events"] as const) next = addExample(next, id).site;
+  const pages = next.pages.map((p) => {
+    const col = next.cms.find((c) => c.pageId === p.id);
+    if (!col) return p;
+    const pid = `p_${col.id}`;
+    return { ...p, id: pid, sections: p.sections.map((s, i) => ({ ...s, id: `${pid}_s${i}`, children: s.children.map((n, j) => ({ ...n, id: `${pid}_n${i}_${j}` })) })) };
+  });
+  const cms = next.cms.map((c) => ({ ...c, pageId: `p_${c.id}`, items: c.items.map((i) => ({ ...i, id: `i_${i.slug}`.slice(0, 64), updatedAt: undefined })) }));
+  return { ...next, pages, cms };
+}
+
+let made: Site | null = null;
+/** The demo's starting site. Made on first use: building the example collections draws random ids, which a Worker may not do at start-up. */
+export function demoSite(): Site {
+  return (made ??= withExampleCollections(wireframe));
+}
