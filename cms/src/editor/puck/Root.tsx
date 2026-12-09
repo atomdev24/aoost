@@ -6,7 +6,7 @@ import { AgentMarks } from "../agent/AgentMarks";
 import { openPanel } from "../workspace/rail-store";
 import { useMemo, type ReactNode } from "react";
 import { makeCtx } from "../../render/context";
-import { pageCss, pageKits } from "../../render/document";
+import { pageCss, pageKits } from "../../render/page";
 import { navRenderer } from "../../render/nav";
 import { frameBaseCss, pinViewportUnits, SCREEN_HEIGHT } from "../board/frame-css";
 import { CanvasController } from "../canvas/CanvasController";
