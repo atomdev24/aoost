@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { currentPage, useEditor } from "../store";
 import { bandPositions } from "./mat-bands";
-import { bandsOf } from "../../render/document";
+import { bandsOf } from "../../render/page";
 
 /**
  * The live page wraps neighbouring blocks on the same cutting mat in one band (one padding at the

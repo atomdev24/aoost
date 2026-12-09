@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { components } from "../../components/registry";
-import { pageCss, PageBody } from "../../render/document";
+import { pageCss, PageBody } from "../../render/page";
 import { changedIds, statusOf, STATUS_LABEL, versionsOf } from "../../model/variants";
 import { BREAKPOINT_LABEL, type Breakpoint, type Page } from "../../schema";
 import { activateBreakpoint } from "../board/bridge";
