@@ -10,6 +10,8 @@ import { error, json } from "./http";
  *
  * Delivery: /media/<key>?w=960 answers with the smallest stored variant at
  * least that wide (when the browser accepts WebP), else the original.
+ * /media/<key>?download always answers with the original, as a download under
+ * the name it was uploaded with.
  */
 export const MEDIA_TYPES: Record<string, { mime: string; kind: "image" | "video" | "audio" | "file" | "font" | "model" | "lottie" }> = {
   jpg: { mime: "image/jpeg", kind: "image" },
@@ -148,7 +150,8 @@ export async function serveMedia(request: Request, env: Env, url: URL): Promise<
   const key = decodeURIComponent(url.pathname.slice("/media/".length));
   if (!KEY.test(key)) return new Response("Not found", { status: 404 });
 
-  const wanted = Number(url.searchParams.get("w"));
+  const download = url.searchParams.has("download");
+  const wanted = download ? 0 : Number(url.searchParams.get("w"));
   const acceptsWebp = (request.headers.get("Accept") ?? "").includes("image/webp");
   if (wanted > 0 && acceptsWebp) {
     const head = await env.MEDIA.head(key);
@@ -162,7 +165,22 @@ export async function serveMedia(request: Request, env: Env, url: URL): Promise<
   const range = request.headers.get("Range");
   const object = await env.MEDIA.get(key, range ? { range: request.headers } : undefined);
   if (!object) return new Response("Not found", { status: 404 });
-  return respond(object, MEDIA_TYPES[extOf(key)]?.mime ?? "application/octet-stream", key, range ? object : undefined);
+  const response = respond(object, MEDIA_TYPES[extOf(key)]?.mime ?? "application/octet-stream", key, range ? object : undefined);
+  if (download) response.headers.set("Content-Disposition", attachment(downloadName(key, object.customMetadata?.name)));
+  return response;
+}
+
+/** The name a download is saved under: the uploaded name, kept to the stored file's type. */
+export function downloadName(key: string, uploaded?: string): string {
+  const ext = extOf(key);
+  const base = (uploaded ?? "").replace(/[\u0000-\u001f\u007f/\\]+/g, " ").replace(/\.[^.]*$/, "").trim().slice(0, 150);
+  return base ? `${base}.${ext}` : key.split("/").pop()!;
+}
+
+/** A Content-Disposition header that is safe for any name: an ASCII fallback plus the exact name, encoded. */
+export function attachment(name: string): string {
+  const ascii = name.replace(/[^\x20-\x7e]/g, "_").replace(/["\\]/g, "_");
+  return `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(name).replace(/['()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)}`;
 }
 
 function respond(object: R2ObjectBody, type: string, key: string, ranged?: R2ObjectBody): Response {
