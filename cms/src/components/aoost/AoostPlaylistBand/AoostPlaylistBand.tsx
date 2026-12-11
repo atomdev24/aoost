@@ -118,7 +118,10 @@ export const AoostPlaylistBand = defineComponent<AoostPlaylistBandContent>({
   Render: ({ content }) => {
     const list = content.playlists.filter((p) => p.spotify && !p.hidden);
     // The script only needs each playlist's id, in chip order.
-    const data = { playlists: list.map((p) => ({ id: spotifyId(p.spotify) })) };
+    const data = { playlists: list.map((p) => ({ id: spotifyId(p.spotify), title: p.title, n: tracksFor(p).length })) };
+    const first = list[0];
+    const firstTracks = first ? tracksFor(first) : [];
+    const firstTrack = firstTracks[0];
     return (
       <Block name="playlists" mat={content.mat} data={data}>
         <section className="pl focus-sec" id="band" aria-labelledby="h-pl">
@@ -154,6 +157,33 @@ export const AoostPlaylistBand = defineComponent<AoostPlaylistBandContent>({
                 <div id="spHost" />
               </div>
             </div>
+            {/* Tablet and desktop: our own controls in a bar along the bottom; they drive Spotify's player above. */}
+            {first ? (
+              <div className="pl-dock" aria-label="Player">
+                <div className="pl-dk-now">
+                  <span className="pl-dk-art">{first.cover ? <img src={imageSources(first.cover).src.replace(/\.960\.webp$/, ".480.webp")} alt="" loading="lazy" decoding="async" /> : null}</span>
+                  <span className="pl-dk-tx">
+                    <span className="pl-dk-ti">{firstTrack?.title ?? first.title}</span>
+                    <span className="pl-dk-ar">{firstTrack?.artist ?? ""}</span>
+                  </span>
+                </div>
+                <div className="pl-dk-mid">
+                  <div className="pl-dk-btns">
+                    <button className="pl-dk-b pl-dk-prev" type="button" aria-label="Previous track"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h2v12H3zM14 2L6 8l8 6z" /></svg></button>
+                    <button className="pl-dk-b pl-dk-pp" type="button" aria-label="Play"><svg viewBox="0 0 16 16" aria-hidden="true"><path className="pl-ip" d="M4 2l10 6-10 6z" /><path className="pl-ia" d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z" /></svg></button>
+                    <button className="pl-dk-b pl-dk-next" type="button" aria-label="Next track"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2h2v12h-2zM2 2l8 6-8 6z" /></svg></button>
+                  </div>
+                  <div className="pl-dk-prog">
+                    <span className="pl-dk-pos">0:00</span>
+                    <span className="pl-dk-bar" role="slider" tabIndex={0} aria-label="Position in track" aria-valuemin={0} aria-valuemax={100} aria-valuenow={0}><i /></span>
+                    <span className="pl-dk-dur">{firstTrack ? fmtDuration(firstTrack.durationMs) : ""}</span>
+                  </div>
+                </div>
+                <div className="pl-dk-cnt">
+                  <span className="pl-dk-pl">{first.title}</span> · <span className="pl-dk-no">01</span> / <span className="pl-dk-n">{pad(firstTracks.length)}</span>
+                </div>
+              </div>
+            ) : null}
           </div>
         </section>
       </Block>
