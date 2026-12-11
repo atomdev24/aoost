@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./uploads.css";
 import { MEDIA_MIME, type DraggedMedia } from "../canvas/drops";
 import type { MediaKind } from "../fields/media";
-import { deleteMedia, demoPicks, setDemoPick, formatSize, isCancelled, listMedia, uploadFile, type MediaItem } from "../media";
+import { deleteMedia, demoPicks, downloadMedia, setDemoPick, formatSize, isCancelled, listMedia, uploadFile, type MediaItem } from "../media";
 import { mediaUsage } from "../media-usage";
 import { useEditor } from "../store";
 import { DEMO } from "../demo";
@@ -130,6 +130,7 @@ export function MediaLibrary({ kind = "any", onPick, compact }: { kind?: MediaKi
     ...(onPick ? [runRow(`Use ${item.kind === "video" ? "this video" : item.kind === "image" ? "this picture" : "this file"}`, () => onPick(item)), SEP] : []),
     runRow("Copy URL", () => copyUrl(item)),
     runRow("Open in a new tab", () => void window.open(item.url, "_blank", "noopener")),
+    runRow("Download", () => downloadMedia(item)),
     ...(!DEMO && item.kind === "image" ? [runRow("Use in the demo", () => void toggleDemo(item), { checked: inDemo.has(item.key) })] : []),
     SEP,
     runRow("Delete from the library…", () => removeItem(item), { danger: true }),
@@ -164,6 +165,18 @@ export function MediaLibrary({ kind = "any", onPick, compact }: { kind?: MediaKi
         }}
       >
         {copied === item.key ? "✓" : "⧉"}
+      </button>
+      <button
+        type="button"
+        className="ed-mini"
+        aria-label={`Download ${item.name}`}
+        title="Download the original"
+        onClick={(e) => {
+          e.stopPropagation();
+          downloadMedia(item);
+        }}
+      >
+        ↓
       </button>
       <button
         type="button"

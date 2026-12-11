@@ -41,3 +41,17 @@ export async function setDemoPick(key: string, on: boolean): Promise<string[]> {
 }
 
 export const formatSize = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`);
+
+/** Where to download a library item from: always the original file, saved under its uploaded name. */
+export const downloadUrl = (item: Pick<MediaItem, "url">) => `${item.url.split(/[?#]/)[0]}?download`;
+
+/** Save a library item to this device (the browser's usual download). */
+export function downloadMedia(item: Pick<MediaItem, "url" | "name">): void {
+  const a = document.createElement("a");
+  a.href = downloadUrl(item);
+  a.download = item.name;
+  a.rel = "noopener";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
