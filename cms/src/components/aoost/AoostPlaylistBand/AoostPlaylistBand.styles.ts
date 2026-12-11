@@ -3,9 +3,9 @@
 // Mobile first: the disc fills the top of the band and fades into the tracklist; from 760px it runs
 // off the left edge and the tracklist sits on the right.
 export const css = `
-.ao .pl{position:relative;margin-inline:calc(50% - 50vw);background:#1E1E1E;color:#EDEDED;gap:0;overflow:hidden;isolation:isolate;touch-action:pan-y pinch-zoom}
+.ao .pl{position:relative;margin-inline:calc(50% - 50vw);background:transparent;color:#EDEDED;gap:0;overflow:hidden;isolation:isolate;touch-action:pan-y pinch-zoom}
 .ao .pl-sleeves{position:absolute;z-index:0;left:0;right:0;top:0;height:min(120vw,620px);overflow:hidden;pointer-events:none;touch-action:pan-y}
-.ao .pl-sleeves::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(30,30,30,.8) 0,rgba(30,30,30,.35) 14%,rgba(30,30,30,0) 30%,rgba(30,30,30,0) 46%,#1E1E1E 92%)}
+.ao .pl-sleeves::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(24,25,26,.8) 0,rgba(24,25,26,.35) 14%,rgba(24,25,26,0) 30%,rgba(24,25,26,0) 46%,#18191A 92%)}
 .ao .pl-rec{position:absolute;margin:0;inset:0}
 .ao .pl-rec[hidden],.ao .pl-list[hidden]{display:none!important}
 .ao .pl-sleeve{position:absolute;left:50%;top:-14vw;width:180vw;max-width:940px;aspect-ratio:1/1;border-radius:50%;overflow:hidden;background:#2A2A2A;transform:translateX(-50%);animation:pl-in .9s cubic-bezier(.2,.8,.2,1) both}
@@ -72,7 +72,7 @@ export const css = `
   .ao .pl-dk-bar i{position:absolute;left:0;top:8px;height:4px;width:0;border-radius:2px;background:#EDEDED}
   .ao .pl-dk-cnt{text-align:right;letter-spacing:.06em;text-transform:uppercase}
   .ao .pl-sleeves{right:auto;bottom:0;height:auto;width:calc(max(0px,(100% - 1106px)/2) + min(100%,1106px)*.44 + 120px)}
-  .ao .pl-sleeves::after{background:linear-gradient(90deg,rgba(30,30,30,0) 50%,#1E1E1E 98%),linear-gradient(180deg,rgba(30,30,30,.35),rgba(30,30,30,0) 20%,rgba(30,30,30,0) 80%,rgba(30,30,30,.35))}
+  .ao .pl-sleeves::after{background:linear-gradient(90deg,rgba(24,25,26,0) 50%,#18191A 98%),linear-gradient(180deg,rgba(24,25,26,.35),rgba(24,25,26,0) 20%,rgba(24,25,26,0) 80%,rgba(24,25,26,.35))}
   .ao .pl-sleeve{left:auto;right:-6%;top:50%;width:max(125%,700px);max-width:none;transform:translateY(-50%)}
   .ao .pl-in{display:grid;grid-template-columns:minmax(0,44%) minmax(0,56%)}
   .ao .pl-top,.ao .pl-side{grid-column:2}
