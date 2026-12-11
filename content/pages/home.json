@@ -32,7 +32,7 @@
             "timeZone": "Africa/Johannesburg",
             "reel": [
               {
-                "src": "/media/2026/aoost-hero-skull-scuffed-chrome-2400x1000-cxr4.png",
+                "src": "/media/2026/aoost-hero-skull-scuffed-chrome-2400x1000-57ui.png",
                 "alt": "",
                 "date": "22.11.26"
               },
@@ -337,117 +337,7 @@
           "padding": "0px"
         }
       },
-      "children": [
-        {
-          "id": "home-journals-block",
-          "type": "AoostJournals",
-          "content": {
-            "mat": "light",
-            "heading": "Journals",
-            "sub": "",
-            "journals": [
-              {
-                "title": "sketchbook 1",
-                "year": "2025",
-                "band": "#141516",
-                "tilt": -5,
-                "pages": [
-                  {
-                    "id": "194db5e7-f4cc-474c-b8f9-048c2c703197",
-                    "paper": "black",
-                    "items": [
-                      {
-                        "id": "6f4ccca9-b268-48e4-9071-0e35df0d0487",
-                        "kind": "sticker",
-                        "src": "/media/2026/wip-cactus-86ro.png",
-                        "x": 0.5,
-                        "y": 0.5,
-                        "w": 0.42,
-                        "rot": -4,
-                        "skew": 0,
-                        "z": 1,
-                        "props": {
-                          "lift": 0,
-                          "tape": "none",
-                          "aspect": 0.49847405900305186,
-                          "shadow": "soft",
-                          "tapeStyle": "masking"
-                        }
-                      }
-                    ]
-                  }
-                ],
-                "mockup": "/media/2026/aoost-journal-transparent-wide-trimmed-1uu2.png",
-                "dark": true,
-                "coverColor": "#141516",
-                "material": "none"
-              },
-              {
-                "title": "sketchbook 2",
-                "year": "2025",
-                "coverColor": "#141516",
-                "material": "none",
-                "band": "#141516",
-                "tilt": 4,
-                "pages": [
-                  {
-                    "id": "25a4eadd-7ae2-4a9b-8368-20576b5a250a",
-                    "paper": "black",
-                    "items": [
-                      {
-                        "id": "f62ac00e-ebf8-42c6-af96-f775ca18bf9a",
-                        "kind": "sticker",
-                        "src": "/media/2026/wip-cactus-86ro.png",
-                        "x": 0.5,
-                        "y": 0.5,
-                        "w": 0.42,
-                        "rot": -4,
-                        "skew": 0,
-                        "z": 1,
-                        "props": {
-                          "lift": 0,
-                          "tape": "none",
-                          "aspect": 0.49847405900305186,
-                          "shadow": "soft",
-                          "tapeStyle": "masking"
-                        }
-                      }
-                    ]
-                  }
-                ],
-                "hidden": false,
-                "mockup": "/media/2026/aoost-clear-journal-v2-trimmed-wuz3.png",
-                "dark": true
-              },
-              {
-                "title": "sketchbook 3",
-                "year": "2026",
-                "cover": "/art/j-star2.jpg",
-                "band": "#1B2BA0",
-                "tilt": -2,
-                "pages": [],
-                "hidden": true
-              },
-              {
-                "title": "sketchbook 4",
-                "year": "2026",
-                "coverColor": "#141516",
-                "material": "leather",
-                "sticker": "/art/j-monkey.png",
-                "band": "#7C5CFF",
-                "dark": true,
-                "tilt": 6,
-                "pages": [],
-                "hidden": true
-              }
-            ],
-            "windowLight": true
-          },
-          "style": {
-            "base": {}
-          }
-        }
-      ]
+      "children": []
     },
     {
       "id": "home-tools",
