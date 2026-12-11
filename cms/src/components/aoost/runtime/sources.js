@@ -12,6 +12,8 @@ export function sources(src){
   if(src.startsWith('/media/')&&RASTER.test(src))return {src:`${src}?w=960`,srcset:UPLOAD.map(w=>`${src}?w=${w} ${w}w`).join(', ')};
   return {src};
 }
+/** The smallest copy, for reading a picture's colours rather than showing it. */
+export function smallest(src){const s=sources(src);return s.srcset?s.srcset.split(', ')[0].split(' ')[0]:src;}
 /** Point an <img> at the right size for how wide it's drawn (`sizes`, as in HTML). */
 export function setSources(img,src,sizes){const s=sources(src);if(s.srcset){img.sizes=sizes;img.srcset=s.srcset;}img.src=s.src;}
 /** The same, as attributes for markup built as text. */
