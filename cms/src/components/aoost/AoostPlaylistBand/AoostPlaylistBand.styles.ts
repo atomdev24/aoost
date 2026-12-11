@@ -5,7 +5,7 @@
 export const css = `
 .ao .pl{position:relative;margin-inline:calc(50% - 50vw);background:#1E1E1E;color:#EDEDED;gap:0;overflow:hidden;isolation:isolate;touch-action:pan-y pinch-zoom}
 .ao .pl-sleeves{position:absolute;z-index:0;left:0;right:0;top:0;height:min(120vw,620px);overflow:hidden;pointer-events:none;touch-action:pan-y}
-.ao .pl-sleeves::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(30,30,30,.6) 0,rgba(30,30,30,0) 24%,rgba(30,30,30,0) 46%,#1E1E1E 92%)}
+.ao .pl-sleeves::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(30,30,30,.8) 0,rgba(30,30,30,.35) 14%,rgba(30,30,30,0) 30%,rgba(30,30,30,0) 46%,#1E1E1E 92%)}
 .ao .pl-rec{position:absolute;margin:0;inset:0}
 .ao .pl-rec[hidden],.ao .pl-list[hidden]{display:none!important}
 .ao .pl-sleeve{position:absolute;left:50%;top:-14vw;width:180vw;max-width:940px;aspect-ratio:1/1;border-radius:50%;overflow:hidden;background:#2A2A2A;transform:translateX(-50%);animation:pl-in .9s cubic-bezier(.2,.8,.2,1) both}
