@@ -231,6 +231,9 @@
                     "x": 0.3629,
                     "y": 0.5997,
                     "scale": 1.5
+                  },
+                  "tablet": {
+                    "scale": 1.49
                   }
                 },
                 "hidden": false
@@ -243,6 +246,11 @@
                   },
                   "desktop": {
                     "scale": 1.45
+                  },
+                  "tablet": {
+                    "x": 0.4129,
+                    "y": 0.5644,
+                    "scale": 1.83
                   }
                 }
               },
@@ -257,6 +265,49 @@
                   }
                 },
                 "hidden": true
+              },
+              {
+                "image": "/media/2026/screenshot-2026-12-06-at-11-55-59-am-lnpy.png",
+                "size": {
+                  "base": {
+                    "scale": 1
+                  },
+                  "desktop": {
+                    "scale": 1.23
+                  },
+                  "tablet": {
+                    "scale": 1.67
+                  }
+                },
+                "frame": {
+                  "base": {
+                    "fit": "fill",
+                    "focalX": 50,
+                    "focalY": 50,
+                    "zoom": 1,
+                    "panX": 0,
+                    "panY": 0
+                  },
+                  "desktop": {
+                    "focalY": 65
+                  }
+                },
+                "sticker": true
+              },
+              {
+                "image": "/media/2026/screenshot-2026-12-06-at-12-12-12-pm-mwnr.png",
+                "sticker": true,
+                "size": {
+                  "base": {
+                    "scale": 1
+                  },
+                  "desktop": {
+                    "scale": 1.33
+                  },
+                  "tablet": {
+                    "scale": 1.65
+                  }
+                }
               }
             ],
             "note": {
