@@ -53,6 +53,10 @@ export function Tracklist({ playlist, tracks, index, shown }: { playlist: AoostP
   const open = `https://open.spotify.com/playlist/${spotifyId(playlist.spotify)}`;
   return (
     <div className="pl-list" data-i={index} hidden={!shown}>
+      <div className="pl-name">
+        <span className="pl-nt">{playlist.title}</span>
+        {tracks.length ? <span className="pl-nc">{tracks.length} tracks</span> : null}
+      </div>
       {first.length ? (
         <ol className="pl-tracks" aria-label={`${playlist.title} tracks`}>
           {first.map((t, k) => {
@@ -91,7 +95,7 @@ export function Tracklist({ playlist, tracks, index, shown }: { playlist: AoostP
 
 export const AoostPlaylistBand = defineComponent<AoostPlaylistBandContent>({
   type: "AoostPlaylistBand",
-  label: "Playlists: sleeve and tracklist",
+  label: "Playlists: full-bleed disc and tracklist",
   category: "aoost",
   kit: aoostKit,
   band: matBand,
@@ -118,35 +122,36 @@ export const AoostPlaylistBand = defineComponent<AoostPlaylistBandContent>({
     return (
       <Block name="playlists" mat={content.mat} data={data}>
         <section className="pl focus-sec" id="band" aria-labelledby="h-pl">
+          {/* The selected playlist's cover as one huge disc, running off the edges; swipe it to change playlist. */}
+          <div className="pl-sleeves" aria-hidden="true">
+            {list.map((p, i) => (
+              <figure key={i} className="pl-rec" data-i={i} hidden={i !== 0}>
+                <div className="pl-sleeve" style={p.color ? { background: p.color } : undefined}>
+                  {p.cover ? <img {...imageSources(p.cover)} sizes="(max-width: 759px) 180vw, 60vw" alt="" loading="lazy" decoding="async" /> : null}
+                </div>
+              </figure>
+            ))}
+          </div>
           <div className="pl-in">
-            <Head id="h-pl" title={content.heading} index={3} className="pl-head" />
-            <div className="pl-chips" role="group" aria-label="Playlists">
-              {list.map((p, i) => (
-                <button key={i} className="pl-chip" type="button" data-i={i} aria-pressed={i === 0}>
-                  {p.title}
-                </button>
-              ))}
-            </div>
-            <div className="pl-stage">
-              <div className="pl-sleeves">
+            <div className="pl-top">
+              <Head id="h-pl" title={content.heading} index={3} className="pl-head" />
+              <div className="pl-chips" role="group" aria-label="Playlists">
                 {list.map((p, i) => (
-                  <figure key={i} className="pl-rec" data-i={i} hidden={i !== 0}>
-                    <div className="pl-sleeve" style={p.color ? { background: p.color } : undefined}>
-                      {p.cover ? <img {...imageSources(p.cover)} sizes="(max-width: 767px) 80vw, 420px" alt="" loading="lazy" decoding="async" /> : null}
-                    </div>
-                    <div className="pl-disc" aria-hidden="true">
-                      <span className="pl-lbl">{p.cover ? <img src={imageSources(p.cover).src.replace(/\.960\.webp$/, ".480.webp")} alt="" loading="lazy" decoding="async" /> : null}</span>
-                    </div>
-                  </figure>
+                  <button key={i} className="pl-chip" type="button" data-i={i} aria-pressed={i === 0}>
+                    {p.title}
+                  </button>
                 ))}
               </div>
-              <div className="pl-side">
-                {list.map((p, i) => (
-                  <Tracklist key={i} playlist={p} tracks={tracksFor(p)} index={i} shown={i === 0} />
-                ))}
-                <div className="pl-player">
-                  <div id="spHost" />
-                </div>
+            </div>
+            <div className="pl-side">
+              <button className="pl-play" type="button" aria-label="Play">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path className="pl-ip" d="M4 2l10 6-10 6z" /><path className="pl-ia" d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z" /></svg>
+              </button>
+              {list.map((p, i) => (
+                <Tracklist key={i} playlist={p} tracks={tracksFor(p)} index={i} shown={i === 0} />
+              ))}
+              <div className="pl-player">
+                <div id="spHost" />
               </div>
             </div>
           </div>

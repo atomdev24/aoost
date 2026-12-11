@@ -25,12 +25,14 @@ describe("AoostPlaylistBand", () => {
     expect(html).toContain('<div id="spHost"></div>');
   });
 
-  it("shows the first playlist's sleeve and tracklist, the others hidden", () => {
+  it("shows the first playlist's disc, name and tracklist, the others hidden", () => {
     const html = renderNode("AoostPlaylistBand", d);
     expect(count(html, /class="pl-rec"/g)).toBe(3);
-    expect(html).toContain('<figure class="pl-rec" data-i="0"><div class="pl-sleeve"><img src="/art/cover-disc1.960.webp"');
+    expect(html).toContain('<div class="pl-sleeves" aria-hidden="true"><figure class="pl-rec" data-i="0"><div class="pl-sleeve"><img src="/art/cover-disc1.960.webp"');
     expect(html).toContain('<figure class="pl-rec" data-i="1" hidden="">');
-    expect(html).toContain('<div class="pl-list" data-i="0"><ol');
+    expect(html).not.toContain("pl-disc");
+    expect(html).toContain('<button class="pl-play" type="button" aria-label="Play">');
+    expect(html).toMatch(/<div class="pl-list" data-i="0"><div class="pl-name"><span class="pl-nt">Rock<\/span><span class="pl-nc">\d+ tracks<\/span><\/div><ol/);
     expect(html).toContain('<div class="pl-list" data-i="2" hidden="">');
   });
 
