@@ -1,6 +1,7 @@
 /* hero: the artwork reel, the clock, and the ticker with late mode, visitor number and ghost cursors */
 import { blockData, C, DRAFT_PREVIEW, fit, IN_CLAUDE, monkey, orangeField, overlays, PH, pinkField, placeholderCanvas, reduce, sbHeaders, SCOREBOARD, skyField, TK } from './shared.js';
 import { openViewer } from './viewer.js';
+import { setSources, smallest } from './sources.js';
 import { startDotBoard } from './dots.js';
 import { startPhantoms } from './phantoms.js';
 import { startIntro } from './intro.js';
@@ -25,7 +26,7 @@ export function initHero(){
     const reelItems=REEL.length?REEL:[{fnArt:monkey},{ph:PH[0]},{fnArt:pinkField},{ph:PH[1]},{fnArt:skyField},{ph:PH[2]},{fnArt:orangeField},{ph:PH[4]}];
     reel.innerHTML='';
     reelItems.forEach((it,i)=>{const b=document.createElement('button');b.className='hr-slide';b.setAttribute('aria-label','Open artwork '+(i+1)+' of '+reelItems.length);
-      if(it.src){const img=new Image();img.alt='';img.src=it.src;img.decoding='async';img.loading=i?'lazy':'eager';b.appendChild(img);}
+      if(it.src){const img=new Image();img.alt='';img.decoding='async';img.loading=i?'lazy':'eager';if(!i)img.fetchPriority='high';setSources(img,it.src,'100vw');b.appendChild(img);}
       else{const cv=document.createElement('canvas');b.appendChild(cv);new ResizeObserver(()=>{const[c,w,h]=fit(cv);if(it.fnArt){it.fnArt(c,w,h);}else{c.fillStyle=C.paper;c.fillRect(0,0,w,h);const pc=placeholderCanvas(it.ph,400),s=Math.min(w/pc.width,h/pc.height)*.8;c.drawImage(pc,(w-pc.width*s)/2,(h-pc.height*s)/2,pc.width*s,pc.height*s);}}).observe(cv);}
       if(D.reelViewer!==false)b.addEventListener('click',()=>openViewer(reelItems,i,b));else{b.setAttribute('aria-label','Artwork '+(i+1)+' of '+reelItems.length);b.tabIndex=-1;}
       reel.appendChild(b);});
@@ -43,7 +44,7 @@ export function initHero(){
           /* light enough to read on the dark shade */
           const lift=Math.max(0,180-Math.max(...rgb));rgb=rgb.map(v=>Math.min(255,Math.round(v+lift)));
           res('#'+rgb.map(v=>v.toString(16).padStart(2,'0')).join(''));}catch(e){res('#F3EFE6');}};
-        im.onerror=()=>res('#F3EFE6');im.src=it.src;});};
+        im.onerror=()=>res('#F3EFE6');im.src=smallest(it.src);});};
     let overAt=-1;
     let overTexts=[];try{overTexts=JSON.parse(over&&over.dataset.texts||'[]');}catch(e){}
     const pad2=n=>String(n).padStart(2,'0');
