@@ -46,9 +46,9 @@ export const css = `
 .ao .pl-player iframe{display:block;border:0}
 @media (min-width:760px){
   .ao .pl{min-height:640px}
-  .ao .pl-sleeves{right:auto;bottom:0;height:auto;width:56%}
+  .ao .pl-sleeves{right:auto;bottom:0;height:auto;width:calc(max(0px,(100% - 1106px)/2) + min(100%,1106px)*.44 + 120px)}
   .ao .pl-sleeves::after{background:linear-gradient(90deg,rgba(30,30,30,0) 50%,#1E1E1E 98%),linear-gradient(180deg,rgba(30,30,30,.35),rgba(30,30,30,0) 20%,rgba(30,30,30,0) 80%,rgba(30,30,30,.35))}
-  .ao .pl-sleeve{left:auto;right:4%;top:50%;width:clamp(620px,60vw,980px);max-width:none;transform:translateY(-50%)}
+  .ao .pl-sleeve{left:auto;right:-6%;top:50%;width:max(125%,700px);max-width:none;transform:translateY(-50%)}
   .ao .pl-in{display:grid;grid-template-columns:minmax(0,44%) minmax(0,56%)}
   .ao .pl-top,.ao .pl-side{grid-column:2}
   .ao .pl-top{padding-top:clamp(24px,4vw,48px)}
