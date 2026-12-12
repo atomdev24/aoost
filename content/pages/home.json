@@ -35,37 +35,6 @@
                 "src": "/media/2026/aoost-hero-skull-scuffed-chrome-2400x1000-57ui.png",
                 "alt": "",
                 "date": "22.11.26"
-              },
-              {
-                "src": "/media/2026/hero-banner-halftone-viho.png",
-                "alt": "",
-                "frame": {
-                  "base": {
-                    "fit": "free",
-                    "focalX": 63.4,
-                    "focalY": 50,
-                    "zoom": 1.02,
-                    "panX": 1,
-                    "panY": 0.6
-                  },
-                  "desktop": {
-                    "focalX": 50,
-                    "fit": "fill",
-                    "zoom": 1,
-                    "panX": 0,
-                    "panY": 0
-                  }
-                },
-                "date": "22.11.26"
-              },
-              {
-                "src": "/media/2026/aoost-hero-jadeskull-01-front-close-w4dd.png",
-                "alt": "",
-                "date": "22.11.26"
-              },
-              {
-                "src": "",
-                "alt": ""
               }
             ],
             "reelSeconds": 3,
