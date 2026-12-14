@@ -1,5 +1,6 @@
 import { useSimple } from "../workspace/mode";
 import { PENCIL } from "../ui/EditingIcon";
+import { EditPill } from "./EditPill";
 import { InDock } from "../workspace/Dock";
 import { Puck } from "@puckeditor/core";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -286,6 +287,7 @@ export function Board() {
               <LiveFrame bp={f.bp} visible={!size.w || isVisible(view, f, size.w, size.h, Math.max(size.w, size.h))} />
               <FrameStill bp={f.bp} pageId={pageId} active={false} />
               <LoadingCover bp={f.bp} pageId={pageId} slug={page.slug} ready={ready[f.bp] && !hold} />
+              <EditPill frameX={f.x} frameY={f.y} frameW={f.w} frameH={f.h} label={`${page.variantName ?? page.title} · ${NAME[f.bp]}`} onEdit={() => activateBreakpoint(f.bp, null)} />
             </div>
           ))}
         {/* Other versions of this page (it and its variants), as rows under it (EDITOR-VARIANTS.md). */}

@@ -3002,8 +3002,9 @@ button.ed-card {
 }
 
 /* ------------------------------------------------- variants and staging */
-.ed-shell.is-variant .bd-frame {
-  box-shadow: 0 0 0 2px var(--ed-variant), 0 16px 48px rgb(var(--ed-shade) / 0.55);
+/* A variant's own frames keep a thin purple edge; the one you're editing has the outline (board.css). */
+.ed-shell.is-variant .bd-frame:not(.vr-frame):not(.bd-frame-active) {
+  box-shadow: 0 0 0 calc(1px / var(--bd-zoom, 1)) var(--ed-variant), 0 16px 48px rgb(var(--ed-shade) / 0.55);
 }
 .ed-shell.is-variant .ed-switcher-btn {
   box-shadow: inset 0 0 0 1px var(--ed-variant);

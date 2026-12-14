@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { PENCIL } from "../ui/EditingIcon";
+import { EditPill } from "../board/EditPill";
 import { createPortal } from "react-dom";
 import { components } from "../../components/registry";
 import { pageCss, PageBody } from "../../render/document";
@@ -194,6 +195,17 @@ function VersionFrame({ page, bp, x, y, w, visible, outline }: { page: Page; bp:
     <div className="bd-frame vr-frame" data-bp={bp} style={{ left: x, top: y, width: w, height }} onContextMenu={(e) => openRowsMenu(e, page.variantName ?? page.title, versionRows(page, !page.variantOf, false))}>
       <iframe ref={ref} className="bd-live" title={`${page.variantName ?? page.title}, ${BREAKPOINT_LABEL[bp]}`} tabIndex={-1} />
       <VersionStill doc={doc} ready={visible} stamp={stamp} bp={bp} pageId={page.id} />
+      <EditPill
+        frameX={x}
+        frameY={y}
+        frameW={w}
+        frameH={height}
+        label={`${page.variantName ?? page.title} · ${BREAKPOINT_LABEL[bp]}`}
+        onEdit={() => {
+          openVersion(page.id);
+          activateBreakpoint(bp, null);
+        }}
+      />
       {doc && visible
         ? createPortal(
             <>
