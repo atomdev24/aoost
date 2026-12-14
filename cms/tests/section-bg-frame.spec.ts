@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { onBoard } from "./helpers";
+import { clearArea, onBoard } from "./helpers";
 
 /** A section's background picture moves inside the section on double-click and drag (public demo, no password needed). */
 
@@ -22,19 +22,24 @@ test.describe("framing a section's background picture", () => {
     await expect.poll(() => img.evaluate((el) => (el as HTMLImageElement).naturalWidth), { timeout: 20_000 }).toBeGreaterThan(0);
     const before = await img.evaluate((el) => getComputedStyle(el).objectPosition);
 
-    // A spot on the background with no block over it, as a share of the section's box.
-    const spot = await sec.evaluate((s) => {
+    // Spots on the background with no block over it, as shares of the section's box.
+    const spots = await sec.evaluate((s) => {
       const r = s.getBoundingClientRect();
+      const out: { fx: number; fy: number }[] = [];
       for (let fy = 0.04; fy < 0.6; fy += 0.04)
         for (let fx = 0.04; fx < 0.96; fx += 0.04) {
           const el = s.ownerDocument.elementFromPoint(r.left + fx * r.width, r.top + fy * r.height);
-          if (el && !el.closest("[data-node-id]") && el.closest("[data-section-id]") === s) return { fx, fy };
+          if (el && !el.closest("[data-node-id]") && el.closest("[data-section-id]") === s) out.push({ fx, fy });
         }
-      return null;
+      return out;
     });
-    expect(spot).not.toBeNull();
+    expect(spots.length).toBeGreaterThan(0);
     const b = await onBoard(page, sec);
-    const px = b.x + spot!.fx * b.width, py = b.y + spot!.fy * b.height;
+    // The first spot that's on screen, clear of the panels.
+    const area = await clearArea(page);
+    const spot = spots.map((p) => ({ x: b.x + p.fx * b.width, y: b.y + p.fy * b.height })).find((p) => p.x > area.left && p.x < area.right && p.y > area.top && p.y < area.bottom);
+    expect(spot).toBeTruthy();
+    const px = spot!.x, py = spot!.y;
     await page.mouse.dblclick(px, py);
     await expect(page.locator(".ed-adjust-hit")).toBeVisible();
 

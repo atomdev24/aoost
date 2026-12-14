@@ -57,6 +57,10 @@ sample (nav badge), section2-3 (5), plus the four older ones (annotations, resiz
 image-shade). Some may be real bugs, not drift: projects-table and projects-journals placement first.
 Next: rewrite them in small batches; the Thursday night audit lists what's left.
 
+## Done (14 Dec 2026): docked panels, quieter edit marks
+
+Polish items 3 and 10 (`EDITOR-DOCKED-PANELS.md`).
+
 ## Done (14 Dec 2026): board chrome
 
 Polish items 2, 8, 11: names stay clear of the top bar, slim demo pill, "2 changes" pill, zoom to

@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react";
 import type { Breakpoint } from "../../schema";
 import { activateBreakpoint } from "./bridge";
 import { getRailState } from "../workspace/rail-store";
-import { clampZoom, fitAll, fitWidth, panelRoom, layoutFrames, loadPageBoard, reveal, savePageBoard, slotRect, stepZoom, zoomAt, type FrameRect, type Rect, type View } from "./viewport";
+import { clampZoom, fitAll, panClear, fitWidth, panelRoom, layoutFrames, loadPageBoard, reveal, savePageBoard, slotRect, stepZoom, zoomAt, type FrameRect, type Rect, type View } from "./viewport";
 
 const DOT_GRID_KEY = "aoost.board.dotGrid";
 const loadDotGridPref = (): boolean => {
@@ -309,6 +309,14 @@ export const setDotGrid = (dotGrid: boolean) => {
 };
 
 export const toggleDotGrid = () => setDotGrid(!state.dotGrid);
+
+/** Slide the board sideways so a world rect (the selection) isn't under a floating panel. */
+export function keepClear(rect: Rect) {
+  const { left, right } = coveredEdges();
+  if (!left && !right) return;
+  const next = panClear(state.view, rect, state.size.w, left, right);
+  if (next !== state.view) setView(next);
+}
 
 /** Bring a world rect (a block in a frame) into view. */
 export function revealRect(rect: Rect) {

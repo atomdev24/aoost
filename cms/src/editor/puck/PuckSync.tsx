@@ -5,6 +5,7 @@ import { BREAKPOINTS, DESIGN_WIDTH } from "../../schema";
 import { withoutFit } from "../../model/i18n";
 import { currentPage, getState, setBreakpoint, setGlobalEdit, setOverlay, setSelection, subscribe } from "../store";
 import { pageToPuck, puckToPage, type PuckData } from "./adapter";
+import { keepSelectionClear } from "../board/bridge";
 import { usePuck } from "./usePuck";
 
 /**
@@ -36,6 +37,8 @@ export function PuckSync() {
       setOverlay(null);
       setGlobalEdit(null);
       if (!getState().selection.includes(selectedId)) setSelection([selectedId]);
+      // A floating inspector opens on the right: keep what was picked out from under it.
+      keepSelectionClear(selectedId, getState().bp);
     }
   }, [selectedId]);
 

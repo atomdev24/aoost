@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { panelStyle } from "../display";
 
 export type PanelId = "layers" | "pages" | "insert" | "media" | "comments" | "history" | "nav" | "theme" | "fonts" | "global" | "templates";
 
@@ -83,6 +84,9 @@ export function closeFlyout() {
 }
 
 export function closeUnpinnedFlyout() {
+  // Docked panels sit beside the board and stay open, like Figma's: closing one on a click on the
+  // board re-laid it out mid-click (a double-click on a picture landed somewhere else).
+  if (panelStyle() === "docked" && typeof innerWidth === "number" && innerWidth >= 768) return;
   if (!state.pinned && state.active) {
     closeFlyout();
   }
