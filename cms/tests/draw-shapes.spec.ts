@@ -68,8 +68,16 @@ test.describe("drawing shapes and text", () => {
     await page.keyboard.press("Escape");
     const refsBefore = await page.locator(".bd-ref").count();
     await page.keyboard.press("o");
-    const frame = (await page.locator("#preview-frame").boundingBox())!;
-    const bx = Math.max(110, frame.x - 220);
+    // Make room left of the frames (a docked panel may sit at the window's left edge).
+    const bd = (await page.locator(".bd").boundingBox())!;
+    let frame = (await page.locator("#preview-frame").boundingBox())!;
+    if (frame.x - bd.x < 260) {
+      await page.mouse.move(bd.x + bd.width / 2, bd.y + bd.height / 2);
+      await page.mouse.wheel(-(300 - (frame.x - bd.x)), 0);
+      await page.waitForTimeout(300);
+      frame = (await page.locator("#preview-frame").boundingBox())!;
+    }
+    const bx = Math.max(bd.x + 20, frame.x - 220);
     await drag(page, { x: bx, y: 300 }, { x: bx + 90, y: 390 });
     await expect(page.locator(".bd-ref")).toHaveCount(refsBefore + 1);
     await expect(doc(page).locator(".shape-ellipse")).toHaveCount(0);

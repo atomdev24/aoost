@@ -36,7 +36,8 @@ export function ActionBar({ label, parentAction }: { label?: string; children?: 
   const item = at?.kind === "section" ? at.section : at?.kind === "node" ? at.node : null;
   const hidden = item ? isHidden(item, bp) : false;
   // Short names on the tag ("Cards", not "Cards: a row of matching cards"); sections by their heading.
-  const name = at?.kind === "section" ? (at.section.name ?? sectionHeading(at.section) ?? label) : (item?.name ?? (label ? blockName(label) : label));
+  const short = label ? blockName(label) : label;
+  const name = at?.kind === "section" ? (at.section.name ?? sectionHeading(at.section) ?? short) : (item?.name ?? short);
   const settings = useSettingsShown();
   const node = at?.kind === "node" ? at.node : null;
   // The block's main action, in words (direction A): type in text, replace a picture or video.

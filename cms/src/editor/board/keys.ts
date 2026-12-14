@@ -6,6 +6,7 @@ import { selectBlock } from "./bridge";
 import { getBoard, setSpaceDown } from "./store";
 import { setCommentMode, toggleCommentMode } from "../comments/mode";
 import { runTool, type Tool } from "./tools";
+import { panelStyle } from "../display";
 import { isDrawTool, setDraw, stopDraw } from "./draw-state";
 
 /**
@@ -74,10 +75,11 @@ export function attachKeys(doc: Document): () => void {
     // Esc first closes an unpinned flyout, then steps out of the selection.
     if (sc.id === "block.stepOut") {
       const rail = getRailState();
-      if (!rail.pinned && rail.active) {
+      // Docked panels stay open (like Figma's), so there Esc goes straight to the selection.
+      const docked = panelStyle() === "docked" && innerWidth >= 768;
+      if (!rail.pinned && rail.active && !docked) {
         e.preventDefault();
         e.stopPropagation();
-        // Esc is a deliberate close, so it closes a docked panel too.
         closeFlyout();
         return;
       }
