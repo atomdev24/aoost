@@ -4,6 +4,7 @@ import { defineComponent } from "../../types";
 import { Reading } from "../AeroReadings/AeroReadings";
 import { aeroboticsKit } from "../kit";
 import { art, Btn, Pic, Tag } from "../shared";
+import { colorValue } from "../../../responsive/css";
 import { css } from "./AeroProductCard.styles";
 
 export const AeroProductCardContent = z.object({
@@ -53,7 +54,7 @@ export const AeroProductCard = defineComponent<AeroProductCardContent>({
       <div className="ab-in">
         <article className={`abpc abpc-${c.side}`}>
           <Pic className="abpc-bg" src={c.image} alt={c.alt} sizes="(min-width:1100px) 1100px, 100vw" ctx={ctx} at="image" />
-          <div className="abpc-panel" style={{ background: c.panel || "#14210A" } as CSSProperties}>
+          <div className="abpc-panel" style={{ background: c.panel ? colorValue(c.panel) : "#14210A" } as CSSProperties}>
             {c.eyebrow ? <p className="ab-eyebrow">{c.eyebrow}</p> : null}
             {c.title ? <h3 className="ab-h3">{c.title}</h3> : null}
             <div className="ab-btns">

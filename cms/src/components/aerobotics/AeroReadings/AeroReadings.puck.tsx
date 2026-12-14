@@ -1,4 +1,5 @@
 import type { Fields } from "@puckeditor/core";
+import { colourPickField } from "../../../editor/fields/color";
 import type { AeroReadingsContent } from "./AeroReadings";
 
 export const readingsField = {
@@ -7,7 +8,7 @@ export const readingsField = {
   arrayFields: {
     label: { type: "text" as const, label: "Label (small)" },
     value: { type: "text" as const, label: "Reading" },
-    swatch: { type: "text" as const, label: "Colour square (optional, e.g. #F0A030)" },
+    swatch: colourPickField("Colour square", "None") as never,
   },
   defaultItemProps: { label: "Current size", value: "65mm", swatch: "" },
   getItemSummary: (item: { label: string; value: string }) => `${item.label}: ${item.value}`,

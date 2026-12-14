@@ -13,6 +13,7 @@ import { usePhone } from "../touch/device";
 import { nearestCardSize, type CardSize } from "./card";
 import { useEffect, useRef, useState } from "react";
 import { useRail } from "./rail-store";
+import { blockHint, blockName, sectionName } from "../block-names";
 import { tagInspectorTabs, type InspectorTab } from "./inspector-tabs";
 
 const TABS: { id: InspectorTab; label: string }[] = [
@@ -36,14 +37,17 @@ function useSubject(): { name: string; type: string } {
   }
   if (overlayId) {
     const o = page.overlays.find((x) => x.id === overlayId);
-    return { name: o?.node.name ?? getComponent(o?.node.type ?? "")?.label ?? "Overlay", type: `Overlay · on ${page.title}` };
+    return { name: o?.node.name ?? blockName(getComponent(o?.node.type ?? "")?.label ?? "Overlay"), type: `Overlay · on ${page.title}` };
   }
   const at = id ? locate(page, id) : null;
-  if (at?.kind === "section") return { name: at.section.name ?? KIND[at.section.kind], type: `${KIND[at.section.kind]} · on ${page.title}` };
+  if (at?.kind === "section") return { name: sectionName(at.section, page.sections.indexOf(at.section)), type: `${KIND[at.section.kind]} · on ${page.title}` };
   if (at?.kind === "node") {
     const def = getComponent(at.node.type);
-    const kind = def?.category === "aoost" ? "aoost block" : (def?.label ?? at.node.type);
-    return { name: at.node.name ?? def?.label?.replace(/^aoost · /, "") ?? at.node.type, type: `${kind} · on ${page.title}` };
+    // The short name as the title; what it is underneath, so the header never says the name twice.
+    const label = def?.label ?? at.node.type;
+    const name = at.node.name ?? blockName(label);
+    const kind = def?.category === "aoost" ? "aoost block" : blockHint(label) || (name === blockName(label) ? "Block" : blockName(label));
+    return { name, type: `${kind} · on ${page.title}` };
   }
   return { name: page.title, type: "Page settings" };
 }

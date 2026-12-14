@@ -57,6 +57,11 @@ sample (nav badge), section2-3 (5), plus the four older ones (annotations, resiz
 image-shade). Some may be real bugs, not drift: projects-table and projects-journals placement first.
 Next: rewrite them in small batches; the Thursday night audit lists what's left.
 
+## Done (14 Dec 2026): names and controls
+
+Polish items 4–7: short block names, heading-named sections, theme colour pickers, the parallax
+switch (`EDITOR-NAMES-AND-CONTROLS.md`). Next: labels and panels clear of the work (items 2–3, 8–11).
+
 ## Done (14 Dec 2026): publish safely
 
 Polish item 1: Publish asks first, and there's a 10-second Undo publish (`EDITOR-PUBLISH-SAFELY.md`).

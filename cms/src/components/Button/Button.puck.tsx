@@ -1,5 +1,6 @@
 import type { Fields } from "@puckeditor/core";
 import { linkField } from "../../editor/fields/custom";
+import { colourPickField } from "../../editor/fields/color";
 import type { ButtonContent } from "./Button";
 
 export const fields: Fields<ButtonContent> = {
@@ -14,7 +15,7 @@ export const fields: Fields<ButtonContent> = {
       { label: "Text", value: "text" },
     ],
   },
-  color: { type: "text", label: "Colour (optional, e.g. #0075E1)" },
+  color: colourPickField("Colour", "Theme accent") as never,
   newTab: {
     type: "radio",
     label: "Open in a new tab",
