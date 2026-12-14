@@ -60,7 +60,7 @@ Next: rewrite them in small batches; the Thursday night audit lists what's left.
 ## Done (14 Dec 2026): framing every picture
 
 Focal point, zoom and pan for the pictures inside every Aerobotics block, Cards and Gallery
-(`EDITOR-FRAMES-EVERYWHERE.md`). Next: the collection-driven lists (Post list, Diary list, Playlist card).
+(`EDITOR-FRAMES-EVERYWHERE.md`), and for section background pictures. Next: the collection-driven lists (Post list, Diary list, Playlist card).
 
 ## Done (14 Dec 2026): "Home, story-led" template
 

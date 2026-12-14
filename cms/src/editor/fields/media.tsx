@@ -83,14 +83,17 @@ function editSlotFrame(ref: SlotRef, fn: (r: Responsive<FrameFit>) => Responsive
  * and focal point, Replace and Remove, Cover / Fit / Free, and the alt text.
  * Dropping a file on the row uploads it and uses it.
  */
-export function MediaInput({ value, onChange, kind, label, owner = false, slot = null, altKey }: { value: string | undefined; onChange: (v: string) => void; kind: MediaKind; label: string; owner?: boolean; slot?: SlotRef | null; altKey?: string }) {
+/** Framing kept somewhere other than a block (a section's background picture): its value at this size and how to change it. */
+export type FitControl = { value: FrameFit; set: (patch: Partial<FrameFit>) => void };
+
+export function MediaInput({ value, onChange, kind, label, owner = false, slot = null, altKey, fitControl }: { value: string | undefined; onChange: (v: string) => void; kind: MediaKind; label: string; owner?: boolean; slot?: SlotRef | null; altKey?: string; fitControl?: FitControl }) {
   const [busy, setBusy] = useState(false);
   const [dropping, setDropping] = useState(false);
   const [open, setOpen] = useState<Anchor | null>(null);
   const node = useOwner(owner);
   const bp = useEditor((s) => s.bp);
   const frame = slot ? (slot.slot.frame ?? { base: DEFAULT_FRAME_FIT }) : node?.frame;
-  const fit = frame ? { ...DEFAULT_FRAME_FIT, ...resolve(frame, bp) } : null;
+  const fit = fitControl ? { ...DEFAULT_FRAME_FIT, ...fitControl.value } : frame ? { ...DEFAULT_FRAME_FIT, ...resolve(frame, bp) } : null;
   const over = !!slot?.slot.frame && overridesAt(slot.slot.frame, bp).length > 0;
   const isImage = !!value && (kind === "image" || IMAGE.test(value));
   return (
@@ -123,15 +126,17 @@ export function MediaInput({ value, onChange, kind, label, owner = false, slot =
         <span className="ed-mediarow-name">{dropping ? "Drop to upload" : busy ? "Uploading…" : value ? pictureName(value) : "Choose…"}</span>
         {fit && value ? <span className="ed-mediarow-fit">{FIT_NAME[fit.fit]}</span> : null}
       </button>
-      {open ? <MediaPopover anchor={open} value={value} onChange={onChange} kind={kind} label={label} node={node} slot={slot} altKey={altKey} fit={fit} onClose={() => setOpen(null)} /> : null}
+      {open ? <MediaPopover anchor={open} value={value} onChange={onChange} kind={kind} label={label} node={fitControl ? null : node} slot={slot} altKey={altKey} fit={fit} fitControl={fitControl} onClose={() => setOpen(null)} /> : null}
     </div>
   );
 }
 
-function MediaPopover({ anchor, value, onChange, kind, label, node, slot, altKey, fit, onClose }: { anchor: Anchor; value: string | undefined; onChange: (v: string) => void; kind: MediaKind; label: string; node: Node | null; slot: SlotRef | null; altKey?: string; fit: FrameFit | null; onClose: () => void }) {
+function MediaPopover({ anchor, value, onChange, kind, label, node, slot, altKey, fit, fitControl, onClose }: { anchor: Anchor; value: string | undefined; onChange: (v: string) => void; kind: MediaKind; label: string; node: Node | null; slot: SlotRef | null; altKey?: string; fit: FrameFit | null; fitControl?: FitControl; onClose: () => void }) {
   const editNode = (fn: (n: Node) => Node, what: string, merge?: string) => node && updatePage(getState().pageId, (p) => updateNode(p, node.id, fn), what, { merge });
   const setFit = (patch: Partial<FrameFit>, merge?: string) =>
-    slot
+    fitControl
+      ? fitControl.set(patch)
+      : slot
       ? editSlotFrame(slot, (r) => setOnly(r, getState().bp, patch), "Picture in frame", merge)
       : editNode((n) => {
           const r = n.frame ?? { base: DEFAULT_FRAME_FIT };
@@ -147,7 +152,7 @@ function MediaPopover({ anchor, value, onChange, kind, label, node, slot, altKey
     <Popover anchor={anchor} onClose={onClose} side="left" className="ed-mediapop" label={label} width={260}>
       <div className="ed-mediapop-preview">
         {isImage && fit ? (
-          <FocalPicker src={value!} x={fit.focalX} y={fit.focalY} onChange={(focalX, focalY) => setFit({ focalX, focalY }, `focal:${slot ? `${slot.node.id}:${slot.path.join(".")}` : node!.id}`)} />
+          <FocalPicker src={value!} x={fit.focalX} y={fit.focalY} onChange={(focalX, focalY) => setFit({ focalX, focalY }, `focal:${slot ? `${slot.node.id}:${slot.path.join(".")}` : (node?.id ?? label)}`)} />
         ) : isImage ? (
           <img src={value} alt="" />
         ) : (

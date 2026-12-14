@@ -1,7 +1,7 @@
 import { Fragment, useId, useState } from "react";
 import { anchorOf, Menu, type Anchor } from "../ui/Popover";
 import { isOverriddenAt, REFERENCE, resetAt, resolve, setAt, setOnly, useEverywhere } from "../../responsive/resolve";
-import { BREAKPOINT_LABEL, Length, type Breakpoint, type Responsive, type SectionLayout, type Style } from "../../schema";
+import { BREAKPOINT_LABEL, DEFAULT_FRAME_FIT, Length, type Breakpoint, type Responsive, type SectionLayout, type Style } from "../../schema";
 import { useEditor } from "../store";
 import { ColorInput, NumberInput, Select, TextInput, Toggle } from "../ui/kit";
 import { AlignControl, type AlignValue } from "./AlignControl";
@@ -303,7 +303,13 @@ function BackgroundControl({ value, onChange }: { value: SectionLayout["backgrou
   return (
     <div className="ed-stack">
       <ColorInput label="Background colour" value={bg.color} onChange={(c) => set({ color: c })} />
-      <MediaInput kind="image" label="Background picture" value={bg.image} onChange={(v) => set({ image: v || undefined })} />
+      <MediaInput
+        kind="image"
+        label="Background picture"
+        value={bg.image}
+        onChange={(v) => set({ image: v || undefined, ...(v ? {} : { frame: undefined }) })}
+        fitControl={bg.image ? { value: { ...DEFAULT_FRAME_FIT, ...bg.frame }, set: (patch) => set({ frame: { ...DEFAULT_FRAME_FIT, ...bg.frame, ...patch } }) } : undefined}
+      />
       <MediaInput kind="video" label="Background video (computers only)" value={bg.video} onChange={(v) => set({ video: v || undefined })} />
       {bg.video ? <MediaInput kind="image" label="Still picture for phones" value={bg.poster} onChange={(v) => set({ poster: v || undefined })} /> : null}
       <ColorInput label="Tint over the background (set its strength with the %)" value={bg.overlay} onChange={(c) => set({ overlay: c })} />

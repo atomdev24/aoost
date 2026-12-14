@@ -152,7 +152,18 @@ function wordsAt(target: Element, block: Element, content: unknown, x: number, y
 export function attachCanvasDrops(doc: Document) {
   const dbl = (e: MouseEvent) => {
     const el = (e.target as Element | null)?.closest?.("[data-node-id]");
-    if (!el) return;
+    if (!el) {
+      // A section's background picture (not on a block): move and scale it inside the section.
+      const sec = (e.target as Element | null)?.closest?.("[data-section-id]");
+      const id = sec?.getAttribute("data-section-id");
+      if (!sec || !id || !sec.querySelector(":scope > .s-bg img")) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (!getState().selection.includes(id)) selectBlock(id);
+      selectPiece(null);
+      startAdjust(id, undefined, undefined, true);
+      return;
+    }
     // A picture inside a block's content (an aoost block's artwork or cover): adjust that one picture.
     const at = locate(currentPage(getState()), el.getAttribute("data-node-id") ?? "");
     const owner = at?.kind === "node" ? at.node : at?.kind === "overlay" ? at.overlay.node : null;
