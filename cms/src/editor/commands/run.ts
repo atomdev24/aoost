@@ -10,7 +10,7 @@ import { activateBreakpoint, fitSelection, selectBlock } from "../board/bridge";
 import { applyTool } from "../board/keys";
 import { resetBlockOverrides } from "../board/overrides";
 import { fit, frameRects, revealRect, setFrameHidden, toggleDotGrid, zoomStep, zoomTo } from "../board/store";
-import { deleteBlock, duplicateBlock, moveBlock, toggleBlockHidden } from "../canvas/actions";
+import { deleteBlock, duplicateBlock, moveBlock, toggleBlockHidden, groupSelection, orderSelection, ungroupSelection } from "../canvas/actions";
 import { copySelection, copyStyleOfSelection, cutSelection, pasteClipboard, pasteStyleOnSelection } from "../canvas/clipboard-actions";
 import { adjustable, isAdjusting, startAdjust } from "../canvas/adjust-state";
 import { openQuickInsert } from "../insert/QuickInsert";
@@ -120,6 +120,12 @@ export const RUNNERS: Record<ActionId, () => boolean | void> = {
   "block.duplicate": withSelection(duplicateBlock),
   "block.delete": withSelection(deleteBlock),
   "block.moveUp": withSelection((id) => moveBlock(id, -1)),
+  "layer.forward": () => void orderSelection("forward"),
+  "layer.backward": () => void orderSelection("backward"),
+  "layer.front": () => void orderSelection("front"),
+  "layer.back": () => void orderSelection("back"),
+  "layer.group": () => void groupSelection(),
+  "layer.ungroup": () => void ungroupSelection(),
   "block.moveDown": withSelection((id) => moveBlock(id, 1)),
   "block.hide": withSelection(toggleBlockHidden),
   "block.edit": () => !isAdjusting() && editSelection(),

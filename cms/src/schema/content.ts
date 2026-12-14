@@ -35,6 +35,8 @@ export interface Node {
   fit?: number;
   /** In a section with column stacks: which column (0-based) the block is stacked in. */
   col?: number;
+  /** Free-layout layers sharing a group id are picked, moved and ordered together. */
+  group?: string;
 }
 
 export const Node: z.ZodType<Node> = z.object({
@@ -48,6 +50,7 @@ export const Node: z.ZodType<Node> = z.object({
   effects: ScrollEffects.optional(),
   fit: z.number().min(0.5).max(1).optional(),
   col: z.number().int().min(0).max(3).optional(),
+  group: Id.optional(),
 });
 
 // ------------------------------------------------------------- sections
