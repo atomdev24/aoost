@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { safeUrl } from "../../render/links";
 import { imageSources } from "../../render/media";
+import { colorValue } from "../../responsive/css";
 import type { RenderCtx } from "../types";
 
 /** The Aerobotics pictures in the repo (art/aero_*.webp), as the blocks' starting content. */
@@ -79,7 +80,7 @@ export function Tag({ label, value, swatch, style }: { label: string; value: str
     <span className="ab-tag" style={style}>
       <small>{label}</small>
       <b>
-        {swatch ? <i style={{ background: swatch }} /> : null}
+        {swatch ? <i style={{ background: colorValue(swatch) }} /> : null}
         {value}
       </b>
     </span>

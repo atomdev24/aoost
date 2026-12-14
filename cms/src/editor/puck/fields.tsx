@@ -14,6 +14,9 @@ import { alignSelection, distributeSelection } from "../canvas/actions";
 import { previewDrift } from "../canvas/drift-preview";
 import type { AlignMode } from "../canvas/geometry";
 import { Select, Toggle } from "../ui/kit";
+
+/** Parallax strength when it's switched on. */
+const PARALLAX_ON = 0.2;
 import { usePuck } from "./usePuck";
 
 const KIND: Record<string, Section["kind"]> = { FlowSection: "flow", GridSection: "grid", CanvasSection: "canvas" };
@@ -283,27 +286,46 @@ export const effectsField: CustomField<Node["effects"]> = {
             <Select ariaLabel="Enter effect" value={fx.enter ?? "none"} options={ENTER} onChange={(v) => set({ enter: (v || "none") as "fade" })} />
           </div>
         </div>
+        {/* An on/off switch, then the strength while it's on: a slider alone read "Off" with its thumb halfway. */}
         <div className="ed-row">
-          <span className="ed-label">Parallax</span>
+          <span className="ed-label" title="Pictures slide inside their frame as the page scrolls; other blocks drift. Plays on the live page; here you get a quick preview.">
+            Parallax
+          </span>
           <div className="ed-control">
-            <input
-              className="ed-range"
-              type="range"
-              min={-0.5}
-              max={0.5}
-              step={0.05}
-              value={fx.parallax ?? 0}
-              aria-label="Parallax amount"
-              title="Pictures slide inside their frame as the page scrolls; other blocks drift. Plays on the live page; here you get a quick preview."
-              onChange={(e) => {
-                const f = Number(e.target.value);
+            <Toggle
+              label="Parallax"
+              checked={!!fx.parallax}
+              onChange={(on) => {
+                const f = on ? PARALLAX_ON : 0;
                 set({ parallax: f });
-                previewDrift(f);
+                if (on) previewDrift(f);
               }}
             />
-            <span className="ed-range-value">{fx.parallax ? (fx.parallax > 0 ? "+" : "") + fx.parallax.toFixed(2) : "Off"}</span>
           </div>
         </div>
+        {fx.parallax ? (
+          <div className="ed-row">
+            <span className="ed-label">Strength</span>
+            <div className="ed-control">
+              <input
+                className="ed-range"
+                type="range"
+                min={-0.5}
+                max={0.5}
+                step={0.05}
+                value={fx.parallax}
+                aria-label="Parallax strength"
+                title="Right: moves with the scroll. Left: against it. The middle turns parallax off."
+                onChange={(e) => {
+                  const f = Number(e.target.value);
+                  set({ parallax: f });
+                  previewDrift(f);
+                }}
+              />
+              <span className="ed-range-value">{(fx.parallax > 0 ? "+" : "") + fx.parallax.toFixed(2)}</span>
+            </div>
+          </div>
+        ) : null}
         <div className="ed-row">
           <span className="ed-label" title="The Ken Burns effect: the picture keeps drifting slowly, back and forth (pictures only)">Slow pan</span>
           <div className="ed-control">

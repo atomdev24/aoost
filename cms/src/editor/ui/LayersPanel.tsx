@@ -8,6 +8,7 @@ import { usePuck } from "../puck/usePuck";
 import { currentPage, getState, setOverlay, updatePage, useEditor } from "../store";
 import { Select } from "./kit";
 import { LayerIcon } from "./LayerIcon";
+import { blockHint, blockName, plainText, sectionName } from "../block-names";
 import { openContextMenu } from "../menu/context-store";
 import { runRow } from "../menu/rows";
 
@@ -36,7 +37,9 @@ type Drag = { kind: "node"; id: string } | { kind: "section"; id: string };
 type Drop = { kind: "node"; sectionId: string; index: number } | { kind: "section"; index: number };
 
 const isGlobalSection = (s: Section) => s.children.some((n) => n.type === "Global" || n.type === "Footer");
-const nodeLabel = (n: Node) => n.name ?? getComponent(n.type)?.label ?? n.type;
+const nodeLabel = (n: Node) => n.name ?? blockName(getComponent(n.type)?.label ?? n.type);
+/** What a block is, shown on hover in Layers ("A row of matching cards"). */
+const nodeHint = (item: Section | Node) => ("type" in item ? blockHint(getComponent(item.type)?.label ?? "") : "");
 const before = (e: DragEvent) => {
   const r = e.currentTarget.getBoundingClientRect();
   return e.clientY < r.top + r.height / 2;
@@ -159,7 +162,7 @@ export function LayersPanel() {
           // After the selection settles (it can move focus), so the menu keeps the keyboard.
           setTimeout(() => openContextMenu({ ...at, id, kind, extra: [runRow("Rename", () => setRenaming(id), { keys: "Double-click" })] }), 60);
         }}
-        title="Click to select, double-click to rename, drag to move"
+        title={`${nodeHint(item) ? `${nodeHint(item)}. ` : ""}Click to select, double-click to rename, drag to move`}
       >
         <span>{label}</span>
         {meta ? <small>{meta}</small> : null}
@@ -169,7 +172,7 @@ export function LayersPanel() {
   const gap = (key: string) => <li key={key} className="ed-layer-gap" aria-hidden="true" />;
 
   const sectionBlock = (s: Section, i: number, sectionDropIndex: number) => {
-    const label = s.name ?? `Section ${i + 1}`;
+    const label = sectionName(s, i);
     const selectedInside = selection.some((id) => id === s.id || s.children.some((n) => n.id === id));
     const open = openState[s.id] ?? (s.children.length > 1 || selectedInside);
     const hidden = isHidden(s, bp);
@@ -205,7 +208,7 @@ export function LayersPanel() {
           onDragEnd={endDrag}
         >
           <LayerIcon type={n.type} className="ed-layer-icon" />
-          {nameButton(n, n.id, label, n.type === "Text" ? String(n.content.text ?? "").slice(0, 24) : "", () => select(n.id), (e) => keyMove(e, n.id, s))}
+          {nameButton(n, n.id, label, n.type === "Text" ? plainText(String(n.content.text ?? "")).slice(0, 24) : "", () => select(n.id), (e) => keyMove(e, n.id, s))}
           {tools(n, n.id, label)}
         </li>,
       );

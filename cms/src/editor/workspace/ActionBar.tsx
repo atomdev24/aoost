@@ -6,6 +6,7 @@ import { currentPage, useEditor } from "../store";
 import { chooseMedia } from "../canvas/drops";
 import { startRichEdit } from "../rich/edit-store";
 import { toggleSettings, useSettingsShown } from "./settings-pref";
+import { blockName, sectionHeading } from "../block-names";
 
 const Icon = ({ d }: { d: string }) => (
   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -34,7 +35,8 @@ export function ActionBar({ label, parentAction }: { label?: string; children?: 
   const at = id ? locate(page, id) : null;
   const item = at?.kind === "section" ? at.section : at?.kind === "node" ? at.node : null;
   const hidden = item ? isHidden(item, bp) : false;
-  const name = item?.name ?? label;
+  // Short names on the tag ("Cards", not "Cards: a row of matching cards"); sections by their heading.
+  const name = at?.kind === "section" ? (at.section.name ?? sectionHeading(at.section) ?? label) : (item?.name ?? (label ? blockName(label) : label));
   const settings = useSettingsShown();
   const node = at?.kind === "node" ? at.node : null;
   // The block's main action, in words (direction A): type in text, replace a picture or video.

@@ -7,6 +7,7 @@ import { currentPage, useEditor } from "../store";
 import { usePalette } from "../commands/palette-store";
 import { useCommentMode } from "../comments/mode";
 import { isDrawTool, useDraw } from "../board/draw-state";
+import { blockName } from "../block-names";
 import { DrawLayer } from "../parts";
 
 /**
@@ -79,7 +80,7 @@ function AskClaude() {
   const selected = useEditor((s) => s.selection[0]);
   const at = selected ? locate(page, selected) : null;
   const asked = usePalette((s) => s.asked);
-  const name = at ? (at.kind === "section" ? (at.section.name ?? "a section") : (at.node.name ?? getComponent(at.node.type)?.label ?? at.node.type)) : null;
+  const name = at ? (at.kind === "section" ? (at.section.name ?? "a section") : (at.node.name ?? blockName(getComponent(at.node.type)?.label ?? at.node.type))) : null;
   return (
     <div className="ed-popover" role="dialog" aria-label="Ask Claude">
       <strong>Ask Claude</strong>
