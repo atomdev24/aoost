@@ -18,7 +18,7 @@ export type DockSlot = "top" | "bottom";
 /** Lower comes first: nearest the top bar in the top dock, nearest the bottom edge in the bottom one. */
 export const DOCK_ORDER = {
   top: { demo: 1, sync: 2, agent: 3, design: 4 },
-  bottom: { variant: 1, uploads: 2, hidden: 3, refs: 4, loading: 5, tip: 6, toast: 7 },
+  bottom: { variant: 1, uploads: 2, hidden: 3, refs: 4, loading: 5, tip: 6, toast: 7, "publish-undo": 8 },
 } as const;
 
 function dockEl(slot: DockSlot): HTMLElement | null {

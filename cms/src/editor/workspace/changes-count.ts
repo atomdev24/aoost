@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { summarizeChanges, type ChangeSummary } from "../../model/changes";
-import { useEditor } from "../store";
-import { usePublish } from "./publish";
+import { getState, useEditor } from "../store";
+import { getPublish, usePublish } from "./publish";
 
 /** The unpublished changes, recounted shortly after edits settle. */
 export function useChanges(): ChangeSummary | null {
@@ -14,4 +14,10 @@ export function useChanges(): ChangeSummary | null {
     return () => clearTimeout(t);
   }, [site, published]);
   return published ? summary : null;
+}
+
+/** The unpublished changes counted now (outside React): for Enter in the publish sheet. */
+export function getChangeCount(): number {
+  const published = getPublish().published;
+  return published ? summarizeChanges(published, getState().site).count : 0;
 }

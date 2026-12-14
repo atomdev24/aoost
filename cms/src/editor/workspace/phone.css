@@ -153,6 +153,28 @@
     height: 40px;
   }
 
+  /* ------------------------------------- publish sheet: full width under the top bar, above the inspector card */
+  .ed-top:has(.ed-sheet) {
+    z-index: calc(var(--ed-layer-chrome) + 28);
+  }
+  /* The right island (frosted, so it holds its own positioned children) is the sheet's anchor:
+     hang from its right edge at the screen's width. */
+  .ed-top .ed-sheet {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    left: auto;
+    width: calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right));
+    max-height: calc(100dvh - 72px - var(--ed-tabs) - 16px);
+    overflow: auto;
+    box-sizing: border-box;
+  }
+  .ed-top .ed-sheet input {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
   /* -------------------------------------------------- inspector: a card at the bottom right */
   .ed-inspector.is-card {
     top: auto;

@@ -2,8 +2,8 @@ import { useCan } from "../team/role";
 import { useEffect, useMemo, useState } from "react";
 import { useEditor } from "../store";
 import { checkPage, type PageChecks } from "./checks";
-import { useChanges } from "./changes-count";
-import { closeSheet, getVersionName, publish, pushStaging, setVersionName, usePublish, type Step } from "./publish";
+import { getChangeCount, useChanges } from "./changes-count";
+import { closeSheet, getPublish, getVersionName, publish, pushStaging, setVersionName, usePublish, type Step } from "./publish";
 import { copyStagingLink, emptyStaging, sendToStaging, useStaging } from "./staging";
 import { resolveConflict, useSync } from "./sync";
 
@@ -37,6 +37,17 @@ export function PublishSheet() {
   useEffect(() => {
     if (!open) return;
     const key = (e: KeyboardEvent) => {
+      // Enter publishes from the sheet (not while typing a version name or on a button).
+      if (e.key === "Enter" && !e.metaKey && !e.ctrlKey) {
+        const t = e.target as HTMLElement | null;
+        if (t?.closest("input, textarea, button, select, [contenteditable]")) return;
+        const p = getPublish();
+        const count = getChangeCount();
+        if (p.phase === "github" || p.phase === "rebuilding" || p.phase === "live" || !count) return;
+        e.preventDefault();
+        void publish(count);
+        return;
+      }
       if (e.key !== "Escape") return;
       e.stopPropagation();
       closeSheet();
@@ -156,12 +167,12 @@ export function PublishSheet() {
           {stagingBusy ? "Sending…" : staged ? "Update staging" : "Send to staging"}
         </button>
         {failed ? (
-          <button type="button" className="ed-btn ed-btn-accent ed-btn-sm" onClick={() => void publish()}>
+          <button type="button" className="ed-btn ed-btn-accent ed-btn-sm" onClick={() => void publish(n)}>
             Retry
           </button>
         ) : (
-          <button type="button" className="ed-btn ed-btn-accent ed-btn-sm" disabled={busy || !n} onClick={() => void publish()}>
-            {busy ? "Publishing…" : n ? `Publish ${n} ${n === 1 ? "change" : "changes"}` : "Publish"}
+          <button type="button" className="ed-btn ed-btn-accent ed-btn-sm" disabled={busy || !n} onClick={() => void publish(n)}>
+            {busy ? "Publishing…" : n ? `Publish ${n} ${n === 1 ? "change" : "changes"} now` : "Publish"}
           </button>
         )}
       </footer>
