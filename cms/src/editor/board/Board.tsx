@@ -31,6 +31,11 @@ import { LONG_PRESS_MS } from "../touch/longpress";
 import { AdjustImage, CommentLayer, DrawLayer, PresenceLayer, VersionRowFrames, VersionRowLabels } from "../parts";
 import { useDraw } from "./draw-state";
 import { PlayButton, PlayHost } from "../play/PlayButton";
+import { stickTop, useChromeBottom } from "./chrome-room";
+
+/** Room a frame name takes above its frame (label + gap), and the version-name row above that. */
+const LABEL_ROOM = 38;
+const HEAD_ROW = 44;
 import "./board.css";
 
 const NAME = BREAKPOINT_LABEL;
@@ -247,6 +252,14 @@ export function Board() {
 
   const screen = (x: number, y: number) => ({ left: x * view.zoom + view.x, top: y * view.zoom + view.y });
   const short = shortLabels(view.zoom);
+  // Frame names stick below the top bar (and the version names above them, when there are any).
+  const chrome = useChromeBottom();
+  const heads = typeof document !== "undefined" && !!document.querySelector(".vr-head-line");
+  const labelPos = (f: { x: number; y: number; h: number }) => {
+    const p = screen(f.x, f.y);
+    const top = stickTop(p.top, chrome + LABEL_ROOM + (heads ? HEAD_ROW : 0), (f.y + f.h) * view.zoom + view.y - 60);
+    return { left: p.left, top, stuck: top > p.top };
+  };
 
   return (
     <div
@@ -340,7 +353,7 @@ export function Board() {
 
       {/* Labels stay readable at any zoom, so they live in screen space. */}
       {frames.map((f) => (
-        <div key={f.bp} className="bd-label-wrap" style={{ ...screen(f.x, f.y), maxWidth: Math.max(180, (f.w + FRAME_GAP * 0.9) * view.zoom) }}>
+        <div key={f.bp} className={`bd-label-wrap${labelPos(f).stuck ? " is-stuck" : ""}`} style={{ left: labelPos(f).left, top: labelPos(f).top, maxWidth: Math.max(180, (f.w + FRAME_GAP * 0.9) * view.zoom) }}>
           <button
             type="button"
             className={`bd-label${f.bp === bp ? " is-active" : ""}`}

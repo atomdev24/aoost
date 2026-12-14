@@ -10,6 +10,9 @@ export const DEMO_LIMITS: Record<DemoLimit, { title: string; why: string }> = {
   shared: { title: "Shared and temporary", why: "Anyone with the link edits this same demo, and it goes back to the sample site from time to time." },
 };
 
-/** The strip's one line, with how often this demo goes back to its sample site. */
+/**
+ * The strip's one line: a slim pill that says it's the demo and when it resets. What's off is in
+ * Details (and on each locked control), so the pill stays short and clear of the frame labels.
+ */
 export const demoStrip = (reset: string) =>
-  `Demo · uploads, history and Claude are off · ${reset === "never" ? "kept until reset" : reset === "weekly" ? "resets Mondays at 03:00" : "resets at 03:00"}`;
+  `Demo · ${reset === "never" ? "kept until reset" : reset === "weekly" ? "resets Mondays at 03:00" : "resets at 03:00"}`;

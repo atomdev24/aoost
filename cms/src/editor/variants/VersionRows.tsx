@@ -29,6 +29,10 @@ import { hiddenList, useMarks } from "../board/marks";
 import { VersionStill } from "./VersionStill";
 import { openRowsMenu } from "../menu/context-store";
 import { runRow, SEP, type Row } from "../menu/rows";
+import { stickTop, useChromeBottom } from "../board/chrome-room";
+
+/** A version name held below the top bar sits on a frosted chip, so it reads over the page. */
+const STUCK: React.CSSProperties = { background: "var(--ed-glass-bg)", backdropFilter: "var(--ed-glass-backdrop)", borderRadius: "var(--ed-r-chip)" };
 import "./variants.css";
 
 /**
@@ -396,9 +400,9 @@ function VersionHeader({ page, current, owner, hidden, style }: { page: Page; cu
 }
 
 /** The name above one version's frame, with Play (see it moving, without publishing). */
-function VersionFrameLabel({ page, bp, style }: { page: Page; bp: Breakpoint; style: React.CSSProperties }) {
+function VersionFrameLabel({ page, bp, style, stuck }: { page: Page; bp: Breakpoint; style: React.CSSProperties; stuck?: boolean }) {
   return (
-    <div className="bd-label-wrap vr-frame-label" style={style} onPointerDown={(e) => e.stopPropagation()}>
+    <div className={`bd-label-wrap vr-frame-label${stuck ? " is-stuck" : ""}`} style={style} onPointerDown={(e) => e.stopPropagation()}>
       <button type="button" className="bd-label" onClick={() => (openVersion(page.id), activateBreakpoint(bp))} title="Click to edit this version">
         <strong>{BREAKPOINT_LABEL[bp]}</strong>
       </button>
@@ -419,9 +423,18 @@ export function VersionRowLabels({ frames, after }: { frames: FrameRect[]; after
   const owner = layout.group[0] ?? current;
   const at = (x: number, y: number) => ({ left: x * view.zoom + view.x, top: y * view.zoom + view.y });
   // One header line per version, above its frame names: where it starts, and its eye.
+  // Stuck below the top bar while the frames are in view (board/chrome-room.ts).
+  const chrome = useChromeBottom();
+  const bottom = at(0, layout.top + Math.max(0, ...frames.map((f) => f.h))).top - 60;
   const headPos = (dx: number, w: number) => {
     const p = at(layout.left + dx, layout.top);
-    return { left: p.left, top: p.top - 40, width: Math.max(w * view.zoom, 160), transform: "translateY(-100%)" };
+    const top = stickTop(p.top, chrome + 38 + 44, bottom);
+    const width = Math.max(w * view.zoom, 160);
+    return { left: p.left, top: top - 40, width, transform: "translateY(-100%)", ...(top > p.top ? STUCK : null) } as { left: number; top: number; width: number } & React.CSSProperties;
+  };
+  const labelAt = (x: number, y: number) => {
+    const p = at(x, y);
+    return { left: p.left, top: stickTop(p.top, chrome + 38 + 44, bottom) };
   };
   // After the last header (a folded one is wider on screen than its strip), never on top of it.
   const lastHead = layout.rows.length ? headPos(layout.rows.at(-1)!.dx, layout.rows.at(-1)!.w) : headPos(0, layout.span);
@@ -433,7 +446,7 @@ export function VersionRowLabels({ frames, after }: { frames: FrameRect[]; after
         <VersionHeader key={r.page.id} page={r.page} current={false} owner={owner} hidden={r.hidden} style={headPos(r.dx, r.w)} />
       ))}
       {layout.rows.map((r) =>
-        r.hidden ? null : frames.map((f) => <VersionFrameLabel key={`${r.page.id}:${f.bp}`} page={r.page} bp={f.bp} style={{ ...at(f.x + r.dx, f.y), transform: "translateY(calc(-100% - 6px))" }} />),
+        r.hidden ? null : frames.map((f) => <VersionFrameLabel key={`${r.page.id}:${f.bp}`} page={r.page} bp={f.bp} style={{ ...labelAt(f.x + r.dx, f.y), transform: "translateY(calc(-100% - 6px))" }} stuck={labelAt(f.x + r.dx, f.y).top > at(f.x + r.dx, f.y).top} />),
       )}
       <button
         type="button"
