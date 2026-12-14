@@ -553,3 +553,10 @@ body.ed-hide-comments .ed-cmt-pin:not(.is-draft):not(.is-open) {
   margin: 4px 6px;
   background: var(--ed-line);
 }
+
+/* The frame you're editing: a pencil before its name (ui/EditingIcon.tsx). */
+.bd-label .ed-pencil {
+  flex: none;
+  margin-right: -4px;
+  color: var(--ed-accent);
+}

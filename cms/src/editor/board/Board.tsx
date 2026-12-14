@@ -1,4 +1,5 @@
 import { useSimple } from "../workspace/mode";
+import { PENCIL } from "../ui/EditingIcon";
 import { InDock } from "../workspace/Dock";
 import { Puck } from "@puckeditor/core";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -345,9 +346,10 @@ export function Board() {
             }}
             onContextMenu={(e) => openRowsMenu(e, `${NAME[f.bp]} frame`, frameRows(f.bp, frames.length > 1, () => activateBreakpoint(f.bp)))}
             aria-pressed={f.bp === bp}
-            aria-label={`Edit the ${NAME[f.bp]} frame`}
+            aria-label={f.bp === bp ? `Editing the ${NAME[f.bp]} frame` : `Edit the ${NAME[f.bp]} frame`}
             title="Click to edit, drag to move"
           >
+            {f.bp === bp ? PENCIL : null}
             <strong>{NAME[f.bp]}</strong>
             {/* Zoomed out, the label is just the name; overrides shrink to a dot. */}
             {short ? null : ` ${f.w}`}

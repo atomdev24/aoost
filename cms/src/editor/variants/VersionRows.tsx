@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { PENCIL } from "../ui/EditingIcon";
 import { createPortal } from "react-dom";
 import { components } from "../../components/registry";
 import { pageCss, PageBody } from "../../render/document";
@@ -343,7 +344,10 @@ function VersionHeader({ page, current, owner, hidden, style }: { page: Page; cu
     <div className={`vr-head-line${isOwner ? " is-owner" : " is-variant"}${current ? " is-current" : ""}${hidden ? " is-hidden" : ""}`} style={style} onPointerDown={(e) => e.stopPropagation()} onContextMenu={(e) => openRowsMenu(e, name, versionRows(page, isOwner, current))}>
       <span className="vr-dot" aria-hidden="true" />
       {current ? (
-        <strong title={name}>{name}</strong>
+        <strong className="vr-editing-name" title={`You're editing ${name}`}>
+          {PENCIL}
+          {name}
+        </strong>
       ) : (
         <button type="button" className="vr-name" title={`Edit ${name}`} onClick={() => openVersion(page.id)}>
           {name}
