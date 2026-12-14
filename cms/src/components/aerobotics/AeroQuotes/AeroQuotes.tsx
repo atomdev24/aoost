@@ -5,12 +5,16 @@ import { art, Band, Btn, Pic, BACKGROUNDS } from "../shared";
 import { css } from "./AeroQuotes.styles";
 
 export const Quote = z.object({ quote: z.string(), person: z.string(), role: z.string(), tag: z.string(), photo: z.string(), logo: z.string(), logoAlt: z.string() });
-export const AeroQuotesContent = z.object({ title: z.string(), text: z.string(), buttonLabel: z.string(), buttonUrl: z.string(), quotes: z.array(Quote), bg: z.enum(BACKGROUNDS) });
+export const AeroQuotesContent = z.object({ title: z.string(), text: z.string(), buttonLabel: z.string(), buttonUrl: z.string(), quotes: z.array(Quote), look: z.enum(["staggered", "row"]).optional(), bg: z.enum(BACKGROUNDS) });
 export type AeroQuotesContent = z.infer<typeof AeroQuotesContent>;
 
 const empty = { quote: "", person: "", role: "", tag: "", photo: "", logo: "", logoAlt: "" };
 
-/** Customer quotes as staggered cards: the company's logo, the quote, the person, and their photo on the corner. */
+/**
+ * Customer quotes as cards: the company's logo, the quote and the person. "Staggered" (the default)
+ * sets them in two offset columns with the photo on the corner; "row" puts them side by side with the
+ * photo across the top of each card and the heading above.
+ */
 export const AeroQuotes = defineComponent<AeroQuotesContent>({
   type: "AeroQuotes",
   label: "Quotes: staggered customer quote cards",
@@ -27,6 +31,7 @@ export const AeroQuotes = defineComponent<AeroQuotesContent>({
         { ...empty, quote: "Add a customer quote here.", person: "Name Surname", role: "Role, Company" },
         { ...empty, quote: "Add a customer quote here.", person: "Name Surname", role: "Role, Company" },
       ],
+      look: "staggered",
       bg: "pale",
     },
   },
@@ -46,6 +51,34 @@ export const AeroQuotes = defineComponent<AeroQuotesContent>({
         </figcaption>
       </figure>
     );
+    if (c.look === "row")
+      return (
+        <Band bg={c.bg} className={`abu abu-rowlook${c.title || c.text ? "" : " abu-flush"}`}>
+          {c.title || c.text ? (
+            <div className="abu-rowhead">
+              {c.title ? <h2 className="ab-h2">{c.title}</h2> : null}
+              {c.text ? <p className="ab-lede">{c.text}</p> : null}
+            </div>
+          ) : null}
+          <div className="abu-row">
+            {c.quotes.map((q, i) => (
+              <figure key={i} className="abu-card">
+                {q.photo ? <Pic src={q.photo} alt={q.person} className="abu-top" sizes="(min-width:810px) 360px, 90vw" ctx={ctx} /> : null}
+                {q.tag ? <em className="abu-chip">{q.tag}</em> : null}
+                {q.logo ? <Pic src={q.logo} alt={q.logoAlt} className="abu-logo" sizes="160px" ctx={ctx} /> : null}
+                <blockquote className="abu-quote">{q.quote}</blockquote>
+                <figcaption>
+                  <b>{q.person}</b>
+                  {q.role ? <span>{q.role}</span> : null}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <div className="ab-btns abu-btn">
+            <Btn label={c.buttonLabel} url={c.buttonUrl} kind="blue" ctx={ctx} />
+          </div>
+        </Band>
+      );
     const left = c.quotes.filter((_, i) => i % 2 === 0);
     const right = c.quotes.filter((_, i) => i % 2 === 1);
     return (

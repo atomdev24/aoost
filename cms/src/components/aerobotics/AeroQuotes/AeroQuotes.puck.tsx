@@ -23,5 +23,6 @@ export const fields: Fields<AeroQuotesContent> = {
     defaultItemProps: { quote: "", person: "", role: "", tag: "", photo: "", logo: "", logoAlt: "" },
     getItemSummary: (item, i) => item.person || `Quote ${(i ?? 0) + 1}`,
   },
+  look: { type: "radio", label: "Layout", options: [{ label: "Staggered", value: "staggered" }, { label: "In a row", value: "row" }] },
   bg: backgroundField,
 };
