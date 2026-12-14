@@ -21,6 +21,7 @@ export const GalleryGrid = defineComponent<GalleryGridContent>({
   schema: GalleryGridContent,
   defaults: { content: { items: [], columns: 2, columnsDesktop: 3, gap: 12, lightbox: true } },
   css,
+  autoFrames: true,
   Render: ({ content, ctx }) => {
     if (!content.items.length) return ctx.editing ? <div className="frame-empty">Add images to the gallery</div> : null;
     const vars = { "--gc": content.columns, "--gcd": content.columnsDesktop, "--gg": `${content.gap}px` } as React.CSSProperties;
@@ -31,7 +32,7 @@ export const GalleryGrid = defineComponent<GalleryGridContent>({
           return (
             <li key={i}>
               <figure className="frame" {...(content.lightbox ? { "data-lightbox": item.src, "data-caption": item.title ?? item.alt } : {})}>
-                <img className="media" src={src} srcSet={srcSet} sizes={srcSet ? "(min-width:900px) 33vw, 50vw" : undefined} alt={item.alt} loading="lazy" decoding="async" draggable={false} />
+                <img className="media" data-pic={`items.${i}.src`} src={src} srcSet={srcSet} sizes={srcSet ? "(min-width:900px) 33vw, 50vw" : undefined} alt={item.alt} loading="lazy" decoding="async" draggable={false} />
               </figure>
             </li>
           );

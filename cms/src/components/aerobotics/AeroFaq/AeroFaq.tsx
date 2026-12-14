@@ -31,6 +31,7 @@ export const AeroFaq = defineComponent<AeroFaqContent>({
   },
   fullBleed: true,
   kit: aeroboticsKit,
+  autoFrames: true,
   css: `
 .abq .ab-in{max-width:760px}
 .abq-title{margin-bottom:28px;text-align:center}

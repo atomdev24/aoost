@@ -182,7 +182,7 @@ export function attachCanvasDrops(doc: Document) {
       // The block is selected too, so the inspector shows the picture being adjusted.
       if (!getState().selection.includes(owner.id)) selectBlock(owner.id);
       selectPiece(null);
-      startAdjust(owner.id, hit.slot.path);
+      startAdjust(owner.id, hit.slot.path, hit.slot.key);
       return;
     }
     // An empty picture, or a video with nothing to adjust yet: double-click chooses what goes in it.

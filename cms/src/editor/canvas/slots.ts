@@ -1,4 +1,5 @@
 import { itemAt, withItemFrame, withItemKey } from "../../components/aoost/frames";
+import { slotsFor } from "../../components/pic-frames";
 import { getComponent } from "../../components/registry";
 import type { FrameSlot } from "../../components/types";
 import type { FrameFit, ItemSize, Node, Responsive } from "../../schema";
@@ -16,17 +17,33 @@ const contentOf = (node: Node) => ({ ...(getComponent(node.type)?.defaults.conte
 
 /** Every framable picture in a block (none for blocks without frame slots). */
 export function nodeSlots(node: Node): FrameSlot[] {
-  const def = getComponent(node.type);
-  return def?.frames ? def.frames(contentOf(node)) : [];
+  return slotsFor(getComponent(node.type), contentOf(node));
 }
 
-export const slotOf = (node: Node, path: SlotPath) => nodeSlots(node).find((s) => samePath(s.path, path)) ?? null;
+/** The key a slot's frame is kept under on its item. */
+export const keyOf = (s: Pick<FrameSlot, "key">) => s.key ?? "frame";
+
+/** A picture by its item's path and (for blocks with several pictures per item) its frame key. */
+export const slotOf = (node: Node, path: SlotPath, key?: string) => nodeSlots(node).find((s) => samePath(s.path, path) && (key === undefined || keyOf(s) === key)) ?? null;
 
 /** The block with one picture's frame replaced (undefined removes it). */
-export function withSlotFrame(node: Node, path: SlotPath, frame: Responsive<FrameFit> | undefined): Node {
+export function withSlotFrame(node: Node, path: SlotPath, frame: Responsive<FrameFit> | undefined, key = "frame"): Node {
   // Content that still relies on the block's defaults for this list gets them written out first.
   const content = itemAt(node.content, path) ? node.content : contentOf(node);
-  return { ...node, content: withItemFrame(content, path, frame) };
+  return { ...node, content: key === "frame" ? withItemFrame(content, path, frame) : withItemKey(content, path, key, frame) };
+}
+
+/**
+ * The picture a media field shows ("image", "cards[2].image", "reel[0].src"), or null. A slot that
+ * names its field must match it; older slots (no field) match on the item alone.
+ */
+export function slotOfField(node: Node, name: string | undefined): FrameSlot | null {
+  if (!name) return null;
+  const parts = name.replace(/\[(\d+)\]/g, ".$1").split(".").filter(Boolean);
+  if (!parts.length) return null;
+  const field = parts[parts.length - 1]!;
+  const path = parts.slice(0, -1).map((p) => (/^\d+$/.test(p) ? Number(p) : p));
+  return nodeSlots(node).find((s) => samePath(s.path, path) && (s.field === undefined ? path.length > 0 : s.field === field)) ?? null;
 }
 
 /** The block with one item's size replaced (undefined removes it, so the item is stored as before). */

@@ -38,6 +38,7 @@ export const AeroSteps = defineComponent<AeroStepsContent>({
   },
   fullBleed: true,
   kit: aeroboticsKit,
+  autoFrames: true,
   css: `
 .abse-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:40px;align-items:start}
 .abse-left{display:flex;flex-direction:column;gap:28px}
@@ -62,7 +63,7 @@ export const AeroSteps = defineComponent<AeroStepsContent>({
           </ol>
         </div>
         <div className="abse-card">
-          <Pic src={c.image} alt="" sizes="480px" ctx={ctx} />
+          <Pic src={c.image} alt="" sizes="480px" ctx={ctx} at="image" />
           {c.cardTitle ? <h3>{c.cardTitle}</h3> : null}
           {c.cardText ? <p className="ab-text">{inline(c.cardText)}</p> : null}
           {c.cardPrompt ? <p className="ab-text">

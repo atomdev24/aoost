@@ -15,6 +15,7 @@ export const AeroPhotoGrid = defineComponent<AeroPhotoGridContent>({
   defaults: { content: { photos: [1, 2, 3, 4, 5, 6].map((n) => ({ src: art(`team_${n}`), alt: "The Aerobotics team" })), bg: "soft" } },
   fullBleed: true,
   kit: aeroboticsKit,
+  autoFrames: true,
   css: `
 .abpg.ab-sec{padding:24px 0}
 .abpg ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}
@@ -26,7 +27,7 @@ export const AeroPhotoGrid = defineComponent<AeroPhotoGridContent>({
       <ul>
         {c.photos.map((p, i) => (
           <li key={i}>
-            <Pic src={p.src} alt={p.alt} sizes="(min-width:810px) 360px, 50vw" ctx={ctx} />
+            <Pic src={p.src} alt={p.alt} sizes="(min-width:810px) 360px, 50vw" ctx={ctx} at={`photos.${i}.src`} />
           </li>
         ))}
       </ul>

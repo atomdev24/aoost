@@ -30,6 +30,7 @@ export const AeroEvents = defineComponent<AeroEventsContent>({
   },
   fullBleed: true,
   kit: aeroboticsKit,
+  autoFrames: true,
   css: `
 .abev-title{margin-bottom:36px;text-align:center}
 .abev ul{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;margin:0 auto;padding:0;max-width:960px;list-style:none}
@@ -46,7 +47,7 @@ export const AeroEvents = defineComponent<AeroEventsContent>({
       <ul>
         {c.events.map((e, i) => (
           <li key={i}>
-            <span className="abev-logo">{e.logo ? <img src={e.logo} alt={e.name} loading="lazy" /> : null}</span>
+            <span className="abev-logo">{e.logo ? <img src={e.logo} alt={e.name} loading="lazy" data-pic={`events.${i}.logo`} /> : null}</span>
             <span className="abev-name">{e.name}</span>
             <span className="abev-when">{e.when}</span>
             <Btn label={e.buttonLabel} url={e.buttonUrl} kind="blue" ctx={ctx} />

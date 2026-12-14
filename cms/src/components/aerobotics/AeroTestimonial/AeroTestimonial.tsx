@@ -27,6 +27,7 @@ export const AeroTestimonial = defineComponent<AeroTestimonialContent>({
   },
   fullBleed: true,
   kit: aeroboticsKit,
+  autoFrames: true,
   css: `
 .abt .ab-in{display:flex;flex-direction:column;gap:28px;max-width:900px}
 .abt-photo{width:140px;height:140px;flex:none;border-radius:12px}
@@ -40,7 +41,7 @@ export const AeroTestimonial = defineComponent<AeroTestimonialContent>({
     const person = c.person ?? c.name ?? "";
     return (
     <Band bg={c.bg} className="abt">
-      <Pic className="abt-photo" src={c.photo} alt={person} sizes="250px" ctx={ctx} />
+      <Pic className="abt-photo" src={c.photo} alt={person} sizes="250px" ctx={ctx} at="photo" />
       <figure className="abt-quote">
         <blockquote>“{c.quote.replace(/^[“"]|[”"]$/g, "")}”</blockquote>
         <figcaption>

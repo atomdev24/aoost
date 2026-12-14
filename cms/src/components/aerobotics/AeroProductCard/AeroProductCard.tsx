@@ -46,12 +46,13 @@ export const AeroProductCard = defineComponent<AeroProductCardContent>({
   },
   fullBleed: true,
   kit: aeroboticsKit,
+  autoFrames: true,
   css,
   Render: ({ content: c, ctx }) => (
     <div className="ab ab-full abpc-wrap">
       <div className="ab-in">
         <article className={`abpc abpc-${c.side}`}>
-          <Pic className="abpc-bg" src={c.image} alt={c.alt} sizes="(min-width:1100px) 1100px, 100vw" ctx={ctx} />
+          <Pic className="abpc-bg" src={c.image} alt={c.alt} sizes="(min-width:1100px) 1100px, 100vw" ctx={ctx} at="image" />
           <div className="abpc-panel" style={{ background: c.panel || "#14210A" } as CSSProperties}>
             {c.eyebrow ? <p className="ab-eyebrow">{c.eyebrow}</p> : null}
             {c.title ? <h3 className="ab-h3">{c.title}</h3> : null}

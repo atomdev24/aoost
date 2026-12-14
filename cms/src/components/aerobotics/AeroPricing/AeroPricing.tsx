@@ -32,6 +32,7 @@ export const AeroPricing = defineComponent<AeroPricingContent>({
   },
   fullBleed: true,
   kit: aeroboticsKit,
+  autoFrames: true,
   css: `
 .abpr.ab-sec{padding-top:128px}
 .abpr-title{max-width:640px;margin:0 auto 40px;text-align:center}
@@ -53,7 +54,7 @@ export const AeroPricing = defineComponent<AeroPricingContent>({
       <div className="abpr-grid">
         {c.plans.map((p, i) => (
           <article key={i} className="abpr-card">
-            <Pic className="abpr-img" src={p.image} alt="" sizes="600px" ctx={ctx} />
+            <Pic className="abpr-img" src={p.image} alt="" sizes="600px" ctx={ctx} at={`plans.${i}.image`} />
             <div className="abpr-body">
               <h3>{p.title}</h3>
               {p.text ? <p>{inline(p.text)}</p> : null}

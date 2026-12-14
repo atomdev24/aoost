@@ -42,8 +42,12 @@ export type ComponentKit = {
 
 /** A picture inside a block's content that can be framed (moved and scaled inside its box) per screen size. */
 export type FrameSlot = {
-  /** Path to the content item that holds `frame`, e.g. ["reel", 0] or ["note"]. */
+  /** Path to the content item that holds `frame`, e.g. ["reel", 0] or ["note"]; [] for the content itself. */
   path: (string | number)[];
+  /** The key on that item the frame is kept under (default "frame"; "imageFrame" for automatic slots). */
+  key?: string;
+  /** The picture's own field on the item ("image"), so its inspector field finds the slot. */
+  field?: string;
   /** Plain name for the editor, e.g. "Artwork 1". */
   label: string;
   /**
@@ -82,6 +86,11 @@ export type ComponentDef<C = Record<string, unknown>> = {
   Render: (props: { node: Node; content: C; ctx: RenderCtx }) => ReactElement | null;
   /** Pictures inside the content that can be framed per screen size (the aoost blocks). */
   frames?: (content: C) => FrameSlot[];
+  /**
+   * Every picture in the content can be framed: the block marks each one it draws with
+   * `data-pic` (components/pic-frames.ts). Ignored when `frames` is given.
+   */
+  autoFrames?: boolean;
   /** Component CSS, inlined once per page that uses it. */
   css: string;
   /** The kit this component belongs to, if any. */

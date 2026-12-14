@@ -30,6 +30,7 @@ export const AeroJourney = defineComponent<AeroJourneyContent>({
   },
   fullBleed: true,
   kit: aeroboticsKit,
+  autoFrames: true,
   css,
   Render: ({ content: c, ctx }) => (
     <Band bg={c.bg} className="abjr" center>
@@ -42,7 +43,7 @@ export const AeroJourney = defineComponent<AeroJourneyContent>({
         {c.stages.map((s, i) => (
           <li key={i}>
             <div className="abjr-media">
-              <Pic src={s.image} alt={s.alt} className="abjr-pic" sizes="(min-width:810px) 340px, 90vw" ctx={ctx} />
+              <Pic src={s.image} alt={s.alt} className="abjr-pic" sizes="(min-width:810px) 340px, 90vw" ctx={ctx} at={`stages.${i}.image`} />
               <span className="abjr-num">{i + 1}</span>
             </div>
             <h3>{s.title}</h3>

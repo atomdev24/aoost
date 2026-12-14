@@ -48,3 +48,20 @@ describe("the Aerobotics pack", () => {
     for (const c of components) for (const key of Object.keys(c.defaults.content as object)) expect(NODE_META as readonly string[], `${c.type}.${key}`).not.toContain(key);
   });
 });
+
+describe("framing every picture", () => {
+  // Not content pictures: the footer's faint wordmark, and the crop icons (chosen by crop, not uploaded).
+  const DECORATION = /abft-mark|\/art\/aero_crop_/;
+  it("marks every picture a block draws with the path of its field, and every mark is a real slot", async () => {
+    const { autoSlots } = await import("../pic-frames");
+    for (const c of aeroboticsComponents) {
+      expect(c.autoFrames, c.type).toBe(true);
+      const html = renderNode(c.type, c.defaults.content as Record<string, unknown>);
+      const imgs = html.match(/<img [^>]*>/g) ?? [];
+      for (const img of imgs) if (!DECORATION.test(img)) expect(img, `${c.type}: ${img.slice(0, 80)}`).toMatch(/data-pic="/);
+      const marks = new Set([...html.matchAll(/data-pic="([^"]+)"/g)].map((m) => m[1]));
+      const slots = new Set(autoSlots(c.defaults.content).map((s) => s.selector.slice(11, -2)));
+      for (const m of marks) expect(slots.has(m!), `${c.type}: ${m}`).toBe(true);
+    }
+  });
+});

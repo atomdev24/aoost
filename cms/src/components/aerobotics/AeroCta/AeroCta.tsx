@@ -36,6 +36,7 @@ export const AeroCta = defineComponent<AeroCtaContent>({
   },
   fullBleed: true,
   kit: aeroboticsKit,
+  autoFrames: true,
   css,
   Render: ({ content: c, ctx }) => (
     <Band bg={c.bg} className="abc">

@@ -77,10 +77,11 @@ export const AeroHero = defineComponent<AeroHeroContent>({
   },
   fullBleed: true,
   kit: aeroboticsKit,
+  autoFrames: true,
   css: css + tickerCss,
   Render: ({ content: c, ctx }) => (
     <div className={`ab ab-full ab-on-dark abh abh-${c.align} abh-${c.height}`} style={{ "--abh-shade": String((c.shade ?? 25) / 100) } as CSSProperties}>
-      <Pic className="abh-bg" src={c.image} alt={c.alt} ctx={ctx} eager />
+      <Pic className="abh-bg" src={c.image} alt={c.alt} ctx={ctx} eager at="image" />
       <div className="abh-shade" aria-hidden="true" style={shadeStyle(c.shadeColour, c.shade ?? 25, c.align)} />
       <div className="ab-in abh-in">
         <div className="abh-copy">

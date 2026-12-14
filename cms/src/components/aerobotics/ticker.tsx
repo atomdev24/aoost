@@ -35,7 +35,8 @@ const MIN_PER_SET = 10;
 
 export function LogoTicker({ logos, s, label = "Customers", className = "" }: { logos: Logo[]; s: TickerSettings; label?: string; className?: string }) {
   const o = { ...TICKER_DEFAULTS, ...Object.fromEntries(Object.entries(s).filter(([, v]) => v !== undefined)) } as Required<TickerSettings>;
-  const list = logos.filter((l) => l.src);
+  // Each logo keeps its place in the content list, so it can be framed (data-pic).
+  const list = logos.map((l, at) => ({ ...l, at })).filter((l) => l.src);
   if (!list.length) return null;
   const reps = Math.max(1, Math.ceil(MIN_PER_SET / list.length));
   const set = Array.from({ length: reps }, () => list).flat();
@@ -45,7 +46,7 @@ export function LogoTicker({ logos, s, label = "Customers", className = "" }: { 
     <ul className="abt-set" aria-hidden={copy > 0 ? "true" : undefined}>
       {set.map((l, i) => (
         <li key={i} aria-hidden={copy === 0 && i >= list.length ? "true" : undefined}>
-          <img src={l.src} alt={copy === 0 && i < list.length ? l.alt : ""} loading="lazy" />
+          <img src={l.src} alt={copy === 0 && i < list.length ? l.alt : ""} loading="lazy" data-pic={`logos.${l.at}.src`} />
         </li>
       ))}
     </ul>

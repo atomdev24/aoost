@@ -43,6 +43,7 @@ export const AeroPlan = defineComponent<AeroPlanContent>({
   },
   fullBleed: true,
   kit: aeroboticsKit,
+  autoFrames: true,
   css,
   Render: ({ content: c, ctx }) => (
     <Band bg={c.bg} className="abpl">

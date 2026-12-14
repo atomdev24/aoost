@@ -37,6 +37,7 @@ export const AeroCropCards = defineComponent<AeroCropCardsContent>({
   },
   fullBleed: true,
   kit: aeroboticsKit,
+  autoFrames: true,
   css,
   Render: ({ content: c, ctx }) => (
     <Band bg={c.bg} className="abcc" center>
@@ -48,7 +49,7 @@ export const AeroCropCards = defineComponent<AeroCropCardsContent>({
       <ul className="abcc-row" tabIndex={0} aria-label="Crops">
         {c.crops.map((k, i) => (
           <li key={i}>
-            <Pic src={k.image} alt="" className="abcc-pic" sizes="260px" ctx={ctx} />
+            <Pic src={k.image} alt="" className="abcc-pic" sizes="260px" ctx={ctx} at={`crops.${i}.image`} />
             <b>{k.name}</b>
           </li>
         ))}
