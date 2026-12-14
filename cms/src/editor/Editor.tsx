@@ -28,7 +28,8 @@ import { Inspector } from "./workspace/Inspector";
 import { LeftPanel } from "./workspace/LeftPanel";
 import { SyncNotice } from "./workspace/SyncNotice";
 import { UploadTrayHost } from "./ui/UploadTrayHost";
-import { CompareView, BrowserZoomNotice, DesignsBoard, PickSheet, VariantBand, ContextMenuHost } from "./parts";
+import { CompareView, BrowserZoomNotice, DesignsBoard, PickSheet, PublishToast, VariantBand, ContextMenuHost } from "./parts";
+import { usePublish } from "./workspace/publish";
 import { usePickOpen } from "./variants/pick-open";
 import { useContextMenu } from "./menu/context-store";
 import { openDesigns } from "./templates/designs-open";
@@ -142,9 +143,16 @@ export function Editor() {
           <BrowserZoomNotice />
           <UploadTrayHost />
           <FeedbackToast />
+          <PublishUndo />
           <BlogWriter />
         </div>
       </Puck>
     </>
   );
+}
+
+/** The "Undo publish" toast loads only once there is a publish to undo. */
+function PublishUndo() {
+  const undo = usePublish((s) => !!s.undo);
+  return undo ? <PublishToast /> : null;
 }

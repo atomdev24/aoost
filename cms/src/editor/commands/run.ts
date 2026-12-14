@@ -15,7 +15,7 @@ import { copySelection, copyStyleOfSelection, cutSelection, pasteClipboard, past
 import { adjustable, isAdjusting, startAdjust } from "../canvas/adjust-state";
 import { openQuickInsert } from "../insert/QuickInsert";
 import { currentPage, flush, getState, megaItemId, redo, undo, updatePage } from "../store";
-import { openSheet, publish, pushStaging } from "../workspace/publish";
+import { openSheet, pushStaging } from "../workspace/publish";
 import { newVariant } from "../workspace/PageSwitcher";
 import { electCurrentVariant, getStaging, sendToStaging } from "../workspace/staging";
 import { togglePanel } from "../workspace/rail-store";
@@ -149,7 +149,8 @@ export const RUNNERS: Record<ActionId, () => boolean | void> = {
   "history.redo": redo,
   "draft.save": () => void flush(),
   "publish.sheet": openSheet,
-  "publish.now": () => void publish(),
+  // Publishing always goes through the sheet (what changes, the checks), then "Publish … now".
+  "publish.now": openSheet,
   "page.preview": () => void previewPage(),
   "variant.new": () => newVariant(),
   "variant.elect": () => void electCurrentVariant(),

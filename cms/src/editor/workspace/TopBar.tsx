@@ -252,17 +252,18 @@ function ModeSwitch() {
 
 /**
  * Publish, with its real stages: a spinner and "Saving…", then "Rebuilding…",
- * then a green "Live" for a few seconds. The badge counts unpublished changes;
- * clicking it opens the details sheet.
+ * then a green "Live" for a few seconds. The badge counts unpublished changes.
+ * Clicking opens the publish sheet (what changes, the checks, Publish), never
+ * publishes on its own: "Publish…" says it asks first.
  */
 function PublishButton({ phase, count, disabled }: { phase: string; count: number | null; disabled: boolean }) {
   const busy = phase === "github" || phase === "rebuilding";
-  const label = phase === "github" ? "Saving…" : phase === "rebuilding" ? "Rebuilding…" : phase === "live" ? "Live" : "Publish";
+  const label = phase === "github" ? "Saving…" : phase === "rebuilding" ? "Rebuilding…" : phase === "live" ? "Live" : "Publish…";
   // The count sits in the button (one number, not a second badge); the status pill lists them.
   const n = count && phase === "idle" ? count : null;
   return (
     <span className={`ed-publish is-${phase}`} onPointerEnter={() => void PublishSheet.prefetch()}>
-      <button type="button" className="ed-btn ed-btn-accent ed-pill ed-publish-btn" onClick={() => void publish()} disabled={busy || (disabled && phase !== "error")} aria-live="polite">
+      <button type="button" className="ed-btn ed-btn-accent ed-pill ed-publish-btn" onClick={openSheet} disabled={busy || (disabled && phase !== "error")} aria-live="polite" aria-haspopup="dialog">
         {busy ? <span className="ed-spinner" aria-hidden="true" /> : phase === "live" ? <span aria-hidden="true">✓</span> : null}
         {label}
         {n ? (

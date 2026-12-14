@@ -42,7 +42,7 @@ test.describe("command palette and shortcuts", () => {
     await resetDraft(request, password!);
   });
 
-  test("⌘K opens the palette, typing publish runs it, Esc closes it", async ({ page }) => {
+  test("⌘K opens the palette, typing publish opens the publish sheet, Esc closes it", async ({ page }) => {
     mkdirSync(shots, { recursive: true });
     let published = 0;
     await page.route("**/api/editor/publish", (route) => {
@@ -65,7 +65,11 @@ test.describe("command palette and shortcuts", () => {
     await expect(palette(page).getByRole("option").first()).toContainText("Publish");
     await page.keyboard.press("Enter");
     await expect(palette(page)).toHaveCount(0);
-    await expect.poll(() => published).toBe(1);
+    // Publishing always asks first: the sheet opens and nothing goes live yet.
+    await expect(page.getByRole("dialog", { name: "Publish details" })).toBeVisible();
+    await page.waitForTimeout(300);
+    expect(published).toBe(0);
+    await page.getByRole("button", { name: "Close publish details" }).click();
 
     await page.keyboard.press("ControlOrMeta+k");
     await expect(palette(page)).toBeVisible();

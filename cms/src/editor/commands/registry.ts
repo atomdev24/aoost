@@ -141,7 +141,7 @@ export const ACTIONS: ActionMeta[] = [
   { id: "history.redo", title: "Redo", group: "History and publishing" },
   { id: "draft.save", title: "Save the draft now", group: "History and publishing", keywords: "save" },
   { id: "publish.sheet", title: "Open the publish sheet", group: "History and publishing", keywords: "changes review" },
-  { id: "publish.now", title: "Publish", group: "History and publishing", keywords: "go live deploy release", common: true },
+  { id: "publish.now", title: "Publish…", group: "History and publishing", keywords: "go live deploy release", common: true },
   { id: "page.preview", title: "Preview this page", group: "History and publishing", keywords: "open view", common: true },
   { id: "variant.new", title: "New variant of this page", group: "History and publishing", keywords: "version copy try idea alternative a/b" },
   { id: "variant.elect", title: "Pick this variant…", group: "History and publishing", keywords: "variant choose promote stage elect pick" },

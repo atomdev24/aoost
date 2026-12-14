@@ -9,6 +9,7 @@ export const NavPanel = part("Navigation panel", () => import("./ui/NavPanel").t
 export const ThemePanel = part("Theme panel", () => import("./ui/ThemePanel").then((m) => m.ThemePanel));
 export const FontsPanel = part("Fonts panel", () => import("./ui/FontsPanel").then((m) => m.FontsPanel));
 export const LibraryPanel = part("Global panel", () => import("./ui/LibraryPanel").then((m) => m.LibraryPanel));
+export const PublishToast = part("undo publish", () => import("./workspace/PublishToast").then((m) => m.PublishToast));
 export const PublishSheet = part("publish sheet", () => import("./workspace/PublishSheet").then((m) => m.PublishSheet));
 export const TemplatesPanel = part("Templates panel", () => import("./templates/TemplatesPanel").then((m) => m.TemplatesPanel));
 export const DesignsBoard = part("designs side by side", () => import("./templates/DesignsBoard").then((m) => m.DesignsBoard));

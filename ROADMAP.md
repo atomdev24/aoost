@@ -57,6 +57,12 @@ sample (nav badge), section2-3 (5), plus the four older ones (annotations, resiz
 image-shade). Some may be real bugs, not drift: projects-table and projects-journals placement first.
 Next: rewrite them in small batches; the Thursday night audit lists what's left.
 
+## Done (14 Dec 2026): publish safely
+
+Polish item 1: Publish asks first, and there's a 10-second Undo publish (`EDITOR-PUBLISH-SAFELY.md`).
+Next from the polish review: banner and version names clear of the top bar, block toolbar and
+inspector names, colour pickers, layers naming (items 2–5), then arrange and phone draw (6–7).
+
 ## Done (14 Dec 2026): drawing shapes and text
 
 Figma-style draw tools on the board (`EDITOR-DRAW.md`). Next: drawing on phones, editable text on

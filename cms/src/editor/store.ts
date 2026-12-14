@@ -348,6 +348,16 @@ export function applyRemote(ops: Op[], label: string, changedNodeIds: string[] =
   if (changedNodeIds.length) setTimeout(() => state.highlight === changedNodeIds && set({ highlight: [] }), 2200);
 }
 
+/**
+ * Swap the whole draft for a moment without an undo step (publish.ts undoPublish holds the old
+ * version in the draft while it publishes, then puts the edits back). Saved like any edit.
+ */
+export function swapSite(site: Site, unpublished = true) {
+  if (site === state.site) return;
+  set({ site, unpublished, pageId: pageExists(site, state.pageId) ? state.pageId : site.pages[0]!.id });
+  scheduleSave();
+}
+
 /** After a reset or publish the server state is authoritative. */
 export function replaceSite(site: Site, unpublished: boolean) {
   synced = site;
