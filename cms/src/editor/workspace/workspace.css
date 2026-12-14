@@ -3644,3 +3644,53 @@ html[data-ed-theme="paper"] .ed-tag {
 .ed-glass-dot[data-glass="liquid"] { background: radial-gradient(circle at 30% 25%, rgb(var(--ed-tint) / .55), rgb(var(--ed-tint) / .08) 55%), linear-gradient(135deg, rgba(120,170,255,.35), rgb(var(--ed-tint) / .06)); box-shadow: inset 0 0 0 1.5px rgb(var(--ed-tint) / .22); }
 .ed-glass-dot[data-glass="frosted"] { background: linear-gradient(135deg, rgb(var(--ed-tint) / .28), rgb(var(--ed-tint) / .08)); }
 .ed-glass-dot[data-glass="solid"] { background: var(--ed-panel-solid, #232326); }
+
+/* Drawing on the board (board/DrawLayer.tsx): a crosshair over everything on the board, a dashed ghost
+   of what's being drawn, its size, and a hint at the bottom. */
+.ed-draw {
+  position: absolute;
+  inset: 0;
+  z-index: calc(var(--ed-layer-frames) + 55);
+  cursor: crosshair;
+  touch-action: none;
+}
+.ed-draw-ghost {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1.5px solid var(--ed-accent);
+  background: var(--ed-accent-soft);
+  pointer-events: none;
+  transform-origin: center;
+}
+.ed-draw-ghost.is-ellipse { border-radius: 50%; }
+.ed-draw-ghost.is-line { border: 0; background: none; }
+.ed-draw-ghost.is-line::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: var(--ed-accent); }
+.ed-draw-ghost.is-text { border-style: dashed; background: none; }
+.ed-draw-size {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  margin-top: 6px;
+  transform: translateX(-50%);
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--ed-accent);
+  color: var(--ed-on-accent);
+  font: 600 11px var(--ed-font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ed-draw-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 72px;
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--ed-glass-backdrop);
+  border: 1px solid var(--ed-glass-border);
+  color: var(--ed-text);
+  font: 500 12px var(--ed-font);
+  white-space: nowrap;
+  pointer-events: none;
+}

@@ -1,15 +1,16 @@
 import { useSyncExternalStore } from "react";
 
 /** Which text block is being edited in place on the canvas (one at a time), and on which screen size. */
-type RichEdit = { id: string; bp: string } | null;
+type RichEdit = { id: string; bp: string; selectAll?: boolean } | null;
 let current: RichEdit = null;
 const subs = new Set<() => void>();
 const emit = () => subs.forEach((f) => f());
 
 export const getRichEdit = () => current;
-export function startRichEdit(id: string, bp: string) {
+/** Start typing in a text block; `selectAll` selects its words first (a new text box, so typing replaces the placeholder). */
+export function startRichEdit(id: string, bp: string, opts: { selectAll?: boolean } = {}) {
   if (current?.id === id && current.bp === bp) return;
-  current = { id, bp };
+  current = { id, bp, ...(opts.selectAll ? { selectAll: true } : {}) };
   emit();
 }
 export function stopRichEdit() {

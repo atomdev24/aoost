@@ -28,7 +28,8 @@ import { OverflowLayer } from "./OverflowLayer";
 import { attachRefDrops } from "./refs-store";
 import { attachGestures } from "../touch/gestures";
 import { LONG_PRESS_MS } from "../touch/longpress";
-import { AdjustImage, CommentLayer, PresenceLayer, VersionRowFrames, VersionRowLabels } from "../parts";
+import { AdjustImage, CommentLayer, DrawLayer, PresenceLayer, VersionRowFrames, VersionRowLabels } from "../parts";
+import { useDraw } from "./draw-state";
 import { PlayButton, PlayHost } from "../play/PlayButton";
 import "./board.css";
 
@@ -84,6 +85,12 @@ export function Board() {
   // Simple mode works on Desktop and Mobile only.
   const simple = useSimple();
   const host = useRef<HTMLDivElement>(null);
+  const drawing = useDraw();
+  // The drawing tools load after the board settles, so pressing R and dragging straight away draws.
+  useEffect(() => {
+    const t = setTimeout(() => void DrawLayer.prefetch(), 2500);
+    return () => clearTimeout(t);
+  }, []);
   const pageId = useEditor((s) => s.pageId);
   const bp = useEditor((s) => s.bp);
   const page = useEditor(currentPage);
@@ -394,6 +401,7 @@ export function Board() {
       <PresenceLayer />
       <CommentLayer />
       <AdjustImage />
+      {drawing ? <DrawLayer /> : null}
       <PlayHost />
       {!hidden[bp] ? <EmptyPage rect={{ ...screen(active.x, active.y), width: active.w * view.zoom, height: active.h * view.zoom }} /> : null}
       {loading ? (
