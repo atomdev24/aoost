@@ -15,3 +15,16 @@ describe("AeroQuotes", () => {
     expect(html).not.toContain("abu-logo");
   });
 });
+
+describe("AeroQuotes in a row", () => {
+  it("puts the cards side by side with the photo across the top", () => {
+    const html = renderNode("AeroQuotes", { ...AeroQuotes.defaults.content, look: "row" });
+    expect(html).toContain("abu-rowlook");
+    expect(html).toContain('class="ab-img abu-top"');
+    expect(html).not.toContain("abu-col-b");
+  });
+  it("stays staggered for quotes saved before the setting existed", () => {
+    const { look: _look, ...old } = AeroQuotes.defaults.content;
+    expect(renderNode("AeroQuotes", old)).toContain("abu-col-b");
+  });
+});
