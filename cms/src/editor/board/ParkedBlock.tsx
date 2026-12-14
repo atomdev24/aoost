@@ -80,7 +80,7 @@ export function ParkedBlock({ item }: { item: RefItem }) {
         ? createPortal(
             <>
               <style>{css}</style>
-              <style>{frameBaseCss + "html{overflow:hidden}"}</style>
+              <style>{frameBaseCss + "html{overflow:hidden}html,body{background:transparent}"}</style>
               <PageBody site={model.site} page={model.page} />
             </>,
             doc.body,

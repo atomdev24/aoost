@@ -37,6 +37,9 @@ export const SHORTCUTS: Shortcut[] = [
   one("tool.select", "Tools", "Select", "v"),
   one("tool.frame", "Tools", "Frame", "f"),
   one("tool.text", "Tools", "Text", "t"),
+  one("tool.rect", "Tools", "Rectangle", "r"),
+  one("tool.ellipse", "Tools", "Ellipse", "o"),
+  { id: "tool.line", action: "tool.line", group: "Tools", label: "Line", keys: ["shift", "L"], combos: [{ key: "l", shift: true }] },
   one("tool.image", "Tools", "Image", "i"),
   one("tool.comment", "Tools", "Comment", "c"),
 

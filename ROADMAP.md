@@ -57,6 +57,11 @@ sample (nav badge), section2-3 (5), plus the four older ones (annotations, resiz
 image-shade). Some may be real bugs, not drift: projects-table and projects-journals placement first.
 Next: rewrite them in small batches; the Thursday night audit lists what's left.
 
+## Done (14 Dec 2026): drawing shapes and text
+
+Figma-style draw tools on the board (`EDITOR-DRAW.md`). Next: drawing on phones, editable text on
+the board, and aligning several drawn shapes at once.
+
 ## Done (14 Dec 2026): framing every picture
 
 Focal point, zoom and pan for the pictures inside every Aerobotics block, Cards and Gallery

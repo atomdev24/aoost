@@ -6,6 +6,7 @@ import { selectBlock } from "./bridge";
 import { getBoard, setSpaceDown } from "./store";
 import { setCommentMode, toggleCommentMode } from "../comments/mode";
 import { runTool, type Tool } from "./tools";
+import { isDrawTool, setDraw, stopDraw } from "./draw-state";
 
 /**
  * Keyboard for the whole workspace, attached to the editor's document and to
@@ -43,6 +44,12 @@ const HISTORY = new Set(["history.undo", "history.redo"]);
 
 export function applyTool(tool: Tool) {
   onTool?.(tool);
+  // Text and the shapes are drawn: arm the tool, and DrawLayer takes the next drag on the board.
+  if (isDrawTool(tool)) {
+    setCommentMode(false);
+    return setDraw(tool);
+  }
+  stopDraw();
   if (tool === "comment") return toggleCommentMode();
   if (tool !== "claude") setCommentMode(false);
   if (tool === "select" || tool === "claude") return;

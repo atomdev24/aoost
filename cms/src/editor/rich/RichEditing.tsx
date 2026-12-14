@@ -99,7 +99,7 @@ export function RichEditing({ node }: { node: Node }) {
   const editor = useEditor({
     extensions: EXTENSIONS,
     content: richFor(content) ?? textToDoc(content.text ?? ""),
-    autofocus: "end",
+    autofocus: getRichEdit()?.selectAll ? "all" : "end",
     immediatelyRender: true,
     editorProps: { attributes: { class: `tx t-${known ? content.styleId : "body"} tx-flow tx-editing`, "data-rich-editing": "", "aria-label": "Edit text", spellcheck: "true" } },
     onUpdate: ({ editor }) => {
