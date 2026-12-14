@@ -31,10 +31,10 @@ describe("page templates", () => {
         if (s.children.length === 1 && getComponent(s.children[0]!.type)?.fullBleed) expect(s.layout.base.padding, `${t.name} › ${s.name}`).toBe("0px");
       }
   });
-  it("lists nine Aerobotics pages before the brochure designs", () => {
-    expect(SITE_TEMPLATES.map((t) => t.id).slice(1, 10)).toEqual(AEROBOTICS_TEMPLATES.map((t) => t.id));
+  it("lists ten Aerobotics pages before the brochure designs", () => {
+    expect(SITE_TEMPLATES.map((t) => t.id).slice(1, 11)).toEqual(AEROBOTICS_TEMPLATES.map((t) => t.id));
     expect(SITE_TEMPLATES[0]!.id).toBe("aero-home-concept");
-    expect(AEROBOTICS_TEMPLATES).toHaveLength(9);
+    expect(AEROBOTICS_TEMPLATES).toHaveLength(10);
   });
   it("copies the saved homepage concept with fresh ids and keeps its own anchor links pointing inside it", () => {
     const snap = { from: "", savedAt: "2026-11-26", hideNav: false, sections: [

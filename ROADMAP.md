@@ -57,6 +57,11 @@ sample (nav badge), section2-3 (5), plus the four older ones (annotations, resiz
 image-shade). Some may be real bugs, not drift: projects-table and projects-journals placement first.
 Next: rewrite them in small batches; the Thursday night audit lists what's left.
 
+## Done (14 Dec 2026): "Home, product-led" template
+
+Hectre's homepage layout as a template, with six new Brand blocks (`EDITOR-HOME-PRODUCT-LED.md`).
+Next: real quotes and partner logos, and dark-on-light customer logo files for white cards.
+
 ## Foundations first (Alex, 26 Nov 2026)
 
 Before more features: the basics people touch all day. In order:

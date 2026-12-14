@@ -48,6 +48,30 @@ export const AEROBOTICS_TEMPLATES: SiteTemplate[] = [
     ],
   }),
   page({
+    id: "aero-home-product-led",
+    name: "Home, product-led",
+    hint: "Hectre-style layout: a photo card per audience, products side by side, product tabs, staggered quotes, results, integrations",
+    thumb: art("product_binscan"),
+    sections: () => [
+      band("Hero", "AeroPaths"),
+      band("Logos", "AeroLogos", { title: "" }),
+      band("Products", "AeroDuo"),
+      band("Numbers", "AeroStats", {
+        items: [
+          { value: "18+ countries", label: "Where growers use Aerobotics" },
+          { value: "> 130 million fruit", label: "Analysed by our software" },
+        ],
+        bg: "soft",
+      }),
+      band("Product tabs", "AeroTabs", { bg: "white" }),
+      band("Customer quotes", "AeroQuotes"),
+      band("Results", "AeroImpact"),
+      band("Integrations", "AeroIntegrations"),
+      cta("See TrueFruit on your own fruit."),
+      footer(),
+    ],
+  }),
+  page({
     id: "aero-product",
     name: "Product page",
     hint: "Product hero with its badge, live graphs, platform tour, benefits and a quote",

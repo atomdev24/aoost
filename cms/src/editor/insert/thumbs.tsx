@@ -247,6 +247,34 @@ const AERO: Record<string, React.ReactNode> = {
       <rect x="22" y="35" width="56" height="3" rx="1.5" fill={L} opacity=".6" />
     </>
   ),
+  AeroPaths: (
+    <>
+      {lines(10, 22, [34, 30, 22])}
+      <rect x="52" y="12" width="17" height="30" rx="3" fill={F} />
+      <rect x="73" y="16" width="17" height="30" rx="3" fill={F} />
+      <rect x="54" y="39" width="13" height="6" rx="3" fill="#fff" />
+      <rect x="75" y="43" width="13" height="6" rx="3" fill="#fff" />
+    </>
+  ),
+  AeroDuo: <>{[10, 52].map((x) => <g key={x}><rect x={x} y="18" width="12" height="20" rx="2" fill={F} />{lines(x + 16, 20, [18, 22, 16])}<circle cx={x + 18} cy="44" r="2.5" fill={A} /></g>)}</>,
+  AeroTabs: (
+    <>
+      {[10, 30, 50, 70].map((x) => <rect key={x} x={x} y="10" width="18" height="5" rx="2" fill={x === 10 ? A : L} />)}
+      <rect x="10" y="17" width="80" height="1" fill={L} />
+      {lines(10, 26, [30, 24, 26, 20])}
+      <rect x="50" y="24" width="40" height="28" rx="3" fill={F} />
+    </>
+  ),
+  AeroQuotes: <>{([[10, 14], [52, 22], [10, 36]] as const).map(([x, y]) => <g key={`${x}${y}`}><rect x={x} y={y} width="38" height="18" rx="3" fill={F} />{lines(x + 4, y + 5, [26, 20], 5)}<circle cx={x + 36} cy={y} r="3.5" fill={L} /></g>)}</>,
+  AeroImpact: <>{lines(26, 12, [48])}{[10, 31, 52, 73].map((x) => <g key={x}><rect x={x + 2} y="26" width="14" height="7" rx="2" fill={A} />{lines(x, 37, [18, 14], 5)}</g>)}</>,
+  AeroIntegrations: (
+    <>
+      <rect x="8" y="8" width="84" height="48" rx="6" fill={F} />
+      {lines(14, 22, [28, 24, 26])}
+      <circle cx="70" cy="32" r="9" fill={L} />
+      {[0, 1, 2, 3, 4, 5].map((i) => <rect key={i} x={70 + 17 * Math.cos((i * Math.PI) / 3) - 3} y={32 + 17 * Math.sin((i * Math.PI) / 3) - 3} width="6" height="6" rx="1.5" fill="#fff" opacity=".8" />)}
+    </>
+  ),
   AeroCta: (
     <>
       <rect x="8" y="18" width="84" height="28" rx="3" fill={N} stroke={L} />
