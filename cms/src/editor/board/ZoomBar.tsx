@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { MARK_KINDS, setMark, useMarks } from "./marks";
+import { useEditor } from "../store";
+import { fitSelection } from "./bridge";
 import { fit, setLinked, toggleDotGrid, useBoard, zoomStep, zoomTo } from "./store";
 
 /** "Show": which marks the board draws (comments, variant changes, motion, screen-size edits). */
@@ -49,6 +51,7 @@ export function ZoomBar() {
   const zoom = useBoard((s) => s.view.zoom);
   const linked = useBoard((s) => s.linked);
   const dotGrid = useBoard((s) => s.dotGrid);
+  const hasSelection = useEditor((s) => s.selection.length > 0);
   return (
     <div className="bd-zoombar" role="toolbar" aria-label="Zoom">
       <button type="button" className="bd-zb" aria-label="Zoom out" title="Zoom out (⌘−)" onClick={() => zoomStep(-1)}>
@@ -64,6 +67,11 @@ export function ZoomBar() {
       <button type="button" className="bd-zb bd-zb-text" aria-label="Fit all frames" title="Fit all frames (⇧1)" onClick={fit}>
         Fit
       </button>
+      {hasSelection ? (
+        <button type="button" className="bd-zb bd-zb-text" aria-label="Zoom to the selection" title="Zoom to the selection (⇧2)" onClick={() => void fitSelection()}>
+          Selection
+        </button>
+      ) : null}
       <button type="button" className="bd-zb bd-zb-text" aria-pressed={linked} aria-label="Linked selection" title="Show the selection in every frame" onClick={() => setLinked(!linked)}>
         Linked
       </button>

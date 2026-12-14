@@ -12,13 +12,16 @@ import { openSheet } from "./publish";
 export function StatusPill({ save, saveTitle, savedText, count, live }: { save: "saved" | "saving" | "error"; saveTitle: string; savedText: string; count: number | null; live: boolean }) {
   const [at, setAt] = useState<Anchor | null>(null);
   const state = save === "error" ? "is-error" : save === "saving" ? "is-saving" : count ? "is-draft" : count === 0 ? "is-live" : "is-draft";
-  const text = save === "error" ? "Not saved" : save === "saving" ? "Saving…" : count ? `Draft · ${count} ${count === 1 ? "change" : "changes"}` : count === 0 ? "Live" : "Draft";
+  // The amber dot already says "draft", so the words are just the count ("2 changes"), which fits
+  // the pill; "Draft · 2 changes" was cut off. The full sentence is in the title.
+  const changes = count ? `${count} ${count === 1 ? "change" : "changes"}` : "";
+  const text = save === "error" ? "Not saved" : save === "saving" ? "Saving…" : count ? changes : count === 0 ? "Live" : "Draft";
   return (
     <>
       <button
         type="button"
         className={`ed-statechip ${state}${live ? "" : " is-offline"}`}
-        title={`${saveTitle}${live ? "" : " Reconnecting to live sync…"}`}
+        title={`${count ? `Draft: ${changes} not live yet. ` : ""}${saveTitle}${live ? "" : " Reconnecting to live sync…"}`}
         aria-haspopup="dialog"
         aria-expanded={!!at}
         onClick={(e) => setAt(at ? null : anchorOf(e.currentTarget))}

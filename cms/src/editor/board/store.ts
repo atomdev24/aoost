@@ -222,6 +222,14 @@ export const fit = () => {
   const v = fitAll([...allRects(), ...extraFitRects()], state.size.w - left - right, state.size.h, topDockRoom());
   setView({ ...v, x: v.x + left });
 };
+/** Zoom so a world rect (the selection) fills the view, clear of open panels and the top dock. */
+export function fitRect(rect: Rect) {
+  if (!state.size.w || rect.w <= 0) return;
+  const { left, right } = coveredEdges();
+  const v = fitAll([rect], state.size.w - left - right, state.size.h, topDockRoom());
+  setView({ ...v, x: v.x + left });
+}
+
 /**
  * The view an automatic Fit chose (opening a page). Notes in the top dock and the version header
  * line can arrive a moment later (they load after the board); while the view is still that one,

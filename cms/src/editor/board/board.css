@@ -99,6 +99,16 @@
 }
 
 /* Frame labels, in screen space above each frame. The label is the frame's drag handle. */
+/* Held below the top bar while its frame is in view (board/chrome-room.ts): a frosted chip so
+   it reads over the page underneath. */
+.bd-label-wrap.is-stuck {
+  padding: 2px 4px;
+  border-radius: var(--ed-r-chip);
+  background: var(--ed-glass-bg);
+  backdrop-filter: var(--ed-glass-backdrop);
+  -webkit-backdrop-filter: var(--ed-glass-backdrop);
+  box-shadow: var(--ed-glass-shadow);
+}
 .bd-label-wrap {
   position: absolute;
   z-index: 3;

@@ -48,6 +48,7 @@ export const SHORTCUTS: Shortcut[] = [
   { id: "canvas.zoomOut", action: "canvas.zoomOut", group: "Canvas", label: "Zoom out", keys: ["mod", "−"], combos: [{ key: "-", mod: true, shift: "any" }, { key: "_", mod: true, shift: "any" }] },
   { id: "canvas.zoom100", action: "canvas.zoom100", group: "Canvas", label: "Zoom to 100%", keys: ["mod", "0"], combos: [{ key: "0", mod: true }] },
   { id: "canvas.fitAll", action: "canvas.fitAll", group: "Canvas", label: "Fit all", keys: ["shift", "1"], combos: [{ code: "Digit1", shift: true }] },
+  { id: "canvas.fitSelection", action: "canvas.fitSelection", group: "Canvas", label: "Zoom to the selection", keys: ["shift", "2"], combos: [{ code: "Digit2", shift: true }] },
   { id: "frame.widescreen", action: "frame.widescreen", group: "Canvas", label: "Widescreen frame", keys: ["mod", "1"], combos: [{ code: "Digit1", mod: true }] },
   { id: "frame.desktop", action: "frame.desktop", group: "Canvas", label: "Desktop frame", keys: ["mod", "2"], combos: [{ code: "Digit2", mod: true }] },
   { id: "frame.tablet", action: "frame.tablet", group: "Canvas", label: "Tablet frame", keys: ["mod", "3"], combos: [{ code: "Digit3", mod: true }] },

@@ -6,7 +6,7 @@ import { nodeToBoard } from "../board/ref-page";
 import { openProblemLog, openReport } from "../problems";
 import { locate } from "../../model/page-ops";
 import type { Breakpoint } from "../../schema";
-import { activateBreakpoint, selectBlock } from "../board/bridge";
+import { activateBreakpoint, fitSelection, selectBlock } from "../board/bridge";
 import { applyTool } from "../board/keys";
 import { resetBlockOverrides } from "../board/overrides";
 import { fit, frameRects, revealRect, setFrameHidden, toggleDotGrid, zoomStep, zoomTo } from "../board/store";
@@ -111,6 +111,7 @@ export const RUNNERS: Record<ActionId, () => boolean | void> = {
   "canvas.zoomOut": () => zoomStep(-1),
   "canvas.zoom100": () => zoomTo(1),
   "canvas.fitAll": () => void fit(),
+  "canvas.fitSelection": () => void fitSelection(),
   "canvas.grid": toggleDotGrid,
   "frame.widescreen": () => showFrame("widescreen"),
   "frame.desktop": () => showFrame("desktop"),
