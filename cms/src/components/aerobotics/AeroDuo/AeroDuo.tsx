@@ -43,13 +43,14 @@ export const AeroDuo = defineComponent<AeroDuoContent>({
   },
   fullBleed: true,
   kit: aeroboticsKit,
+  autoFrames: true,
   css,
   Render: ({ content: c, ctx }) => (
     <Band bg={c.bg} className="abd">
       <ul className="abd-grid">
         {c.items.map((it, i) => (
           <li key={i} className="abd-item">
-            <Pic src={it.image} alt={it.alt} className="abd-pic" sizes="(min-width:810px) 200px, 40vw" ctx={ctx} />
+            <Pic src={it.image} alt={it.alt} className="abd-pic" sizes="(min-width:810px) 200px, 40vw" ctx={ctx} at={`items.${i}.image`} />
             <div className="abd-copy">
               <h3 className="abd-title">{it.title}</h3>
               <p className="ab-text">{inline(it.text)}</p>

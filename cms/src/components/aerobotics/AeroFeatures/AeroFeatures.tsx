@@ -41,6 +41,7 @@ export const AeroFeatures = defineComponent<AeroFeaturesContent>({
   },
   fullBleed: true,
   kit: aeroboticsKit,
+  autoFrames: true,
   css,
   Render: ({ content: c }) => (
     <Band bg={c.bg} className={`abf abf-${c.look} abf-${c.align}`}>
@@ -53,7 +54,7 @@ export const AeroFeatures = defineComponent<AeroFeaturesContent>({
       <ul className="abf-grid" style={{ "--abf-cols": String(c.columns) } as CSSProperties}>
         {c.items.map((it, i) => (
           <li key={i} className="abf-item">
-            {it.icon ? <img className="abf-icon" src={it.icon} alt="" loading="lazy" /> : null}
+            {it.icon ? <img className="abf-icon" src={it.icon} alt="" loading="lazy" data-pic={`items.${i}.icon`} /> : null}
             {it.title ? <h3 className="abf-title">{it.title}</h3> : null}
             {it.text ? <p className="ab-text abf-text">{inline(it.text)}</p> : null}
           </li>

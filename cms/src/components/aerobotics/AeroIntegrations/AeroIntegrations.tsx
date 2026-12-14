@@ -35,6 +35,7 @@ export const AeroIntegrations = defineComponent<AeroIntegrationsContent>({
   },
   fullBleed: true,
   kit: aeroboticsKit,
+  autoFrames: true,
   css,
   Render: ({ content: c, ctx }) => (
     <Band bg={c.bg} className="abj">
@@ -47,11 +48,11 @@ export const AeroIntegrations = defineComponent<AeroIntegrationsContent>({
           </div>
         </div>
         <div className="abj-ring">
-          <Pic src={c.image} alt={c.alt} className="abj-photo" sizes="240px" ctx={ctx} />
+          <Pic src={c.image} alt={c.alt} className="abj-photo" sizes="240px" ctx={ctx} at="image" />
           <ul>
             {c.partners.map((p, i) => (
               <li key={i} style={ringPosition(i, c.partners.length)}>
-                {p.logo ? <Pic src={p.logo} alt={p.name} className="abj-logo" sizes="80px" ctx={ctx} /> : <span>{p.name}</span>}
+                {p.logo ? <Pic src={p.logo} alt={p.name} className="abj-logo" sizes="80px" ctx={ctx} at={`partners.${i}.logo`} /> : <span>{p.name}</span>}
               </li>
             ))}
           </ul>

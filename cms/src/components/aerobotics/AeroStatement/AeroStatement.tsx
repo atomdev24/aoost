@@ -48,6 +48,7 @@ export const AeroStatement = defineComponent<AeroStatementContent>({
   },
   fullBleed: true,
   kit: aeroboticsKit,
+  autoFrames: true,
   css,
   Render: ({ content: c, ctx }) => (
     <Band bg={c.bg} className="abss">
@@ -62,7 +63,7 @@ export const AeroStatement = defineComponent<AeroStatementContent>({
         <ol className="abss-cards">
           {c.cards.map((card, i) => (
             <li key={i}>
-              <Pic src={card.image} alt="" className="abss-pic" sizes="(min-width:810px) 340px, 80vw" ctx={ctx} />
+              <Pic src={card.image} alt="" className="abss-pic" sizes="(min-width:810px) 340px, 80vw" ctx={ctx} at={`cards.${i}.image`} />
               <span className="abss-num">{String(i + 1).padStart(2, "0")}</span>
               <b>{card.label}</b>
             </li>

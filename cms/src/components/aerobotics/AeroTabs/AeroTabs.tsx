@@ -46,6 +46,7 @@ export const AeroTabs = defineComponent<AeroTabsContent>({
   },
   fullBleed: true,
   kit: aeroboticsKit,
+  autoFrames: true,
   css,
   Render: ({ node, content: c, ctx }) => {
     const name = `abtb-${node.id}`;
@@ -81,7 +82,7 @@ export const AeroTabs = defineComponent<AeroTabsContent>({
                   </div>
                 </div>
                 <div className="abtb-media">
-                  <Pic src={t.image} alt={t.alt} className="abtb-pic" sizes="(min-width:810px) 520px, 100vw" ctx={ctx} />
+                  <Pic src={t.image} alt={t.alt} className="abtb-pic" sizes="(min-width:810px) 520px, 100vw" ctx={ctx} at={`tabs.${i}.image`} />
                   {t.readingValue ? (
                     <span className="abtb-reading">
                       <small>{t.readingLabel}</small>

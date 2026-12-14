@@ -73,6 +73,7 @@ export const Cards = defineComponent<CardsContent>({
     content: { cards: [sample("Group", "First card"), sample("Group", "Second card"), sample("Group", "Third card")], columns: 3, accent: "#0075E1", ink: "#17293E", surface: "#FFFFFF" },
   },
   css,
+  autoFrames: true,
   Render: ({ content, ctx }) => {
     const vars = { "--cd-accent": colorValue(content.accent || "token:ink"), "--cd-ink": colorValue(content.ink || "token:ink"), "--cd-surface": colorValue(content.surface || "#fff"), "--cd-cols": String(content.columns || 3) } as CSSProperties;
     return (
@@ -82,7 +83,7 @@ export const Cards = defineComponent<CardsContent>({
           const chips = split(c.list);
           return (
             <article className="card" key={i}>
-              {img ? <img className="card-img" {...img} sizes="(min-width:1100px) 400px, (min-width:700px) 50vw, 100vw" alt={c.alt} loading="lazy" decoding="async" /> : ctx.editing ? <div className="card-img card-img-empty">Choose a picture</div> : null}
+              {img ? <img className="card-img" data-pic={`cards.${i}.image`} {...img} sizes="(min-width:1100px) 400px, (min-width:700px) 50vw, 100vw" alt={c.alt} loading="lazy" decoding="async" /> : ctx.editing ? <div className="card-img card-img-empty">Choose a picture</div> : null}
               <div className="card-body">
                 {c.eyebrow ? <p className="card-eyebrow">{c.eyebrow}</p> : null}
                 {c.title ? <h3 className="card-title">{c.title}</h3> : null}

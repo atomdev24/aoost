@@ -7,7 +7,7 @@ import { itemAt } from "../../components/aoost/frames";
 import type { FrameSlot } from "../../components/types";
 import { DEFAULT_FRAME_FIT, type FrameFit, type Node, type Responsive } from "../../schema";
 import { FILL_FRAME } from "../canvas/adjust";
-import { itemPathOfField, slotOf, withItemValue, withSlotFrame, type SlotPath } from "../canvas/slots";
+import { slotOf, slotOfField, withItemValue, withSlotFrame, type SlotPath } from "../canvas/slots";
 import { isCancelled, uploadFile } from "../media";
 import { currentPage, getState, updatePage, useEditor } from "../store";
 import { TextInput } from "../ui/kit";
@@ -59,10 +59,8 @@ function useSelectedNode(): Node | null {
 export type SlotRef = { node: Node; slot: FrameSlot; path: SlotPath };
 function useSlot(name: string | undefined): SlotRef | null {
   const node = useSelectedNode();
-  const path = itemPathOfField(name);
-  if (!node || !path) return null;
-  const slot = slotOf(node, path);
-  return slot ? { node, slot, path } : null;
+  const slot = node ? slotOfField(node, name) : null;
+  return node && slot ? { node, slot, path: slot.path } : null;
 }
 
 /** Change one content picture's frame at a breakpoint (one undo step, or merged while dragging). */
@@ -71,8 +69,8 @@ function editSlotFrame(ref: SlotRef, fn: (r: Responsive<FrameFit>) => Responsive
     getState().pageId,
     (p) =>
       updateNode(p, ref.node.id, (n) => {
-        const r = slotOf(n, ref.path)?.frame ?? { base: DEFAULT_FRAME_FIT };
-        return withSlotFrame(n, ref.path, fn(r));
+        const r = slotOf(n, ref.path, ref.slot.key)?.frame ?? { base: DEFAULT_FRAME_FIT };
+        return withSlotFrame(n, ref.path, fn(r), ref.slot.key);
       }),
     what,
     { merge },
@@ -233,7 +231,8 @@ export const mediaField = (label: string, kind: MediaKind, opts: { owner?: boole
   label,
   render: ({ value, onChange: set, name }) => {
     const onChange = opts.trim ? trimming(name, set) : set;
-    return opts.framed ? (
+    // Any picture field can be framed when its block lets it (aoost blocks, autoFrames blocks); without a slot it's a plain row.
+    return opts.framed || (kind === "image" && !opts.owner) ? (
       <FramedMediaField name={name} value={value} onChange={onChange} kind={kind} label={label} altKey={opts.altKey} />
     ) : (
       <div className={`ed-field${label.length > 16 ? " is-long" : ""}`}>

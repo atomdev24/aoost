@@ -40,6 +40,7 @@ export const AeroOutcomes = defineComponent<AeroOutcomesContent>({
   },
   fullBleed: true,
   kit: aeroboticsKit,
+  autoFrames: true,
   css,
   Render: ({ content: c, ctx }) => (
     <Band bg={c.bg} className="abou">
@@ -57,7 +58,7 @@ export const AeroOutcomes = defineComponent<AeroOutcomesContent>({
         {c.cards.map((k, i) => {
           const body = (
             <>
-              {k.image ? <Pic src={k.image} alt="" className="abou-pic" sizes="(min-width:810px) 540px, 90vw" ctx={ctx} /> : null}
+              {k.image ? <Pic src={k.image} alt="" className="abou-pic" sizes="(min-width:810px) 540px, 90vw" ctx={ctx} at={`cards.${i}.image`} /> : null}
               {k.image && k.video ? <span className="abou-play" aria-label="Video" /> : null}
               <div className="abou-copy">
                 <b className="abou-value">{k.value}</b>

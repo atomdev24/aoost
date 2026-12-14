@@ -39,6 +39,7 @@ export const AeroPaths = defineComponent<AeroPathsContent>({
   },
   fullBleed: true,
   kit: aeroboticsKit,
+  autoFrames: true,
   css,
   Render: ({ content: c, ctx }) => (
     <Band bg={c.bg} className="abpt">
@@ -55,7 +56,7 @@ export const AeroPaths = defineComponent<AeroPathsContent>({
         <ul className="abpt-cards">
           {c.paths.map((p, i) => (
             <li key={i} className="abpt-card">
-              <Pic src={p.image} alt={p.alt} className="abpt-pic" sizes="(min-width:810px) 260px, 45vw" ctx={ctx} eager={i < 2} />
+              <Pic src={p.image} alt={p.alt} className="abpt-pic" sizes="(min-width:810px) 260px, 45vw" ctx={ctx} eager={i < 2} at={`paths.${i}.image`} />
               {p.label ? (
                 <a className="abpt-pill" href={ctx.editing ? undefined : safeUrl(p.url?.trim() || "#")}>
                   {p.label}

@@ -57,6 +57,11 @@ sample (nav badge), section2-3 (5), plus the four older ones (annotations, resiz
 image-shade). Some may be real bugs, not drift: projects-table and projects-journals placement first.
 Next: rewrite them in small batches; the Thursday night audit lists what's left.
 
+## Done (14 Dec 2026): framing every picture
+
+Focal point, zoom and pan for the pictures inside every Aerobotics block, Cards and Gallery
+(`EDITOR-FRAMES-EVERYWHERE.md`). Next: the collection-driven lists (Post list, Diary list, Playlist card).
+
 ## Done (14 Dec 2026): "Home, story-led" template
 
 Orchard Robotics' homepage layout as a template, with six new Brand blocks and two new block settings

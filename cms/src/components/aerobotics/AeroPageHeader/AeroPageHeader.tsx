@@ -33,6 +33,7 @@ export const AeroPageHeader = defineComponent<AeroPageHeaderContent>({
   },
   fullBleed: true,
   kit: aeroboticsKit,
+  autoFrames: true,
   css,
   Render: ({ content: c, ctx }) => (
     <Band bg={c.bg} className="abp" center>

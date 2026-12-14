@@ -28,6 +28,7 @@ export const AeroImpact = defineComponent<AeroImpactContent>({
   },
   fullBleed: true,
   kit: aeroboticsKit,
+  autoFrames: true,
   css,
   Render: ({ content: c, ctx }) => (
     <Band bg={c.bg} className="abi" center>
@@ -37,7 +38,7 @@ export const AeroImpact = defineComponent<AeroImpactContent>({
           <li key={i}>
             <b>{it.value}</b>
             <p>{it.text}</p>
-            {it.logo ? <Pic src={it.logo} alt={it.logoAlt} className="abi-logo" sizes="140px" ctx={ctx} /> : it.logoAlt ? <span className="abi-name">{it.logoAlt}</span> : null}
+            {it.logo ? <Pic src={it.logo} alt={it.logoAlt} className="abi-logo" sizes="140px" ctx={ctx} at={`items.${i}.logo`} /> : it.logoAlt ? <span className="abi-name">{it.logoAlt}</span> : null}
           </li>
         ))}
       </ul>

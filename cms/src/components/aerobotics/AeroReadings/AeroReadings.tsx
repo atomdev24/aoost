@@ -32,6 +32,7 @@ export const AeroReadings = defineComponent<AeroReadingsContent>({
   schema: AeroReadingsContent,
   defaults: { content: { readings: SAMPLE_READINGS, layout: "stack" } },
   kit: aeroboticsKit,
+  autoFrames: true,
   css: `.abr{display:flex;gap:10px;align-items:flex-start}.abr-stack{flex-direction:column}.abr-row{flex-wrap:wrap}
 @media (prefers-reduced-motion:no-preference){
 html.js .abr-anim:not(.in)>.ab-tag{opacity:0}

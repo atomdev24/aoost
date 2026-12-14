@@ -17,6 +17,7 @@ export const AeroCrops = defineComponent<AeroCropsContent>({
   schema: AeroCropsContent,
   defaults: { content: { label: "Solutions for a range of crop types", crops: ALL_CROPS }, style: { maxWidth: "560px" } },
   kit: aeroboticsKit,
+  autoFrames: true,
   css: cropCss,
   Render: ({ content: c }) => <CropStrip label={c.label} crops={c.crops} />,
 });

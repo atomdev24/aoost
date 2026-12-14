@@ -6,15 +6,15 @@ import { showTip } from "../tips/tips";
 /** Which picture is being adjusted (the overlay itself, AdjustImage.tsx, loads after the board). */
 // ------------------------------------------------------------ which image is being adjusted
 
-/** A block's own picture (Image, Video), or one picture inside its content (`path`, the aoost blocks). */
-export type AdjustTarget = { id: string; path?: SlotPath };
+/** A block's own picture (Image, Video), or one picture inside its content (`path`, and `key` where an item has several). */
+export type AdjustTarget = { id: string; path?: SlotPath; key?: string };
 
 let adjusting: AdjustTarget | null = null;
 const listeners = new Set<() => void>();
 /** Enter adjust mode. The whole session, however many drags and scrolls, is one undo step. */
-export const startAdjust = (id: string, path?: SlotPath) => {
+export const startAdjust = (id: string, path?: SlotPath, key?: string) => {
   if (adjusting) endGesture();
-  adjusting = { id, path };
+  adjusting = { id, path, key };
   beginGesture();
   showTip("adjust");
   listeners.forEach((l) => l());

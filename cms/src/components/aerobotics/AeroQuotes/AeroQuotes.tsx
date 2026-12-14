@@ -37,12 +37,13 @@ export const AeroQuotes = defineComponent<AeroQuotesContent>({
   },
   fullBleed: true,
   kit: aeroboticsKit,
+  autoFrames: true,
   css,
   Render: ({ content: c, ctx }) => {
     const card = (q: z.infer<typeof Quote>, i: number) => (
       <figure key={i} className="abu-card">
-        {q.photo ? <Pic src={q.photo} alt={q.person} className="abu-photo" sizes="72px" ctx={ctx} /> : null}
-        {q.logo ? <Pic src={q.logo} alt={q.logoAlt} className="abu-logo" sizes="160px" ctx={ctx} /> : null}
+        {q.photo ? <Pic src={q.photo} alt={q.person} className="abu-photo" sizes="72px" ctx={ctx} at={`quotes.${i}.photo`} /> : null}
+        {q.logo ? <Pic src={q.logo} alt={q.logoAlt} className="abu-logo" sizes="160px" ctx={ctx} at={`quotes.${i}.logo`} /> : null}
         <blockquote className="abu-quote">{q.quote}</blockquote>
         <figcaption>
           <b>{q.person}</b>
@@ -63,9 +64,9 @@ export const AeroQuotes = defineComponent<AeroQuotesContent>({
           <div className="abu-row">
             {c.quotes.map((q, i) => (
               <figure key={i} className="abu-card">
-                {q.photo ? <Pic src={q.photo} alt={q.person} className="abu-top" sizes="(min-width:810px) 360px, 90vw" ctx={ctx} /> : null}
+                {q.photo ? <Pic src={q.photo} alt={q.person} className="abu-top" sizes="(min-width:810px) 360px, 90vw" ctx={ctx} at={`quotes.${i}.photo`} /> : null}
                 {q.tag ? <em className="abu-chip">{q.tag}</em> : null}
-                {q.logo ? <Pic src={q.logo} alt={q.logoAlt} className="abu-logo" sizes="160px" ctx={ctx} /> : null}
+                {q.logo ? <Pic src={q.logo} alt={q.logoAlt} className="abu-logo" sizes="160px" ctx={ctx} at={`quotes.${i}.logo`} /> : null}
                 <blockquote className="abu-quote">{q.quote}</blockquote>
                 <figcaption>
                   <b>{q.person}</b>

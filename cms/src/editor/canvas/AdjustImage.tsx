@@ -22,7 +22,7 @@ function findNode(id: string): Node | null {
 }
 
 /** The frame being adjusted: the block's own, or the content item's. */
-const frameOf = (n: Node, t: AdjustTarget) => (t.path ? slotOf(n, t.path)?.frame : n.frame);
+const frameOf = (n: Node, t: AdjustTarget) => (t.path ? slotOf(n, t.path, t.key)?.frame : n.frame);
 
 function writeFrame(t: AdjustTarget, fn: (f: FrameFit) => FrameFit) {
   const { bp, pageId } = getState();
@@ -32,7 +32,7 @@ function writeFrame(t: AdjustTarget, fn: (f: FrameFit) => FrameFit) {
       updateNode(p, t.id, (n) => {
         const r = frameOf(n, t) ?? { base: DEFAULT_FRAME_FIT };
         const next = setOnly(r, bp, fn({ ...DEFAULT_FRAME_FIT, ...resolve(r, bp) }));
-        return t.path ? withSlotFrame(n, t.path, next) : { ...n, frame: next };
+        return t.path ? withSlotFrame(n, t.path, next, t.key) : { ...n, frame: next };
       }),
     "Adjust image",
   );
@@ -46,7 +46,7 @@ function measure(t: AdjustTarget): { box: Rect; natural: Size; src: string } | n
   const el = nodeEl(t.id);
   if (!el) return null;
   const n = findNode(t.id);
-  const slot = t.path && n ? slotOf(n, t.path) : null;
+  const slot = t.path && n ? slotOf(n, t.path, t.key) : null;
   if (t.path) {
     const pic = slot ? el.querySelector<HTMLElement>(slot.selector) : null;
     if (!slot || !pic) return null;
@@ -95,7 +95,7 @@ export function AdjustImage() {
   const pinching = useRef(false);
   useEffect(() => setFree(false), [id]);
   const node = id ? findNode(id) : null;
-  const slot = target?.path && node ? slotOf(node, target.path) : null;
+  const slot = target?.path && node ? slotOf(node, target.path, target.key) : null;
   const current = node && target ? frameOf(node, target) : undefined;
   const fit: FrameFit = { ...DEFAULT_FRAME_FIT, ...(current ? resolve(current, bp) : {}) };
   // Background pictures (journal covers) can move inside their frame but not scale.
