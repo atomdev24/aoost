@@ -37,3 +37,12 @@ lists). Pictures inside every other block (all the Aerobotics blocks, Cards, Gal
 - Browser (`tests/auto-frames.spec.ts`, public demo, no password needed): a hero photo card in a list and
   the integrations ring photo both move on double-click and drag; the inspector shows the framing row.
 - Editor first-layer budget 2012 → 2014 KB.
+
+## Follow-up: section backgrounds
+
+- `SectionBackground.frame` (a `FrameFit`), kept in each size's background, so it's per size the
+  same way the picture, video and tint are. CSS: `.s-<id>>.s-bg img` per size (the section clips it).
+- Double-click the background where there's no block to adjust it (adjust mode has a section
+  target now); the section's "Background picture" row shows Cover / Fit / Free and the focal point.
+- Browser test: `tests/section-bg-frame.spec.ts` (public demo): the desktop hero background moves, the
+  phone frame keeps its picture.

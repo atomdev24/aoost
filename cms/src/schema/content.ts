@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { responsive } from "./responsive";
-import { Color, Length, ResponsiveFrameFit, ResponsiveStyle } from "./style";
+import { Color, FrameFit, Length, ResponsiveFrameFit, ResponsiveStyle } from "./style";
 
 const Id = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/, "ids use letters, digits, _ and -");
 /** A page path: "/" or "/work/digital". One nesting level in v1. */
@@ -59,6 +59,8 @@ export const SectionBackground = z.object({
   /** Still image shown instead of the video on phones. */
   poster: z.string().optional(),
   overlay: Color.optional(),
+  /** How the picture sits in the section (focal point; Cover / Fit / Free with zoom and pan). Per screen size, like the rest of the background. */
+  frame: FrameFit.optional(),
 });
 
 export const SectionLayout = z.object({
