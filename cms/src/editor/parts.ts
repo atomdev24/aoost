@@ -26,6 +26,7 @@ export const CommentsPanel = part("Comments panel", () => import("./comments/Com
 export const PresenceLayer = part("people here", () => import("./presence/PresenceLayer").then((m) => m.PresenceLayer));
 export const Avatars = part("people here", () => import("./presence/PresenceLayer").then((m) => m.Avatars));
 export const AdjustImage = part("image adjusting", () => import("./canvas/AdjustImage").then((m) => m.AdjustImage));
+export const ArrangeBar = part("arrange bar", () => import("./board/ArrangeBar").then((m) => m.ArrangeBar));
 export const DrawLayer = part("Drawing tools", () => import("./board/DrawLayer").then((m) => m.DrawLayer));
 export const DemoBar = part("demo notice", () => import("./workspace/DemoBar").then((m) => m.DemoBar));
 export const VariantBand = part("variant notice", () => import("./workspace/VariantBand").then((m) => m.VariantBand));

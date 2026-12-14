@@ -57,6 +57,11 @@ sample (nav badge), section2-3 (5), plus the four older ones (annotations, resiz
 image-shade). Some may be real bugs, not drift: projects-table and projects-journals placement first.
 Next: rewrite them in small batches; the Thursday night audit lists what's left.
 
+## Done (14 Dec 2026): arrange, group, draw on phones
+
+Polish items 13, 14, 16 (`EDITOR-ARRANGE.md`). Next: resize a group as one and a group row in
+Layers; editable text on the board (15); inspector docked by default (3); overflow on hover (10).
+
 ## Done (14 Dec 2026): docked panels, quieter edit marks
 
 Polish items 3 and 10 (`EDITOR-DOCKED-PANELS.md`).

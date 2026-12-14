@@ -215,6 +215,10 @@ export function duplicate(page: Page, id: string): Page {
     const copy: Section = { ...structuredClone(at.section), id: newId("s"), children: at.section.children.map(copyNode) };
     return addSection(page, copy, at.index + 1);
   }
-  if (at.kind === "node") return addNode(page, at.section.id, copyNode(at.node), at.index + 1);
+  if (at.kind === "node") {
+    // A copy of one grouped layer starts outside the group (a whole section copy keeps its groups).
+    const { group: _g, ...copy } = copyNode(at.node);
+    return addNode(page, at.section.id, copy, at.index + 1);
+  }
   return { ...page, overlays: [...page.overlays, { ...structuredClone(at.overlay), id: newId("o"), node: copyNode(at.node) }] };
 }

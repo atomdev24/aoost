@@ -642,3 +642,41 @@ body.ed-hide-comments .ed-cmt-pin:not(.is-draft):not(.is-open) {
     display: none;
   }
 }
+
+/* The arrange bar over two or more picked free-layout layers (ArrangeBar.tsx). */
+.bd-arrange {
+  position: absolute;
+  z-index: calc(var(--ed-layer-frames) + 6);
+  transform: translate(-50%, -100%);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--ed-r-pill);
+  background: var(--ed-glass-bg);
+  backdrop-filter: var(--ed-glass-backdrop);
+  -webkit-backdrop-filter: var(--ed-glass-backdrop);
+  border: var(--ed-glass-border);
+  box-shadow: var(--ed-glass-shadow);
+  color: var(--ed-text);
+  white-space: nowrap;
+}
+.bd-arrange button {
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--ed-r-pill);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.bd-arrange button:hover:not(:disabled) { background: var(--ed-raised); }
+.bd-arrange button:focus-visible { outline: 2px solid var(--ed-accent); outline-offset: 1px; }
+.bd-arrange button:disabled { opacity: 0.35; cursor: default; }
+.bd-arrange-count { padding: 0 6px 0 8px; color: var(--ed-sub); }
+.bd-arrange-rule { width: 1px; height: 16px; margin: 0 3px; background: var(--ed-line, currentColor); opacity: 0.25; }
+.bd-arrange-text { font-weight: 600; }

@@ -489,3 +489,24 @@
     display: none !important;
   }
 }
+
+/* Draw tiles in the phone Add sheet (insert/DrawTiles.tsx). */
+.ed-draw-tile-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.ed-draw-tile {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-height: 64px;
+  padding: 10px 4px;
+  border: var(--ed-glass-border);
+  border-radius: var(--ed-r-btn);
+  background: var(--ed-raised);
+  color: var(--ed-text);
+  font: inherit;
+  cursor: pointer;
+}
+.ed-draw-tile:active { background: var(--ed-raised-2); }

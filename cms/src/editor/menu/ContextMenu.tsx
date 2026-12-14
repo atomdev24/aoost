@@ -53,6 +53,10 @@ function rowsFor(t: Extract<ContextTarget, { kind: "node" | "section" | "page" }
         { kind: "run", label: "Space evenly down", run: () => distributeSelection("y"), enabled: layers >= 3 },
       ],
     });
+  // Stacking order in free layout: later layers paint on top.
+  if (canvas) rows.push({ kind: "sub", label: "Order", rows: [act("layer.front"), act("layer.forward"), act("layer.backward"), act("layer.back")] });
+  if (canvas && layers > 1) rows.push(act("layer.group", { label: `Group ${layers} layers` }));
+  if (canvas && canvas.children.some((n) => sel.includes(n.id) && n.group)) rows.push(act("layer.ungroup"));
   // Size-specific rows name the size: from another frame, "this size" would be unclear.
   const bp = t.bp ?? getState().bp;
   const at = t.id ? locate(page, t.id) : null;

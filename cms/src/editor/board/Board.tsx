@@ -28,7 +28,7 @@ import { OverflowLayer } from "./OverflowLayer";
 import { attachRefDrops } from "./refs-store";
 import { attachGestures } from "../touch/gestures";
 import { LONG_PRESS_MS } from "../touch/longpress";
-import { AdjustImage, CommentLayer, DrawLayer, PresenceLayer, VersionRowFrames, VersionRowLabels } from "../parts";
+import { AdjustImage, ArrangeBar, CommentLayer, DrawLayer, PresenceLayer, VersionRowFrames, VersionRowLabels } from "../parts";
 import { useDraw } from "./draw-state";
 import { PlayButton, PlayHost } from "../play/PlayButton";
 import { stickTop, useChromeBottom } from "./chrome-room";
@@ -91,9 +91,11 @@ export function Board() {
   const simple = useSimple();
   const host = useRef<HTMLDivElement>(null);
   const drawing = useDraw();
+  // The arrange bar loads once two or more layers are picked.
+  const multi = useEditor((s) => s.selection.length > 1);
   // The drawing tools load after the board settles, so pressing R and dragging straight away draws.
   useEffect(() => {
-    const t = setTimeout(() => void DrawLayer.prefetch(), 2500);
+    const t = setTimeout(() => (void DrawLayer.prefetch(), void ArrangeBar.prefetch()), 2500);
     return () => clearTimeout(t);
   }, []);
   const pageId = useEditor((s) => s.pageId);
@@ -415,6 +417,7 @@ export function Board() {
       <CommentLayer />
       <AdjustImage />
       {drawing ? <DrawLayer /> : null}
+      {multi ? <ArrangeBar /> : null}
       <PlayHost />
       {!hidden[bp] ? <EmptyPage rect={{ ...screen(active.x, active.y), width: active.w * view.zoom, height: active.h * view.zoom }} /> : null}
       {loading ? (
