@@ -1,7 +1,7 @@
 import { getPalette } from "../commands/palette-store";
 import { runAction } from "../commands/run";
 import { matchShortcut } from "../commands/shortcuts";
-import { closeUnpinnedFlyout, getRailState } from "../workspace/rail-store";
+import { closeFlyout, getRailState } from "../workspace/rail-store";
 import { selectBlock } from "./bridge";
 import { getBoard, setSpaceDown } from "./store";
 import { setCommentMode, toggleCommentMode } from "../comments/mode";
@@ -77,7 +77,8 @@ export function attachKeys(doc: Document): () => void {
       if (!rail.pinned && rail.active) {
         e.preventDefault();
         e.stopPropagation();
-        closeUnpinnedFlyout();
+        // Esc is a deliberate close, so it closes a docked panel too.
+        closeFlyout();
         return;
       }
     }
