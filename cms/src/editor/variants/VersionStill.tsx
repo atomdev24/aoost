@@ -4,6 +4,7 @@ import { activateBreakpoint } from "../board/bridge";
 import { clickThrough, StillCanvas } from "../board/FrameStill";
 import { captureWhenQuiet } from "../board/stills";
 import { openVersion } from "./actions";
+import { switchesFrame } from "../board/EditPill";
 
 /**
  * A still picture over a variant's frame beside the page, like the page's own frames that aren't
@@ -49,6 +50,7 @@ export function VersionStill({ doc, ready, stamp, bp, pageId }: { doc: Document 
       className="bd-still"
       aria-hidden="true"
       onClick={(e) =>
+        switchesFrame(e) &&
         clickThrough(bp, e.currentTarget, e.clientX, e.clientY, () => {
           openVersion(pageId);
           activateBreakpoint(bp, null);

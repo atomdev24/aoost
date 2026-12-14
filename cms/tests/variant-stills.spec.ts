@@ -15,7 +15,16 @@ test("variant frames get pictures", async ({ page, request }) => {
   await expect.poll(() => page.locator(".vr-frame.is-still .bd-still canvas").count(), { timeout: 20000 }).toBeGreaterThan(0);
 
   await page.screenshot({ path: test.info().outputPath("v.png") });
-  // a click on a variant's picture opens that version
-  await page.locator(".vr-frame .bd-still").first().click();
+  // One click on another version's picture doesn't switch to it; its "Edit …" pill does.
+  const still = page.locator(".vr-frame .bd-still").first();
+  const box = (await still.boundingBox())!;
+  await page.mouse.click(box.x + 20, box.y + 20);
+  await page.waitForTimeout(800);
+  await expect(page.locator(".ed-shell.is-variant")).toHaveCount(1);
+  const pill = page.locator(".vr-frame .bd-edit-pill").first();
+  await expect(pill).toContainText("Edit Sample");
+  await pill.hover();
+  await expect(pill).toHaveCSS("opacity", "1");
+  await pill.click();
   await expect(page.locator(".ed-shell.is-variant")).toHaveCount(0);
 });
