@@ -2,6 +2,7 @@ import { pageAt } from "../model/i18n";
 import { actionFor, can, cleanTeam, isRole, keepSaverOwner, linksRoleMay, roleFor, type Action, type Role, type Team } from "../model/roles";
 import { linksApi } from "./links";
 import { healthTick } from "./health";
+import { dismissStale, getWatch } from "./translation-watch";
 import { emailReady, getInbox, getNotifySettings, notify, pushCount, pushKey, putNotifySettings, readNotices, subscribe, unsubscribe } from "./notify";
 import { cardsApi } from "./cards";
 import type { Op } from "../model/ops";
@@ -163,6 +164,10 @@ async function demoRoute(request: Request, env: Env, url: URL): Promise<Response
     case "POST /notifications/test":
     case "POST /health/run":
     case "PUT /push/subscription":
+      return error(403, "Notifications are set up in the real editor.");
+    case "GET /translations/stale":
+      return json({ ok: true, stale: [] });
+    case "POST /translations/still-right":
     case "DELETE /push/subscription":
       return error(403, "Notifications are set up in the real editor.");
     // The real site's visitor numbers, read-only: the demo shows how insights look on a live site.
@@ -268,6 +273,10 @@ export async function editorApi(request: Request, env: Env, url: URL, who: Ident
     }
     case "POST /health/run":
       return json({ ok: true, ...(await healthTick(env, { newRound: true })) });
+    case "GET /translations/stale":
+      return json({ ok: true, stale: (await getWatch(draft)).stale });
+    case "POST /translations/still-right":
+      return json({ ok: true, stale: await dismissStale(env, (await readJson<{ items?: unknown }>(request))?.items) });
     case "PUT /push/subscription": {
       const problem = await subscribe(env, await readJson(request), who.who);
       return problem ? error(400, problem) : json({ ok: true, devices: await pushCount(env, who.who) });

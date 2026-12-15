@@ -105,6 +105,8 @@ export const api = {
   readNotifications: (ids?: string[]) => call<{ notices: NotificationsReply["notices"] }>("/api/editor/notifications/read", { method: "POST", body: JSON.stringify({ ids }) }),
   putNotifySettings: (settings: NonNullable<NotificationsReply["settings"]>) => call<{ settings: NonNullable<NotificationsReply["settings"]> }>("/api/editor/notifications/settings", { method: "PUT", body: JSON.stringify(settings) }),
   runHealth: () => call<{ problems: string[] }>("/api/editor/health/run", { method: "POST" }),
+  staleTranslations: () => call<{ stale: { pageId: string; nodeId: string; lang: string; at: number }[] }>("/api/editor/translations/stale").then((r) => r.stale),
+  stillRight: (items: { pageId: string; nodeId: string; lang: string }[]) => call<{ stale: { pageId: string; nodeId: string; lang: string; at: number }[] }>("/api/editor/translations/still-right", { method: "POST", body: JSON.stringify({ items }) }).then((r) => r.stale),
   testNotification: () => call("/api/editor/notifications/test", { method: "POST" }),
   pushSubscribe: (sub: PushSubscriptionJSON) => call<{ devices: NotificationsReply["devices"] }>("/api/editor/push/subscription", { method: "PUT", body: JSON.stringify(sub) }),
   pushUnsubscribe: (endpoint: string) => call<{ devices: NotificationsReply["devices"] }>("/api/editor/push/subscription", { method: "DELETE", body: JSON.stringify({ endpoint }) }),

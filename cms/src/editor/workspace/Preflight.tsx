@@ -1,5 +1,7 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { publishChecks, type Check } from "../../model/checks";
+import { languageName } from "../../model/i18n";
+import { api } from "../api";
 import { selectBlock } from "../board/bridge";
 import { getState, setLang, setPage, useEditor } from "../store";
 import { anchorOf, Popover, type Anchor } from "../ui/Popover";
@@ -11,10 +13,31 @@ import { openPanel } from "./rail-store";
  * checks.ts); click it for the list, with Fix on each. It never stops a publish. Hidden when there
  * is nothing to check.
  */
+type Stale = { pageId: string; nodeId: string; lang: string };
+
+/** Translations whose main words changed since (the server's translation watch), every 5 minutes. */
+function useStale(): [Stale[], (s: Stale[]) => void] {
+  const [stale, setStale] = useState<Stale[]>([]);
+  useEffect(() => {
+    const load = () => void api.staleTranslations().then(setStale).catch(() => undefined);
+    load();
+    const t = setInterval(load, 5 * 60_000);
+    return () => clearInterval(t);
+  }, []);
+  return [stale, setStale];
+}
+
 export function Preflight() {
   const site = useEditor((s) => s.site);
   const [at, setAt] = useState<Anchor | null>(null);
-  const checks = useMemo(() => publishChecks(site), [site]);
+  const [stale, setStale] = useStale();
+  const checks = useMemo(() => {
+    const ids = new Set(site.pages.map((p) => p.id));
+    const watched: Check[] = stale
+      .filter((s) => ids.has(s.pageId))
+      .map((s) => ({ id: `stale:${s.pageId}:${s.nodeId}:${s.lang}`, kind: "translate", level: "fix", text: `${languageName(s.lang)}: the main words changed after this was translated`, pageId: s.pageId, nodeId: s.nodeId, lang: s.lang }));
+    return [...watched, ...publishChecks(site)].sort((a, b) => (a.level === b.level ? 0 : a.level === "fix" ? -1 : 1));
+  }, [site, stale]);
   if (!checks.length) return null;
   const pages = new Map(site.pages.map((p) => [p.id, p.title]));
   const fix = (c: Check) => {
@@ -53,6 +76,11 @@ export function Preflight() {
                   {c.text}
                   <small>{pages.get(c.pageId)}</small>
                 </span>
+                {c.id.startsWith("stale:") ? (
+                  <button type="button" title="The translation still fits: stop flagging it" onClick={() => void api.stillRight([{ pageId: c.pageId, nodeId: c.nodeId!, lang: c.lang! }]).then(setStale).catch(() => undefined)}>
+                    Still right
+                  </button>
+                ) : null}
                 <button type="button" onClick={() => fix(c)}>
                   Fix
                 </button>
