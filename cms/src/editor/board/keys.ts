@@ -8,6 +8,12 @@ import { setCommentMode, toggleCommentMode } from "../comments/mode";
 import { runTool, type Tool } from "./tools";
 import { panelStyle } from "../display";
 import { isDrawTool, setDraw, stopDraw } from "./draw-state";
+import { ADDS_TO_PAGE, cancelAdd, deferAdd, endBurst, inTypingBurst, isLetterShortcut, isPrintable } from "../commands/typing-guard";
+import { getMode } from "../workspace/mode";
+import { currentPage, getState } from "../store";
+import { locate } from "../../model/page-ops";
+import { getRichEdit, startRichEdit, typeIntoRichEdit } from "../rich/edit-store";
+import { showTip } from "../tips/tips";
 
 /**
  * Keyboard for the whole workspace, attached to the editor's document and to
@@ -58,10 +64,49 @@ export function applyTool(tool: Tool) {
   if (id) selectBlock(id);
 }
 
+/** The selected block, if it's one unlocked Text block that isn't being edited yet. */
+function selectedText(): string | null {
+  const s = getState();
+  if (s.selection.length !== 1 || getRichEdit()) return null;
+  const at = locate(currentPage(s), s.selection[0]!);
+  const node = at?.kind === "node" ? at.node : at?.kind === "overlay" ? at.overlay.node : null;
+  return node?.type === "Text" && !node.locked ? node.id : null;
+}
+
 export function attachKeys(doc: Document): () => void {
   const down = (e: KeyboardEvent) => {
+    // Typing must never turn into shortcuts (commands/typing-guard.ts).
+    const inField = typing(doc) || !!(doc.activeElement as HTMLElement | null)?.closest?.("[data-rich-editing]");
+    const burst = !inField && inTypingBurst(e);
+    if (burst && cancelAdd()) showTip("typing");
+    // Letters typed while a text block is still opening go into it too.
+    if (!inField && (isPrintable(e) || e.key === " ") && typeIntoRichEdit(e.key)) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
+    // Simple mode: a letter on a selected text block opens the text and goes in. (Full mode keeps
+    // its one-letter tools, T, R, O…, with text selected; Enter or a double-click edits there.)
+    if (!inField && getMode() === "simple" && isPrintable(e) && e.key !== "?" && e.key !== "/") {
+      const text = selectedText();
+      if (text) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        startRichEdit(text, getState().bp, { type: e.key });
+        return;
+      }
+    }
     const sc = matchShortcut(e);
     if (!sc) return;
+    if (!inField && isLetterShortcut(e)) {
+      // Simple mode has no one-letter shortcuts; in Full, a letter right after another is typing.
+      if (getMode() === "simple") return;
+      if (burst) {
+        e.preventDefault();
+        showTip("typing");
+        return;
+      }
+    }
     // Text edited in place has its own keys (⌘A, ⌘K for a link, ⌘Z…); only Save reaches the editor.
     if ((doc.activeElement as HTMLElement | null)?.closest?.("[data-rich-editing]") && sc.id !== "draft.save") return;
     if (typing(doc) && !sc.whileTyping && !(HISTORY.has(sc.id) && pageField(doc))) return;
@@ -87,6 +132,14 @@ export function attachKeys(doc: Document): () => void {
     // Undo from inside a page field: leave the field first, so it shows the undone value
     // (a field keeps its own text while it has the cursor).
     if (HISTORY.has(sc.id) && typing(doc) && pageField(doc)) (doc.activeElement as HTMLElement).blur();
+    if (sc.action && ADDS_TO_PAGE.has(sc.action) && isLetterShortcut(e)) {
+      // F and I add a block: wait a moment, so the first letter of a typed word doesn't.
+      const action = sc.action;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      deferAdd(() => void runAction(action));
+      return;
+    }
     if (!sc.action || !runAction(sc.action)) return;
     // Ours, not the browser's (⌘1–4, ⌘+/−, ⌘D, ⌘K…) and not Puck's (⌘Z, Delete).
     e.preventDefault();
@@ -98,10 +151,12 @@ export function attachKeys(doc: Document): () => void {
   const blur = () => setSpaceDown(false);
   doc.addEventListener("keydown", down, true);
   doc.addEventListener("keyup", up, true);
+  doc.addEventListener("pointerdown", endBurst, true);
   doc.defaultView?.addEventListener("blur", blur);
   return () => {
     doc.removeEventListener("keydown", down, true);
     doc.removeEventListener("keyup", up, true);
+    doc.removeEventListener("pointerdown", endBurst, true);
     doc.defaultView?.removeEventListener("blur", blur);
   };
 }

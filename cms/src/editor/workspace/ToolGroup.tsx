@@ -9,6 +9,10 @@ import { useCommentMode } from "../comments/mode";
 import { isDrawTool, useDraw } from "../board/draw-state";
 import { blockName } from "../block-names";
 import { DrawLayer } from "../parts";
+import { useSimple } from "./mode";
+
+/** Simple mode (words and pictures) keeps only these: no shapes, frames or sections to draw. */
+const SIMPLE_TOOLS = new Set<Tool>(["select", "text", "image", "comment", "claude"]);
 
 /**
  * The segmented tool group in the middle of the top bar. Select is the
@@ -22,6 +26,7 @@ export function ToolGroup() {
   const commenting = useCommentMode();
   const drawing = useDraw();
   const box = useRef<HTMLDivElement>(null);
+  const simple = useSimple();
 
   useEffect(() => {
     setToolListener((tool) => {
@@ -59,7 +64,7 @@ export function ToolGroup() {
   return (
     <div className="ed-tools-wrap" ref={box} onPointerEnter={() => void DrawLayer.prefetch()}>
       <div className="ed-tools" role="toolbar" aria-label="Tools">
-        {TOOLS.map((t) => {
+        {TOOLS.filter((t) => !simple || SIMPLE_TOOLS.has(t.id)).map((t) => {
           const pressed = t.id === "claude" ? asking : t.id === "comment" ? commenting : isDrawTool(t.id) ? drawing === t.id : t.id === "select" ? !flash && !asking && !commenting && !drawing : flash === t.id;
           return (
             <button key={t.id} type="button" className="ed-tool" data-tool={t.id} aria-label={t.label} aria-pressed={pressed} title={t.key ? `${t.label} (${t.key})` : t.label} onClick={() => applyTool(t.id)}>

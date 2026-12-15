@@ -106,6 +106,7 @@ body.is-locked{overflow:hidden}
 .nav[data-nav="bar"] .pill-cta-outline:hover{background:var(--nav-accent);color:#fff}
 .nav[data-nav="bar"] .menu{top:calc(100% + 18px);left:50%;translate:-50% 0;display:grid;grid-template-columns:repeat(2,minmax(230px,1fr));gap:4px 20px;padding:16px;background:#fff;color:#000;border:0;border-radius:8px;box-shadow:0 16px 40px rgba(11,27,46,.14)}
 .nav[data-nav="bar"] .menu:not(:has(> :nth-child(4))){grid-template-columns:minmax(230px,1fr)}
+.nav[data-nav="bar"] .menu[hidden]{display:none}
 .nav[data-nav="bar"] .menu-link{min-height:0;padding:8px 10px;border-radius:6px;color:#000;font:600 14px var(--font-body)}
 .nav[data-nav="bar"] .menu-link:hover,.nav[data-nav="bar"] .menu-link[aria-current]{background:#f4f8fd;color:var(--nav-accent)}
 .menu-text{display:flex;flex-direction:column;gap:2px}

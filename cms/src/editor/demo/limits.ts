@@ -7,7 +7,7 @@ export const DEMO_LIMITS: Record<DemoLimit, { title: string; why: string }> = {
   history: { title: "Version history", why: "Past versions come from the real site, so they're off here." },
   claude: { title: "Claude", why: "Claude connects to the real editor only." },
   code: { title: "Code on the page", why: "Code blocks run sandboxed only, so nothing can reach the page." },
-  shared: { title: "Shared and temporary", why: "Anyone with the link edits this same demo, and it goes back to the sample site from time to time." },
+  shared: { title: "Yours and temporary", why: "Each visitor gets their own copy (a link with ?room= shares one), and it goes back to the sample site at 03:00." },
 };
 
 /**
