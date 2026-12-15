@@ -15,8 +15,11 @@ First of the event tools (EVENTS-AND-MARKETING-TOOLS.md).
   website, the address (`/card/<slug>`, follows the name until edited), hidden.
 - *The page.* render/card-page.ts, one static file per person at `/card/<slug>` drawn with link in
   bio's stylesheet: Save contact (filled), Call, WhatsApp, Email, LinkedIn, Website, then "Share
-  this card": the QR code, the phone's share sheet (or copy the link), and **Write to NFC tag**
-  (Web NFC: Chrome on Android only, so the button only shows there). `noindex`: cards carry phone
+  this card": the QR code and the phone's share sheet (or copy the link).
+- *NFC stickers, editors only* (Alex, 15 Dec: "reserved for myself"). **Write to NFC sticker** is in
+  the signed-in editor's QR card (editor/cards/nfc.ts, Web NFC: Chrome on Android), not on the
+  public card. A phone can't be tapped to another phone from a website (no card emulation in Web
+  NFC), so the way to share by tap is a sticker on the back of the phone case. `noindex`: cards carry phone
   numbers.
 - *Save contact.* `/card/<slug>.vcf` (vCard 3.0, built with the page) works without script. With
   script, the page draws the photo into a 320 px JPEG and adds it to the contact before the

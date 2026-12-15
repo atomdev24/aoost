@@ -88,3 +88,23 @@ test("the demo has a shareable Aerobotics sample card, with its contact file", a
   expect(await vcf.text()).toContain("FN:Aerobotics");
   expect((await request.get("/demo/card/nobody")).status()).toBe(404);
 });
+
+test("Write to NFC sticker is in the editor only, never on the public card", async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as unknown as { NDEFReader: unknown }).NDEFReader = class {
+      write() {
+        return Promise.reject(Object.assign(new Error("no"), { name: "NotSupportedError" }));
+      }
+    };
+  });
+  await page.goto("/demo/card/aerobotics");
+  await page.click(".cd-share summary");
+  await expect(page.getByText("NFC")).toHaveCount(0);
+  await signIn(page, password!);
+  await startFresh(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/admin/cards");
+  await page.getByRole("button", { name: "+ Person" }).click();
+  // Not live yet: the button waits for Publish.
+  await expect(page.getByRole("button", { name: "Write to NFC sticker" })).toBeDisabled();
+});
