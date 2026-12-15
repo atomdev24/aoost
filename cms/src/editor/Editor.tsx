@@ -1,6 +1,7 @@
 import { loadRole, useCan } from "./team/role";
 import { useLinksOpen } from "./links/open";
 import { useCardsOpen } from "./cards/open";
+import { useSignatureOpen } from "./signature/open";
 import { mergeTranslatedEdit, withoutFit } from "../model/i18n";
 import { FeedbackToast } from "./workspace/FeedbackToast";
 import { BlogWriter } from "./writer/BlogWriter";
@@ -30,7 +31,7 @@ import { Inspector } from "./workspace/Inspector";
 import { LeftPanel } from "./workspace/LeftPanel";
 import { SyncNotice } from "./workspace/SyncNotice";
 import { UploadTrayHost } from "./ui/UploadTrayHost";
-import { LinksSheet, CardsSheet, CompareView, BrowserZoomNotice, DesignsBoard, PickSheet, PublishToast, VariantBand, ContextMenuHost } from "./parts";
+import { LinksSheet, CardsSheet, SignatureSheet, CompareView, BrowserZoomNotice, DesignsBoard, PickSheet, PublishToast, VariantBand, ContextMenuHost } from "./parts";
 import { usePublish } from "./workspace/publish";
 import { usePickOpen } from "./variants/pick-open";
 import { useContextMenu } from "./menu/context-store";
@@ -82,6 +83,7 @@ export function Editor() {
   const comparing = !!useCompare();
   const linksOpen = useLinksOpen();
   const cardsOpen = useCardsOpen();
+  const signatureOpen = useSignatureOpen();
   const designsOpen = !!useDesignsOpen();
   const picking = !!usePickOpen();
   const contextOpen = !!useContextMenu();
@@ -138,6 +140,7 @@ export function Editor() {
           {comparing ? <CompareView /> : null}
           {linksOpen ? <LinksSheet /> : null}
           {cardsOpen ? <CardsSheet /> : null}
+          {signatureOpen ? <SignatureSheet /> : null}
           {designsOpen ? <DesignsBoard /> : null}
           {picking ? <PickSheet /> : null}
           {contextOpen ? <ContextMenuHost /> : null}

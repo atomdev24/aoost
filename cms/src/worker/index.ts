@@ -11,6 +11,7 @@ import { loginPage } from "./login-page";
 import { mcp } from "./mcp";
 import { serveMedia } from "./media";
 import { demoCard } from "./cards";
+import { signaturePublic } from "./signature";
 
 export { DraftStore } from "./draft-store";
 export { DemoStore } from "./demo-store";
@@ -26,7 +27,7 @@ export default {
       }
     }
     // Public pages and files go straight to the static site (no sign-in work on every visit).
-    if (!/^\/(admin|api|mcp|media|preview|staging|demo|_published\.json|_links\.json|_cards\.json|_expires\.json|\.well-known|oauth)(\/|$)/.test(new URL(request.url).pathname)) return (await expiredResponse(request, env)) ?? env.ASSETS.fetch(request);
+    if (!/^\/(admin|api|mcp|media|preview|staging|demo|_published\.json|_links\.json|_cards\.json|_signature\.json|sig|_expires\.json|\.well-known|oauth)(\/|$)/.test(new URL(request.url).pathname)) return (await expiredResponse(request, env)) ?? env.ASSETS.fetch(request);
     const url = new URL(request.url);
     const path = url.pathname;
     try {
@@ -54,7 +55,9 @@ async function route(request: Request, env: Env, url: URL, path: string): Promis
   if (path === "/api/health") return json({ ok: true, authMode: env.AUTH_MODE });
   if (path === "/api/login" && request.method === "POST") return login(request, env);
   if (path === "/api/logout" && request.method === "POST") return logout(request);
-  if (path === "/_published.json" || path === "/_links.json" || path === "/_cards.json" || path === "/_expires.json") return new Response("Not found", { status: 404 });
+  if (path === "/_published.json" || path === "/_links.json" || path === "/_cards.json" || path === "/_signature.json" || path === "/_expires.json") return new Response("Not found", { status: 404 });
+  // The email signature banner: two fixed addresses every signature points at (worker/signature.ts).
+  if (path === "/sig" || path.startsWith("/sig/")) return (await signaturePublic(env, path)) ?? new Response("Not found", { status: 404 });
 
   if (path.startsWith("/media/")) return serveMedia(request, env, url);
   // A staging share link: public on purpose (like a Framer staging link); the long random token is the key.
