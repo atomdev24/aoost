@@ -47,7 +47,8 @@ export function filesToSite(files: ContentFiles): unknown {
 
 /**
  * Files under content/ that are published on their own, never by a site publish (which would
- * otherwise delete them, or call the draft stale because of them): the link-in-bio page.
+ * otherwise delete them, or call the draft stale because of them): the link-in-bio page and the
+ * staff cards.
  */
-export const SEPARATE_FILES = ["content/links.json"];
+export const SEPARATE_FILES = ["content/links.json", "content/cards.json"];
 export const isSiteFile = (path: string) => !SEPARATE_FILES.includes(path);

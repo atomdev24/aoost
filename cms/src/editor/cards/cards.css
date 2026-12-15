@@ -1,0 +1,111 @@
+/* Staff cards (EDITOR-STAFF-CARDS.md): what the cards editor adds to the link-in-bio editor's styles. */
+.cd-people {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cd-person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--ed-r-row);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cd-person:hover {
+  background: var(--ed-tint);
+}
+.cd-person[aria-current="true"] {
+  border-color: var(--ed-accent);
+  background: var(--ed-tint);
+}
+.cd-person-pic {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--ed-input);
+}
+.cd-person-pic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cd-person-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.cd-person-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cd-person-addr {
+  font-family: ui-monospace, "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: var(--ed-sub);
+}
+.cd-tag {
+  flex: none;
+  font-size: 11px;
+  color: var(--ed-sub);
+}
+.cd-slug {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.cd-slug > span {
+  flex: none;
+  font-family: ui-monospace, "JetBrains Mono", monospace;
+  font-size: 12px;
+  color: var(--ed-sub);
+}
+.cd-slug input {
+  flex: 1;
+  min-width: 0;
+}
+.cd-qr {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+.cd-qr-img {
+  flex: none;
+  width: 132px;
+  height: 132px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: white;
+}
+.cd-qr-img svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.cd-qr-actions {
+  flex: 1;
+  min-width: 160px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.cd-danger {
+  color: var(--ed-red-text);
+}
