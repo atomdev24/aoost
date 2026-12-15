@@ -50,7 +50,8 @@ const external = (url: string) => /^https?:\/\//i.test(url);
 
 function linkAttrs(item: LinkItem, opts: LinksRenderOptions): string {
   const target = opts.preview || external(item.url) ? ` target="_blank" rel="noopener"` : "";
-  return `href="${esc(item.url)}"${target}`;
+  // data-hit: the click is counted for the weekly report (worker /hit), never in the editor's preview.
+  return `href="${esc(item.url)}"${target}${opts.preview ? "" : ` data-hit="l:${esc(item.id)}"`}`;
 }
 
 /** The attributes that let the small script show or hide a scheduled link on the visitor's own day. */
@@ -210,6 +211,8 @@ a{color:inherit;text-decoration:none}
 }
 
 /** Shows scheduled links on the visitor's own day (the page is built once, the days move on). */
+/** Count a click (the id only) without slowing the visitor down. */
+export const HIT_SCRIPT = `<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("[data-hit]");if(a&&navigator.sendBeacon)navigator.sendBeacon("/hit",a.getAttribute("data-hit"))},true)</script>`;
 const SCHEDULE_SCRIPT = `<script>(function(){var d=new Date(Date.now()+72e5).toISOString().slice(0,10);document.querySelectorAll("[data-from],[data-until]").forEach(function(e){var f=e.getAttribute("data-from"),u=e.getAttribute("data-until");e.hidden=!!(f&&d<f)||!!(u&&d>u)})})()</script>`;
 
 function clarityTag(id: string | undefined): string {
@@ -277,7 +280,7 @@ export function renderLinksPage(doc: LinksDoc, opts: LinksRenderOptions = {}): s
     (list ? `<ul class="lb-list">${list}</ul>` : `<p class="lb-empty">No links yet.</p>`) +
     `<footer class="lb-foot"><a href="/">${esc(opts.siteName ?? "Home")}</a></footer>` +
     `</main>` +
-    (opts.preview ? "" : SCHEDULE_SCRIPT);
+    (opts.preview ? "" : SCHEDULE_SCRIPT + HIT_SCRIPT);
 
   return `<!doctype html>\n<html lang="en">\n<head>\n${head}\n</head>\n<body>\n${body}\n</body>\n</html>\n`;
 }

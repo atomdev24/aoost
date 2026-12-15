@@ -42,8 +42,10 @@ new_sqlite_classes = ["DemoStore"]
 
 # 01:00 UTC = 03:00 in Cape Town: the demo editor goes back to its wireframe site.
 [triggers]
-# 01:00 UTC (03:00 Cape Town): the demo reset. Every 15 minutes: scheduled releases (EDITOR-RELEASES.md).
-crons = ["0 1 * * *", "*/15 * * * *"]
+# 01:00 UTC (03:00 Cape Town): the demo reset, visitor numbers, a new round of health checks.
+# Every 15 minutes: scheduled releases (EDITOR-RELEASES.md) and the automations (AUTOMATIONS.md).
+# Mondays 06:00 UTC (08:00 Cape Town): the weekly report.
+crons = ["0 1 * * *", "*/15 * * * *", "0 6 * * 1"]
 
 [vars]
 # "password" (EDITOR_PASSWORD secret) or "access" (Cloudflare Access JWT). See docs/auth.md.

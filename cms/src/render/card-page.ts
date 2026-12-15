@@ -106,6 +106,7 @@ function setLang(l){D.setAttribute("data-lang",l);D.lang=TAG[l]||l;D.dir=RTL.ind
 function sync(){var c=D.getAttribute("data-lang");document.querySelectorAll(".cd-langs button").forEach(function(x){x.setAttribute("aria-pressed",String(x.getAttribute("data-set")===c))});if(sel)sel.value=c;if(g)g.setAttribute("aria-label",T("language"));if(sel)sel.setAttribute("aria-label",T("language"))}
 document.querySelectorAll(".cd-langs button").forEach(function(b){b.addEventListener("click",function(){setLang(b.getAttribute("data-set"))})});if(sel)sel.addEventListener("change",function(){setLang(sel.value)});sync();
 var save=document.getElementById("cd-save"),data=document.getElementById("cd-vcard");
+if(save&&navigator.sendBeacon)save.addEventListener("click",function(){navigator.sendBeacon("/hit","c:"+document.body.getAttribute("data-slug"))},true);
 if(save&&data){save.addEventListener("click",function(e){var img=document.querySelector(".lb-avatar img");if(!img||!window.Blob)return;e.preventDefault();
 var v=JSON.parse(data.textContent),done=false;function go(photo){if(done)return;done=true;var t=photo?v.text.replace("END:VCARD","PHOTO;ENCODING=b;TYPE=JPEG:"+photo+"\\r\\nEND:VCARD"):v.text;var b=new Blob([t],{type:"text/vcard"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=v.name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000)}
 try{var i=new Image();i.onload=function(){try{var n=320,c=document.createElement("canvas");c.width=c.height=n;var x=c.getContext("2d"),w=i.naturalWidth,h=i.naturalHeight,m=Math.min(w,h);x.fillStyle="#fff";x.fillRect(0,0,n,n);if(img.parentNode.classList.contains("is-plain")){var k=Math.max(w,h),dw=w/k*n*.8,dh=h/k*n*.8;x.drawImage(i,(n-dw)/2,(n-dh)/2,dw,dh)}else x.drawImage(i,(w-m)/2,(h-m)/2,m,m,0,0,n,n);go(c.toDataURL("image/jpeg",.85).split(",")[1])}catch(_){go(null)}};i.onerror=function(){go(null)};i.src=img.currentSrc||img.src;setTimeout(function(){go(null)},2500)}catch(_){go(null)}})}
@@ -165,7 +166,8 @@ export function renderCardPage(doc: CardsDoc, p: Person, opts: CardRenderOptions
   ] as (Row | null)[]).filter((r): r is Row => !!r);
 
   // The QR code needs the full address; without the site's origin (a test build) it's left out.
-  const qr = origin ? `<figure class="cd-qr">${qrSvg(url, { title: `QR code for ${p.name}'s card` })}<figcaption>${esc(prettyUrl(url))}</figcaption></figure>` : "";
+  // The QR code says ?src=qr, so scans are counted for the weekly report (the caption stays plain).
+  const qr = origin ? `<figure class="cd-qr">${qrSvg(url + "?src=qr", { title: `QR code for ${p.name}'s card` })}<figcaption>${esc(prettyUrl(url))}</figcaption></figure>` : "";
   const share =
     `<details class="cd-share"${preview ? " open" : ""}><summary>${ICON.share}<span>${label("shareCard")}</span></summary>` +
     qr +
@@ -226,7 +228,7 @@ export function renderCardPage(doc: CardsDoc, p: Person, opts: CardRenderOptions
     `</main>` +
     (preview ? "" : `<script type="application/json" id="cd-vcard">${vcard}</script><script type="application/json" id="cd-labels">${labelsJson(langs)}</script>${SCRIPT}`);
 
-  return `<!doctype html>\n<html lang="${langTag(shown)}" data-lang="${shown}"${RTL_LANGUAGES.includes(shown) ? ` dir="rtl"` : ""}>\n<head>\n${head}\n</head>\n<body data-url="${esc(url)}">\n${body}\n</body>\n</html>\n`;
+  return `<!doctype html>\n<html lang="${langTag(shown)}" data-lang="${shown}"${RTL_LANGUAGES.includes(shown) ? ` dir="rtl"` : ""}>\n<head>\n${head}\n</head>\n<body data-url="${esc(url)}" data-slug="${esc(p.slug)}">\n${body}\n</body>\n</html>\n`;
 }
 
 function picture(src: string, alt: string, frame: Person["avatarFrame"], plain = false): string {

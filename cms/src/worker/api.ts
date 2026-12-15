@@ -2,6 +2,7 @@ import { pageAt } from "../model/i18n";
 import { actionFor, can, cleanTeam, isRole, keepSaverOwner, linksRoleMay, roleFor, type Action, type Role, type Team } from "../model/roles";
 import { linksApi } from "./links";
 import { healthTick } from "./health";
+import { sendWeeklyReport } from "./report";
 import { dismissStale, getWatch } from "./translation-watch";
 import { emailReady, getInbox, getNotifySettings, notify, pushCount, pushKey, putNotifySettings, readNotices, subscribe, unsubscribe } from "./notify";
 import { cardsApi } from "./cards";
@@ -273,6 +274,11 @@ export async function editorApi(request: Request, env: Env, url: URL, who: Ident
     }
     case "POST /health/run":
       return json({ ok: true, ...(await healthTick(env, { newRound: true })) });
+    case "POST /report/send": {
+      // A preview of last week's report, now; the Monday one still comes (each week is sent once).
+      const r = await sendWeeklyReport(env, Date.now(), true);
+      return r ? json({ ok: true, report: r }) : error(409, "Reports are off in the demo.");
+    }
     case "GET /translations/stale":
       return json({ ok: true, stale: (await getWatch(draft)).stale });
     case "POST /translations/still-right":

@@ -328,7 +328,8 @@ function Languages({ doc, onChange }: { doc: CardsDoc; onChange: (l: CardLanguag
 /** The QR code to print or show, and the card's link. */
 function ShareCard({ person, live }: { person: Person; live: boolean }) {
   const url = location.origin + BASE + cardPath(person);
-  const svg = useMemo(() => qrSvg(url, { title: `QR code for ${person.name}'s card` }), [url, person.name]);
+  // Printed codes and stickers say where they came from, so the weekly report can count them.
+  const svg = useMemo(() => qrSvg(url + "?src=qr", { title: `QR code for ${person.name}'s card` }), [url, person.name]);
   const [copied, setCopied] = useState(false);
   const [nfc, setNfc] = useState<{ busy: boolean; message: string | null; stop?: AbortController }>({ busy: false, message: null });
   const file = `qr-${person.slug}`;
@@ -336,7 +337,7 @@ function ShareCard({ person, live }: { person: Person; live: boolean }) {
     if (nfc.busy) return nfc.stop?.abort();
     const stop = new AbortController();
     setNfc({ busy: true, message: "Now hold a blank NFC sticker flat on the back of the phone, near the camera…", stop });
-    const r = await writeNfc(url, stop.signal);
+    const r = await writeNfc(url + "?src=nfc", stop.signal);
     setNfc({ busy: false, message: r.message });
   };
   const downloadSvg = () => download(new Blob([svg], { type: "image/svg+xml" }), `${file}.svg`);

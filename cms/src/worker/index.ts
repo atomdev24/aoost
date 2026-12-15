@@ -8,18 +8,20 @@ import { releaseTick } from "./release";
 import { fetchInsights } from "./insights";
 import { healthTick } from "./health";
 import { eventTick } from "./events";
+import { sendWeeklyReport } from "./report";
 import { translationTick } from "./translation-watch";
 import { error, html, json } from "./http";
 import { loginPage } from "./login-page";
 import { mcp } from "./mcp";
 import { serveMedia } from "./media";
+import { capeDay, hitKey, scanKey } from "../model/counts";
 import { demoCard } from "./cards";
 
 export { DraftStore } from "./draft-store";
 export { DemoStore } from "./demo-store";
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     // www.alexoostendurp.com → alexoostendurp.com (keeps the path), so the editor lock and links have one address.
     {
       const u = new URL(request.url);
@@ -29,7 +31,13 @@ export default {
       }
     }
     // Public pages and files go straight to the static site (no sign-in work on every visit).
-    if (!/^\/(admin|api|mcp|media|preview|staging|demo|_published\.json|_links\.json|_cards\.json|_expires\.json|\.well-known|oauth)(\/|$)/.test(new URL(request.url).pathname)) return (await expiredResponse(request, env)) ?? env.ASSETS.fetch(request);
+    if (!/^\/(admin|api|mcp|media|preview|staging|demo|hit|_published\.json|_links\.json|_cards\.json|_expires\.json|\.well-known|oauth)(\/|$)/.test(new URL(request.url).pathname)) {
+      // A page opened from a printed QR code or an NFC tag (?src=qr / nfc): counted for the weekly report.
+      const u = new URL(request.url);
+      const scan = request.method === "GET" ? scanKey(u.pathname, u.searchParams.get("src")) : null;
+      if (scan) ctx.waitUntil(draftStub(env).bump(capeDay(Date.now()), [scan]).catch(() => undefined));
+      return (await expiredResponse(request, env)) ?? env.ASSETS.fetch(request);
+    }
     const url = new URL(request.url);
     const path = url.pathname;
     try {
@@ -48,7 +56,9 @@ export default {
     if (event.cron === "0 1 * * *" && env.CLARITY_API_TOKEN) await fetchInsights(env).catch(() => undefined);
     if (event.cron === "*/15 * * * *") await releaseTick(env, demoEnv(env));
     // Site health checks (AUTOMATIONS.md): a batch every 15 minutes, a new round each night.
-    await healthTick(env, { newRound: event.cron === "0 1 * * *" }).catch((e) => console.error("health", e));
+    if (event.cron !== "0 6 * * 1") await healthTick(env, { newRound: event.cron === "0 1 * * *" }).catch((e) => console.error("health", e));
+    // The weekly report, Monday mornings (AUTOMATIONS.md).
+    if (event.cron === "0 6 * * 1") await sendWeeklyReport(env).catch((e) => console.error("report", e));
     // Translations whose main words changed since (AUTOMATIONS.md).
     if (event.cron === "*/15 * * * *") await translationTick(env).catch((e) => console.error("translation watch", e));
     // Event pages going live and ending (AUTOMATIONS.md).
@@ -61,6 +71,12 @@ const PWA_FILES = /^\/admin\/(manifest\.webmanifest|sw\.js|app-icon-\d+\.png)$/;
 async function route(request: Request, env: Env, url: URL, path: string): Promise<Response> {
   // Public API
   if (path === "/api/health") return json({ ok: true, authMode: env.AUTH_MODE });
+  // A link-in-bio click or a card's contact saved (sendBeacon from the public pages): counted, nothing else kept.
+  if (path === "/hit" && request.method === "POST") {
+    const key = hitKey((await request.text()).slice(0, 100));
+    if (key) await draftStub(env).bump(capeDay(Date.now()), [key]);
+    return new Response(null, { status: 204 });
+  }
   if (path === "/api/login" && request.method === "POST") return login(request, env);
   if (path === "/api/logout" && request.method === "POST") return logout(request);
   if (path === "/_published.json" || path === "/_links.json" || path === "/_cards.json" || path === "/_expires.json") return new Response("Not found", { status: 404 });
