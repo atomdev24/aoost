@@ -31,8 +31,8 @@ afterEach(() => vi.unstubAllGlobals());
 describe("health tick", () => {
   it("finds a missing page and a dead link, and tells each once", async () => {
     const site: Site = {
-      ...demoSite,
-      pages: [...demoSite.pages, { ...demoSite.pages[0]!, id: "chk", slug: "/chk", title: "Check", isHome: false, status: "published", sections: [createSection("flow", { children: [createNode("Text", { id: "t", content: { text: "[x](https://dead.example/a)" } })] })], overlays: [], translations: undefined } as Site["pages"][number]],
+      ...demoSite(),
+      pages: [...demoSite().pages, { ...demoSite().pages[0]!, id: "chk", slug: "/chk", title: "Check", isHome: false, status: "published", sections: [createSection("flow", { children: [createNode("Text", { id: "t", content: { text: "[x](https://dead.example/a)" } })] })], overlays: [], translations: undefined } as Site["pages"][number]],
     };
     vi.stubGlobal("fetch", async (u: string) => new Response("", { status: String(u).includes("dead.example") ? 404 : 200 }));
     const { env, kv } = fakeEnv(site, { "/chk": 404 });
@@ -48,7 +48,7 @@ describe("health tick", () => {
   });
 
   it("does nothing in the demo", async () => {
-    const { env } = fakeEnv(demoSite, {});
+    const { env } = fakeEnv(demoSite(), {});
     expect(await healthTick({ ...env, IS_DEMO: "1" })).toEqual({ problems: [] });
   });
 });
