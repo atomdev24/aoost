@@ -1,4 +1,4 @@
-import { oauthIdentity, oauthRoute, resourceMetadataUrl } from "./oauth";
+import { CLIENT_TTL, oauthIdentity, oauthRoute, resourceMetadataUrl } from "./oauth";
 import { expiredResponse } from "./expiry";
 import { authenticate, login, logout } from "./auth";
 import { editorApi, historyPage, livePage, preview, roleOf, staging } from "./api";
@@ -11,7 +11,7 @@ import { healthTick } from "./health";
 import { eventTick } from "./events";
 import { sendWeeklyReport } from "./report";
 import { translationTick } from "./translation-watch";
-import { error, html, json } from "./http";
+import { error, html, json, somethingWrong } from "./http";
 import { loginPage } from "./login-page";
 import { mcp } from "./mcp";
 import { serveMedia } from "./media";
@@ -47,8 +47,11 @@ export default {
     try {
       return await route(request, env, url, path);
     } catch (e) {
-      console.error(e);
-      return path.startsWith("/api/") || path.startsWith("/mcp") ? error(500, e instanceof Error ? e.message : "Something went wrong.") : new Response("Something went wrong.", { status: 500 });
+      // The details go to the Worker's log only: an error's own text can name files, keys or
+      // internals. The reference ties what the person sees to the log line.
+      const ref = crypto.randomUUID().slice(0, 8);
+      console.error(`[${ref}]`, e);
+      return path.startsWith("/api/") || path.startsWith("/mcp") ? error(500, somethingWrong(ref), { ref }) : new Response(somethingWrong(ref), { status: 500 });
     }
   },
   // At 03:00 in Cape Town the demo editor goes back to its sample site: every night, on Mondays or
@@ -58,6 +61,8 @@ export default {
     if (event.cron === "0 1 * * *" && resetsTonight(await demoSettings(env), new Date())) await demoStub(env).wipe();
     // Visitor numbers from Clarity, once a day (03:00 in Cape Town).
     if (event.cron === "0 1 * * *" && env.CLARITY_API_TOKEN) await fetchInsights(env).catch(() => undefined);
+    // Expired sign-in records, sign-outs and connector registrations, cleared once a day.
+    if (event.cron === "0 1 * * *") await draftStub(env).kvSweep(Date.now(), CLIENT_TTL).catch(() => undefined);
     if (event.cron === "*/15 * * * *") await releaseTick(env, demoEnv(env));
     // Site health checks (AUTOMATIONS.md): a batch every 15 minutes, a new round each night.
     if (event.cron !== "0 6 * * 1") await healthTick(env, { newRound: event.cron === "0 1 * * *" }).catch((e) => console.error("health", e));
@@ -82,7 +87,7 @@ async function route(request: Request, env: Env, url: URL, path: string): Promis
     return new Response(null, { status: 204 });
   }
   if (path === "/api/login" && request.method === "POST") return login(request, env);
-  if (path === "/api/logout" && request.method === "POST") return logout(request);
+  if (path === "/api/logout" && request.method === "POST") return logout(request, env);
   if (path === "/_published.json" || path === "/_links.json" || path === "/_cards.json" || path === "/_expires.json") return new Response("Not found", { status: 404 });
 
   if (path.startsWith("/media/")) return serveMedia(request, env, url);

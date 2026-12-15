@@ -1,6 +1,6 @@
 import { IMAGE_WIDTHS } from "../render/media";
 import type { Env } from "./env";
-import { error, json } from "./http";
+import { error, json, somethingWrong } from "./http";
 
 /**
  * Media lives in R2 (SPEC §7), never in the repo.
@@ -131,7 +131,12 @@ export async function mediaApi(request: Request, env: Env, url: URL): Promise<Re
       const item = await storeMedia(env, { name: file.name, body: await file.arrayBuffer(), size: file.size }, { width: Number(form.get("width")) || undefined, height: Number(form.get("height")) || undefined, variants });
       return json({ ok: true, item });
     } catch (e) {
-      return error((e as { status?: number }).status ?? 500, e instanceof Error ? e.message : "Upload failed.");
+      // A deliberate refusal (it carries a status) explains itself; anything else is logged, not shown.
+      const status = (e as { status?: number }).status;
+      if (status) return error(status, e instanceof Error ? e.message : "Upload failed.");
+      const ref = crypto.randomUUID().slice(0, 8);
+      console.error(`[${ref}]`, e);
+      return error(500, somethingWrong(ref), { ref });
     }
   }
   // Sizes made later, for a picture stored without them: uploaded by Claude through the connector,

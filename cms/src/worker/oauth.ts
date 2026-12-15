@@ -11,6 +11,14 @@ import { draftStub, type Env } from "./env";
 const CODE_TTL = 5 * 60_000;
 const ACCESS_TTL = 60 * 60_000;
 const REFRESH_TTL = 60 * 24 * 60 * 60_000;
+/**
+ * Connector registrations used to be kept forever, so anyone could fill the store with them. Now a
+ * registration nobody approves goes after a day, and an approved one is kept for 90 days after it
+ * was last used (longer than a refresh token lives, so a working connection never loses it).
+ */
+export const CLIENT_PENDING_TTL = 24 * 60 * 60_000;
+export const CLIENT_TTL = 90 * 24 * 60 * 60_000;
+const clientKey = (id: string) => `oauth:client:${id}`;
 
 type Client = { id: string; name: string; redirectUris: string[] };
 type CodeGrant = { clientId: string; redirectUri: string; challenge: string; who: string };
@@ -74,7 +82,7 @@ async function register(request: Request, env: Env): Promise<Response> {
   const uris = Array.isArray(body.redirect_uris) ? body.redirect_uris.filter((u): u is string => typeof u === "string" && allowedRedirect(u)).slice(0, 10) : [];
   if (!uris.length) return oauthError("invalid_redirect_uri", "Give at least one https redirect URI.");
   const client: Client = { id: random(16), name: typeof body.client_name === "string" ? body.client_name.slice(0, 80) : "An MCP client", redirectUris: uris };
-  await draftStub(env).kvPut(`oauth:client:${client.id}`, client, 0);
+  await draftStub(env).kvPut(clientKey(client.id), client, CLIENT_PENDING_TTL);
   return json({ client_id: client.id, client_name: client.name, redirect_uris: uris, token_endpoint_auth_method: "none", grant_types: ["authorization_code", "refresh_token"], response_types: ["code"] }, 201);
 }
 
@@ -91,7 +99,7 @@ async function authorize(request: Request, env: Env, url: URL): Promise<Response
   const redirectUri = get("redirect_uri");
   const state = get("state");
   const challenge = get("code_challenge");
-  const client = clientId ? ((await draftStub(env).kvGet(`oauth:client:${clientId}`)) as Client | null) : null;
+  const client = clientId ? ((await draftStub(env).kvGet(clientKey(clientId))) as Client | null) : null;
   if (!client || !client.redirectUris.includes(redirectUri)) return page("Can't connect", `<h1>Can't connect</h1><p>This connection request isn't from a registered app. Start again from Claude.</p>`);
   const back = (params: Record<string, string>) => {
     const to = new URL(redirectUri);
@@ -113,6 +121,7 @@ async function authorize(request: Request, env: Env, url: URL): Promise<Response
   if (form && who && form.get("decision") === "allow") {
     const code = random();
     await draftStub(env).kvPut(`oauth:code:${code}`, { clientId, redirectUri, challenge, who: who.who } satisfies CodeGrant, CODE_TTL);
+    await draftStub(env).kvPut(clientKey(clientId), client, CLIENT_TTL); // approved: kept while it's used
     return back({ code });
   }
   const hidden = ["client_id", "redirect_uri", "state", "code_challenge", "code_challenge_method", "response_type", "scope", "resource"].map((k) => `<input type=hidden name="${k}" value="${esc(get(k))}">`).join("");
@@ -144,6 +153,9 @@ async function token(request: Request, env: Env): Promise<Response> {
     if (!tokenGrant || tokenGrant.clientId !== body.get("client_id")) return oauthError("invalid_grant", "That refresh token is unknown or has expired.");
     await store.kvDelete(key); // refresh tokens rotate
   } else return oauthError("unsupported_grant_type", "Use authorization_code or refresh_token.");
+  // Each token keeps the app's registration for another CLIENT_TTL.
+  const client = await store.kvGet(clientKey(tokenGrant.clientId));
+  if (client) await store.kvPut(clientKey(tokenGrant.clientId), client, CLIENT_TTL);
   const access = random();
   const refresh = random();
   await store.kvPut(`oauth:at:${await sha256(access)}`, tokenGrant, ACCESS_TTL);
