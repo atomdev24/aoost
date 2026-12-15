@@ -249,7 +249,9 @@ export function renderPage(site: Site, page: Page, opts: RenderOptions = {}): st
     .filter(Boolean)
     .join("\n");
 
-  const body = renderToStaticMarkup(<PageBody site={site} page={page} opts={opts} />);
+  // Pagefind (site search, built with the site) indexes only <main> of pages search engines may see:
+  // not campaign pages, previews or unlisted pages, and never the nav or footer.
+  const body = renderToStaticMarkup(<PageBody site={site} page={page} opts={opts} />).replace('<main id="main"', noindex ? '<main id="main"' : '<main id="main" data-pagefind-body=""');
   const lang = page.lang ?? mainLanguage(site);
   const search = opts.preview ? ` data-search="${esc(opts.preview.prefix)}/search.json"` : "";
   const previewFlag = opts.preview ? ' data-preview=""' : "";

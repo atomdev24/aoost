@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./uploads.css";
 import { MEDIA_MIME, type DraggedMedia } from "../canvas/drops";
 import type { MediaKind } from "../fields/media";
-import { deleteMedia, demoPicks, downloadMedia, setDemoPick, formatSize, isCancelled, listMedia, uploadFile, type MediaItem } from "../media";
+import { deleteMedia, demoPicks, downloadMedia, fillMissingSizes, setDemoPick, formatSize, isCancelled, listMedia, uploadFile, type MediaItem } from "../media";
 import { mediaUsage } from "../media-usage";
 import { useEditor } from "../store";
 import { DEMO } from "../demo";
@@ -76,7 +76,13 @@ export function MediaLibrary({ kind = "any", onPick, compact }: { kind?: MediaKi
 
   const refresh = useCallback(() => {
     listMedia()
-      .then(setItems)
+      .then((list) => {
+        setItems(list);
+        // Pictures without resized copies get them now, in the background (media-upload.ts).
+        void fillMissingSizes(list).then((filled) => {
+          if (filled.length) setItems((prev) => prev?.map((i) => filled.find((f) => f.key === i.key) ?? i) ?? prev);
+        });
+      })
       .catch((e: Error) => setError(e.message));
   }, []);
   useEffect(refresh, [refresh]);
