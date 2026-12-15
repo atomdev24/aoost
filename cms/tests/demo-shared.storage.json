@@ -1,0 +1,6 @@
+{
+  "cookies": [
+    { "name": "aoost_demo_room", "value": "shared", "domain": "localhost", "path": "/demo", "expires": -1, "httpOnly": true, "secure": false, "sameSite": "Lax" }
+  ],
+  "origins": []
+}
