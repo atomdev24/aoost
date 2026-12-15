@@ -8,6 +8,7 @@ import { cleanDemoSettings, DEMO_SETTINGS_KEY, resetsTonight } from "../model/de
 import { releaseTick } from "./release";
 import { fetchInsights } from "./insights";
 import { healthTick } from "./health";
+import { translationTick } from "./translation-watch";
 import { error, html, json } from "./http";
 import { loginPage } from "./login-page";
 import { mcp } from "./mcp";
@@ -51,6 +52,8 @@ export default {
     if (event.cron === "*/15 * * * *") await releaseTick(env, demoEnv(env));
     // Site health checks (AUTOMATIONS.md): a batch every 15 minutes, a new round each night.
     await healthTick(env, { newRound: event.cron === "0 1 * * *" }).catch((e) => console.error("health", e));
+    // Translations whose main words changed since (AUTOMATIONS.md).
+    if (event.cron === "*/15 * * * *") await translationTick(env).catch((e) => console.error("translation watch", e));
   },
 } satisfies ExportedHandler<Env>;
 
