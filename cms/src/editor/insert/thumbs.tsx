@@ -85,6 +85,14 @@ const SHAPES: Record<string, React.ReactNode> = {
       {lines(24, 28, [40, 30])}
     </>
   ),
+  PageSnapshot: (
+    <>
+      <rect x="16" y="12" width="68" height="40" rx="3" fill="none" stroke={L} />
+      <rect x="16" y="12" width="18" height="40" rx="3" fill={F} />
+      <rect x="38" y="18" width="40" height="12" rx="2" fill={F} />
+      {lines(38, 36, [34, 24])}
+    </>
+  ),
   SpotifyEmbed: (
     <>
       <rect x="14" y="16" width="72" height="32" rx="6" fill={F} />

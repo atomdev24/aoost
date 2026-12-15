@@ -15,6 +15,7 @@ import { CARDS_FILE, validateCards } from "../src/model/cards";
 import { STATIC_WIDTHS, staticVariant } from "../src/render/media";
 import { siteToFiles } from "../src/schema";
 import { loadSite } from "../src/schema/load-node";
+import * as pagefind from "pagefind";
 
 const cms = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const repo = resolve(cms, "..");
@@ -100,4 +101,15 @@ await build({ entryPoints: [resolve(cms, "src/components/TrueFruitSeason/runtime
 // The rodeo's horse-and-rider sprite sheet sits at the repo root; the game loads it from /rider.png.
 if (existsSync(resolve(repo, "rider.png"))) cpSync(resolve(repo, "rider.png"), resolve(dist, "rider.png"));
 
-console.log(`build-site: ${Object.keys(files).filter((f) => f.endsWith(".html")).length} pages → dist/`);
+// Site search (Pagefind, MIT): a static index of every page marked data-pagefind-body (published,
+// listed pages only), split into small chunks the nav search loads on demand. Per-language indexes
+// come from each page's <html lang>. The editor's previews keep using search.json.
+const { index } = await pagefind.createIndex({});
+if (!index) throw new Error("build-site: Pagefind couldn't start.");
+const indexed = await index.addDirectory({ path: dist, glob: "**/*.html" });
+if (indexed.errors.length) throw new Error(`build-site: Pagefind: ${indexed.errors.join("; ")}`);
+await index.writeFiles({ outputPath: resolve(dist, "pagefind") });
+await pagefind.close();
+
+const searched = Object.values((JSON.parse(readFileSync(resolve(dist, "pagefind/pagefind-entry.json"), "utf8")) as { languages: Record<string, { page_count: number }> }).languages).reduce((n, l) => n + l.page_count, 0);
+console.log(`build-site: ${Object.keys(files).filter((f) => f.endsWith(".html")).length} pages → dist/ (${searched} in search)`);
