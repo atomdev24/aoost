@@ -75,8 +75,7 @@ function cardCss(doc: CardsDoc): string {
   const sub = dark ? "#9A9C98" : "#5E615C";
   return `
 .cd-ic{flex:none;display:grid;place-items:center;width:40px;height:40px}
-.lb-row.has-ic{padding-left:9px}
-${classic ? ".cd-ic{position:absolute;left:10px;top:50%;transform:translateY(-50%)}" : ""}
+${classic ? ".cd-ic{position:absolute;left:10px;top:50%;transform:translateY(-50%)}" : ".lb-row.has-ic{padding-left:9px}"}
 .cd-role{margin:-4px 0 0;font-size:14px;font-weight:500}
 .cd-share{margin-top:6px;border-top:1px solid ${dark ? "#3A3D40" : classic ? "rgba(0,0,0,.12)" : "#C9CCC5"};padding-top:18px}
 .cd-share summary{list-style:none;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:8px;min-height:44px;font-size:14px;color:${classic ? "inherit" : sub};border-radius:10px}
@@ -103,8 +102,8 @@ if(save&&data){save.addEventListener("click",function(e){var img=document.queryS
 var v=JSON.parse(data.textContent),done=false;function go(photo){if(done)return;done=true;var t=photo?v.text.replace("END:VCARD","PHOTO;ENCODING=b;TYPE=JPEG:"+photo+"\\r\\nEND:VCARD"):v.text;var b=new Blob([t],{type:"text/vcard"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=v.name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000)}
 try{var i=new Image();i.onload=function(){try{var n=320,c=document.createElement("canvas");c.width=c.height=n;var x=c.getContext("2d"),w=i.naturalWidth,h=i.naturalHeight,m=Math.min(w,h);x.fillStyle="#fff";x.fillRect(0,0,n,n);if(img.parentNode.classList.contains("is-plain")){var k=Math.max(w,h),dw=w/k*n*.8,dh=h/k*n*.8;x.drawImage(i,(n-dw)/2,(n-dh)/2,dw,dh)}else x.drawImage(i,(w-m)/2,(h-m)/2,m,m,0,0,n,n);go(c.toDataURL("image/jpeg",.85).split(",")[1])}catch(_){go(null)}};i.onerror=function(){go(null)};i.src=img.currentSrc||img.src;setTimeout(function(){go(null)},2500)}catch(_){go(null)}})}
 var url=new URL(document.body.getAttribute("data-url"),location.href).href;
-var share=document.getElementById("cd-sharebtn");if(share){if(!navigator.share){share.querySelector(".lb-t").textContent="Copy the link"}share.addEventListener("click",function(){if(navigator.share){navigator.share({title:document.title,url:url}).catch(function(){})}else if(navigator.clipboard){navigator.clipboard.writeText(url).then(function(){say("Link copied.")},function(){say(url)})}else say(url)})}
-var nfc=document.getElementById("cd-nfc");if(nfc&&"NDEFReader" in window){nfc.parentNode.hidden=false;nfc.addEventListener("click",function(){say("Hold a blank NFC tag to the back of the phone\\u2026");nfc.disabled=true;var r=new NDEFReader();r.write({records:[{recordType:"url",data:url}]},{overwrite:true}).then(function(){say("Done. Tapping that tag now opens this card.")},function(e){say(e&&e.name==="NotAllowedError"?"NFC is off or not allowed. Turn on NFC in Settings and try again.":"That didn\\u2019t work. Try again, holding the tag still for a second.")}).then(function(){nfc.disabled=false})})}
+var share=document.getElementById("cd-sharebtn");if(share){if(!navigator.share){share.querySelector(".lb-t").textContent="Copy the link"}function copy(){if(navigator.clipboard){navigator.clipboard.writeText(url).then(function(){say("Link copied.")},function(){say(url)})}else say(url)}share.addEventListener("click",function(){if(navigator.share){navigator.share({title:document.title,text:document.title,url:url}).catch(function(e){if(!e||e.name!=="AbortError")copy()})}else copy()})}
+var nfc=document.getElementById("cd-nfc");if(nfc&&"NDEFReader" in window){nfc.parentNode.hidden=false;var MSG={NotAllowedError:"NFC isn\u2019t allowed. Turn on NFC in the phone\u2019s Settings, allow it for this site, and try again.",NotReadableError:"NFC is off. Turn it on in the phone\u2019s Settings (Connected devices), then try again.",NotSupportedError:"That tag can\u2019t be written. Use a blank NTAG213 or NTAG215 sticker or card. Another phone won\u2019t work.",NetworkError:"The tag moved away or is locked. Hold a blank sticker flat on the back of the phone, near the camera, until it says Done."};nfc.addEventListener("click",function(){say("Now hold a blank NFC sticker flat on the back of the phone, near the camera\u2026");nfc.disabled=true;var r=new NDEFReader();r.write({records:[{recordType:"url",data:url}]},{overwrite:true}).then(function(){say("Done. Tapping that sticker now opens this card.")},function(e){var n=e&&e.name;say(MSG[n]||"That didn\u2019t work"+(n?" ("+n+(e.message?": "+e.message:"")+")":"")+". Try again with a blank sticker.")}).then(function(){nfc.disabled=false})})}
 })()</script>`;
 
 function clarityTag(id: string | undefined): string {
@@ -151,7 +150,7 @@ export function renderCardPage(doc: CardsDoc, p: Person, opts: CardRenderOptions
     qr +
     `<ul class="lb-list cd-tools">` +
     row({ id: "cd-sharebtn", icon: ICON.share, title: "Share", note: "Send the link", button: true }, preview) +
-    row({ id: "cd-nfc", icon: ICON.nfc, title: "Write to NFC tag", note: "Chrome on Android: tap a blank tag to the phone", button: true, hidden: true }, preview) +
+    row({ id: "cd-nfc", icon: ICON.nfc, title: "Write to NFC tag", note: "Put this card on a blank sticker", button: true, hidden: true }, preview) +
     `</ul><p class="cd-status" id="cd-status" role="status" aria-live="polite"></p></details>`;
 
   const role = [p.role, company].filter(Boolean).join(" · ");
