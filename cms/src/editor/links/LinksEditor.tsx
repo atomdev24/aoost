@@ -169,83 +169,7 @@ export function LinksEditor({ onClose, aside }: { onClose?: () => void; aside?: 
 
           <section className="lk-card" aria-labelledby="lk-look">
             <h2 id="lk-look">Look</h2>
-            <div className="lk-field">
-              <span>Themes</span>
-              <div className="lk-themes" role="radiogroup" aria-label="Themes">
-                {LINK_PRESETS.map((p) => (
-                  <button key={p.id} type="button" role="radio" aria-checked={preset === p.id} className="lk-theme" onClick={() => change((d) => applyPreset(d, p.id))}>
-                    <ThemeChip look={p.look} />
-                    <span className="lk-theme-name">{p.name}</span>
-                    <span className="lk-theme-hint">{p.hint}</span>
-                  </button>
-                ))}
-              </div>
-              {preset ? null : <small className="lk-hint">Your own mix. Pick a theme to start again from it.</small>}
-            </div>
-            <div className="lk-field">
-              <span>Style</span>
-              <Seg
-                label="Style"
-                value={classic ? "classic" : "mat"}
-                options={[
-                  ["mat", "Cutting mat"],
-                  ["classic", "Classic buttons"],
-                ]}
-                onPick={(v) => change((d) => ({ ...d, look: { ...d.look, theme: v === "classic" ? "classic" : "mat" } }))}
-              />
-            </div>
-            <label className="lk-field">
-              <span>Font</span>
-              <select value={doc.look.font ?? (classic ? "nunito-sans" : "lexend")} onChange={(e) => change((d) => ({ ...d, look: { ...d.look, font: e.target.value as LinksDoc["look"]["font"] } }))}>
-                {LINK_FONTS.map((f) => (
-                  <option key={f} value={f}>
-                    {FONT_INFO[f].name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {classic ? (
-              <>
-                <ColorField label="Buttons" value={doc.look.button ?? "#2658CB"} onChange={(button) => change((d) => ({ ...d, look: { ...d.look, button } }))} />
-                <ColorField label="Background" value={doc.look.background ?? "#FFFFFF"} onChange={(background) => change((d) => ({ ...d, look: { ...d.look, background } }))} />
-                <div className="lk-field">
-                  <span>Corners</span>
-                  <Seg
-                    label="Corners"
-                    value={doc.look.corners ?? "rounded"}
-                    options={[
-                      ["square", "Square"],
-                      ["rounded", "Rounded"],
-                      ["pill", "Pill"],
-                    ]}
-                    onPick={(v) => change((d) => ({ ...d, look: { ...d.look, corners: v as "square" | "rounded" | "pill" } }))}
-                  />
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="lk-field">
-                  <span>Background</span>
-                  <Seg
-                    label="Background"
-                    value={doc.look.mat}
-                    options={[
-                      ["light", "Light mat"],
-                      ["dark", "Dark mat"],
-                    ]}
-                    onPick={(v) => change((d) => ({ ...d, look: { ...d.look, mat: v === "dark" ? "dark" : "light" } }))}
-                  />
-                </div>
-                <div className="lk-field">
-                  <span>Accent</span>
-                  <div className="lk-swatches" role="radiogroup" aria-label="Accent">
-                    {LINK_ACCENTS.map((a) => (
-                      <button key={a} type="button" role="radio" aria-checked={doc.look.accent === a} className="lk-swatch" style={{ background: SWATCH[a] }} aria-label={ACCENT_NAME[a]} title={ACCENT_NAME[a]} onClick={() => change((d) => ({ ...d, look: { ...d.look, accent: a } }))} />
-                    ))}
-                  </div>
-                </div>
-              </>
-            )}
+            <LookFields look={doc.look} preset={preset} onPreset={(id) => change((d) => applyPreset(d, id))} onLook={(fn) => change((d) => ({ ...d, look: fn(d.look) }))} />
           </section>
         </div>
 
@@ -258,12 +182,100 @@ export function LinksEditor({ onClose, aside }: { onClose?: () => void; aside?: 
   );
 }
 
+type Look = LinksDoc["look"];
+
+/** The Look card's fields (themes, style, font, colours), shared by link in bio and staff cards. */
+export function LookFields({ look, preset, onPreset, onLook }: { look: Look; preset: string | null; onPreset: (id: string) => void; onLook: (fn: (l: Look) => Look) => void }) {
+  const classic = look.theme === "classic";
+  return (
+    <>
+      <div className="lk-field">
+        <span>Themes</span>
+        <div className="lk-themes" role="radiogroup" aria-label="Themes">
+          {LINK_PRESETS.map((p) => (
+            <button key={p.id} type="button" role="radio" aria-checked={preset === p.id} className="lk-theme" onClick={() => onPreset(p.id)}>
+              <ThemeChip look={p.look} />
+              <span className="lk-theme-name">{p.name}</span>
+              <span className="lk-theme-hint">{p.hint}</span>
+            </button>
+          ))}
+        </div>
+        {preset ? null : <small className="lk-hint">Your own mix. Pick a theme to start again from it.</small>}
+      </div>
+      <div className="lk-field">
+        <span>Style</span>
+        <Seg
+          label="Style"
+          value={classic ? "classic" : "mat"}
+          options={[
+            ["mat", "Cutting mat"],
+            ["classic", "Classic buttons"],
+          ]}
+          onPick={(v) => onLook((l) => ({ ...l, theme: v === "classic" ? "classic" : "mat" }))}
+        />
+      </div>
+      <label className="lk-field">
+        <span>Font</span>
+        <select value={look.font ?? (classic ? "nunito-sans" : "lexend")} onChange={(e) => onLook((l) => ({ ...l, font: e.target.value as Look["font"] }))}>
+          {LINK_FONTS.map((f) => (
+            <option key={f} value={f}>
+              {FONT_INFO[f].name}
+            </option>
+          ))}
+        </select>
+      </label>
+      {classic ? (
+        <>
+          <ColorField label="Buttons" value={look.button ?? "#2658CB"} onChange={(button) => onLook((l) => ({ ...l, button }))} />
+          <ColorField label="Background" value={look.background ?? "#FFFFFF"} onChange={(background) => onLook((l) => ({ ...l, background }))} />
+          <div className="lk-field">
+            <span>Corners</span>
+            <Seg
+              label="Corners"
+              value={look.corners ?? "rounded"}
+              options={[
+                ["square", "Square"],
+                ["rounded", "Rounded"],
+                ["pill", "Pill"],
+              ]}
+              onPick={(v) => onLook((l) => ({ ...l, corners: v as "square" | "rounded" | "pill" }))}
+            />
+          </div>
+    </>
+    ) : (
+      <>
+        <div className="lk-field">
+          <span>Background</span>
+          <Seg
+            label="Background"
+            value={look.mat}
+            options={[
+              ["light", "Light mat"],
+              ["dark", "Dark mat"],
+            ]}
+            onPick={(v) => onLook((l) => ({ ...l, mat: v === "dark" ? "dark" : "light" }))}
+          />
+        </div>
+        <div className="lk-field">
+          <span>Accent</span>
+          <div className="lk-swatches" role="radiogroup" aria-label="Accent">
+            {LINK_ACCENTS.map((a) => (
+              <button key={a} type="button" role="radio" aria-checked={look.accent === a} className="lk-swatch" style={{ background: SWATCH[a] }} aria-label={ACCENT_NAME[a]} title={ACCENT_NAME[a]} onClick={() => onLook((l) => ({ ...l, accent: a }))} />
+            ))}
+          </div>
+        </div>
+      </>
+    )}
+    </>
+  );
+}
+
 /** The page's accent colours (render/links-page.ts), as the swatches show them. */
 const SWATCH: Record<(typeof LINK_ACCENTS)[number], string> = { blue: "#2236F2", neon: "#FF2D95", ink: "linear-gradient(135deg, #141516 50%, #EDEDE8 50%)" };
 const ACCENT_NAME: Record<(typeof LINK_ACCENTS)[number], string> = { blue: "Blue", neon: "Neon pink", ink: "Ink" };
 
 /** A segmented control: one choice of a few, as radio buttons. */
-function Seg({ label, value, options, onPick }: { label: string; value: string; options: [string, string][]; onPick: (v: string) => void }) {
+export function Seg({ label, value, options, onPick }: { label: string; value: string; options: [string, string][]; onPick: (v: string) => void }) {
   return (
     <div className="lk-seg" role="radiogroup" aria-label={label}>
       {options.map(([v, text]) => (
@@ -278,7 +290,7 @@ function Seg({ label, value, options, onPick }: { label: string; value: string; 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
 /** A colour: the system picker, and the hex code to type or paste (from a brand guide). */
-function ColorField({ label, value, onChange }: { label: string; value: string; onChange: (hex: string) => void }) {
+export function ColorField({ label, value, onChange }: { label: string; value: string; onChange: (hex: string) => void }) {
   const [text, setText] = useState(value);
   const [was, setWas] = useState(value);
   if (was !== value) {
@@ -350,7 +362,7 @@ function SocialRow({ social, onChange }: { social: LinksSocial; onChange: (s: Li
 }
 
 /** Saved / saving / live, in a few words beside Publish. */
-function Status({ save, publish, unpublished }: { save: SaveState; publish: PublishState; unpublished: boolean }) {
+export function Status({ save, publish, unpublished }: { save: SaveState; publish: PublishState; unpublished: boolean }) {
   let text: string;
   let tone = "";
   if (save.kind === "invalid") [text, tone] = [save.message, "is-warn"];

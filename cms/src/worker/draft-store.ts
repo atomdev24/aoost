@@ -15,6 +15,8 @@ import { appendProblems, cleanProblems, type StoredProblem } from "../model/prob
 /** The link-in-bio draft: the file's text, a version that goes up with every save, who saved it and when. */
 export type LinksDraft = { text: string; version: number; by: string; at: number };
 /** What was last published from here, until the deploy catches up: the text, the live text it replaced, when, who and the commit. */
+/** The documents published on their own: link in bio and staff cards. */
+export type SeparateKind = "links" | "cards";
 export type LinksPub = { text: string; base: string | null; at: number; by: string; commit: string | null };
 
 const same = (a: ContentFiles, b: ContentFiles) => {
@@ -436,24 +438,36 @@ export class DraftStore extends DurableObject<Env> {
   }
 
   /** The team: email (or "*@domain") → role. Only owners change it (checked in the API). */
-  // Link in bio (worker/links.ts): its draft, apart from the site's, and what was last published from here.
-  async linksGet(): Promise<{ draft: LinksDraft | null; pub: LinksPub | null }> {
-    const [draft, pub] = await Promise.all([this.ctx.storage.get<LinksDraft>("links:draft"), this.ctx.storage.get<LinksPub>("links:pub")]);
+  // Documents published on their own (worker/separate-doc.ts): link in bio and staff cards. Each
+  // has a draft apart from the site's, and what was last published from here.
+  async sepGet(kind: SeparateKind): Promise<{ draft: LinksDraft | null; pub: LinksPub | null }> {
+    const [draft, pub] = await Promise.all([this.ctx.storage.get<LinksDraft>(`${kind}:draft`), this.ctx.storage.get<LinksPub>(`${kind}:pub`)]);
     return { draft: draft ?? null, pub: pub ?? null };
   }
 
-  /** Save the link-in-bio draft, unless someone else saved since `version` (then their copy comes back). */
-  async linksPut(text: string, version: number, by: string): Promise<{ ok: true; version: number } | { ok: false; draft: LinksDraft }> {
-    const current = await this.ctx.storage.get<LinksDraft>("links:draft");
+  /** Save a draft, unless someone else saved since `version` (then their copy comes back). */
+  async sepPut(kind: SeparateKind, text: string, version: number, by: string): Promise<{ ok: true; version: number } | { ok: false; draft: LinksDraft }> {
+    const current = await this.ctx.storage.get<LinksDraft>(`${kind}:draft`);
     if (current && current.version !== version) return { ok: false, draft: current };
     const next: LinksDraft = { text, version: (current?.version ?? 0) + 1, by, at: Date.now() };
-    await this.ctx.storage.put("links:draft", next);
+    await this.ctx.storage.put(`${kind}:draft`, next);
     return { ok: true, version: next.version };
   }
 
-  async linksSetPub(pub: LinksPub | null) {
-    if (pub) await this.ctx.storage.put("links:pub", pub);
-    else await this.ctx.storage.delete("links:pub");
+  async sepSetPub(kind: SeparateKind, pub: LinksPub | null) {
+    if (pub) await this.ctx.storage.put(`${kind}:pub`, pub);
+    else await this.ctx.storage.delete(`${kind}:pub`);
+  }
+
+  // Link in bio (worker/links.ts).
+  linksGet() {
+    return this.sepGet("links");
+  }
+  linksPut(text: string, version: number, by: string) {
+    return this.sepPut("links", text, version, by);
+  }
+  linksSetPub(pub: LinksPub | null) {
+    return this.sepSetPub("links", pub);
   }
 
   async getTeam(): Promise<Team> {

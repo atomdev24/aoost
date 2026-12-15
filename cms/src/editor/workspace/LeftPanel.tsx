@@ -10,8 +10,9 @@ import { selectBlock } from "../board/bridge";
 import { currentPage, getState, updatePage, useEditor } from "../store";
 import { LayersPanel } from "../ui/LayersPanel";
 import { anchorOf, Popover, type Anchor } from "../ui/Popover";
-import { CommentsPanel, FontsPanel, HistoryPanel, InsertPanel, LibraryPanel, LinksSheet, MediaLibrary, NavPanel, PagesPanel, TemplatesPanel, ThemePanel } from "../parts";
+import { CommentsPanel, FontsPanel, HistoryPanel, InsertPanel, LibraryPanel, LinksSheet, CardsSheet, MediaLibrary, NavPanel, PagesPanel, TemplatesPanel, ThemePanel } from "../parts";
 import { toggleLinks, useLinksOpen } from "../links/open";
+import { toggleCards, useCardsOpen } from "../cards/open";
 import { DEMO } from "../demo";
 import type { Part } from "../lazy";
 import {
@@ -246,6 +247,31 @@ function LinksButton() {
   );
 }
 
+/** Cards: staff business cards, which open over the workspace like Links. */
+function CardsButton() {
+  const open = useCardsOpen();
+  return (
+    <button
+      type="button"
+      className={`ed-rail-btn${open ? " is-active" : ""}`}
+      aria-label="Staff cards"
+      aria-pressed={open}
+      title="Staff cards: digital business cards with a QR code"
+      onClick={toggleCards}
+      onPointerEnter={() => void CardsSheet.prefetch()}
+    >
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" aria-hidden="true">
+        <rect x="1.5" y="3.5" width="13" height="9" rx="1.5" />
+        <circle cx="5.5" cy="7" r="1.4" />
+        <path d="M3.5 10.5c.4-1 1.1-1.5 2-1.5s1.6.5 2 1.5M9.5 6.5h3M9.5 9h2" />
+      </svg>
+      <span className="ed-rail-label" aria-hidden="true">
+        Cards
+      </span>
+    </button>
+  );
+}
+
 /** Site: one rail button for what every page shares (menu bar, look, fonts, shared blocks, history). */
 function SiteButton({ active, pressed }: { active: PanelId | null; pressed: boolean }) {
   const [at, setAt] = useState<Anchor | null>(null);
@@ -423,6 +449,7 @@ export function LeftPanel() {
         <div className="ed-rail-group">
           {TOP_PANELS.map(renderPanelButton)}
           <LinksButton />
+          <CardsButton />
         </div>
         {simple ? null : (
           <>

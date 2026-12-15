@@ -1,6 +1,7 @@
 import { pageAt } from "../model/i18n";
 import { actionFor, can, cleanTeam, isRole, keepSaverOwner, linksRoleMay, roleFor, type Action, type Role, type Team } from "../model/roles";
 import { linksApi } from "./links";
+import { cardsApi } from "./cards";
 import type { Op } from "../model/ops";
 import type { StagingMeta } from "../model/protocol";
 import { renderPage } from "../render/document";
@@ -227,6 +228,7 @@ export async function editorApi(request: Request, env: Env, url: URL, who: Ident
   const needs = role === "links" && route === "POST /media" ? "links" : actionFor(route);
   if (needs && !can(role, needs)) return error(403, ROLE_REFUSAL[needs]);
   if (url.pathname === "/api/editor/links" || url.pathname.startsWith("/api/editor/links/")) return linksApi(request, env, url, who, { role, publishLocked: () => publishLocked(env, url) });
+  if (url.pathname === "/api/editor/cards" || url.pathname.startsWith("/api/editor/cards/")) return cardsApi(request, env, url, who, { role, publishLocked: () => publishLocked(env, url) });
   if (url.pathname === "/api/editor/media") return mediaApi(request, env, url);
 
   switch (route) {
