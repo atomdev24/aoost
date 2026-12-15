@@ -15,10 +15,12 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.worker.json",
     "deploy:preview": "npm run playlists:refresh && npm run build && wrangler deploy",
     "playlists:refresh": "tsx scripts/refresh-playlists.ts",
-    "template:snapshot": "tsx scripts/snapshot-template.ts"
+    "template:snapshot": "tsx scripts/snapshot-template.ts",
+    "snapshot": "tsx scripts/capture-snapshot.ts"
   },
   "dependencies": {
     "@google/model-viewer": "^4.4.0",
+    "@jsquash/webp": "^1.5.0",
     "@puckeditor/core": "^0.24.0",
     "@tiptap/core": "^3.34.0",
     "@tiptap/extension-bold": "^3.34.0",
@@ -34,6 +36,7 @@
     "@tiptap/extensions": "^3.34.0",
     "@tiptap/pm": "^3.34.0",
     "@tiptap/react": "^3.34.0",
+    "axe-core": "^4.14.1",
     "lottie-web": "^5.13.0",
     "qrcode-generator": "^2.0.4",
     "react": "^19.3.1",
@@ -50,6 +53,8 @@
     "@vitejs/plugin-react": "^6.3.0",
     "esbuild": "^0.28.2",
     "jsdom": "^29.1.1",
+    "pagefind": "^1.6.0",
+    "rrweb-snapshot": "^2.4.0",
     "sharp": "^0.35.5",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
