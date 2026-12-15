@@ -101,3 +101,13 @@ Removing them: take them out of Team and out of the Access policy.
   3. API Keys → Create API key → "Sending access" → copy it.
   4. From `cms/`: `npx wrangler secret put RESEND_API_KEY` (paste), then Cloudflare dashboard → Workers & Pages → aoost-cms → Settings → Variables and secrets → add text variables `NOTIFY_EMAIL` = where alerts go (comma-separate several) and `NOTIFY_FROM` = `aoost <alerts@alexoostendurp.com>`.
 - Until then the Notifications sheet says email isn't set up and only phones and the inbox get alerts.
+
+## Photos from Google Drive in Media (AUTOMATIONS.md)
+- The "From Drive" button in Media shows once the server has three public values from a Google Cloud project (free). Steps, signed in with the Google account you use for Drive:
+  1. https://console.cloud.google.com → project picker → New project → name it `aoost` → Create. Note its **Project number** (Dashboard → Project info).
+  2. APIs & Services → Library → enable **Google Picker API** and **Google Drive API**.
+  3. APIs & Services → OAuth consent screen → External → app name `aoost`, your email → Save. Scopes: add `.../auth/drive.file`. Test users: add your email and any teammate's (until you publish the app, only test users can sign in; `drive.file` needs no Google review).
+  4. Credentials → Create credentials → OAuth client ID → Web application → Authorised JavaScript origins: `https://alexoostendurp.com` → Create. Copy the **Client ID**.
+  5. Credentials → Create credentials → API key → Edit → Application restrictions: Websites → `https://alexoostendurp.com/*` → API restrictions: Google Picker API → Save. Copy the **key**.
+  6. Cloudflare dashboard → Workers & Pages → aoost-cms → Settings → Variables and secrets → add text variables `GOOGLE_CLIENT_ID`, `GOOGLE_API_KEY`, `GOOGLE_APP_ID` (the project number). Or send the three values to Claude to put in `cms/wrangler.toml` (they're public: the key only works from the site).
+- Until then Media shows only Upload.
