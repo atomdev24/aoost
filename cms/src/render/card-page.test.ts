@@ -44,3 +44,21 @@ describe("card page", () => {
     expect(html).toContain('<details class="cd-share" open>');
   });
 });
+
+describe("cards under a base path (the demo's samples)", () => {
+  it("points the QR code, the contact file and the share link at /demo/card/…", () => {
+    const html = renderCardPage(doc, alex, { origin: "https://example.com", base: "/demo" });
+    expect(html).toContain('href="/demo/card/alex.vcf"');
+    expect(html).toContain('data-url="https://example.com/demo/card/alex"');
+    expect(html).toContain("example.com/demo/card/alex</figcaption>");
+  });
+
+  it("starts new cards on the clean white look, with no grid", () => {
+    expect(starterCards().look.theme).toBe("classic");
+    expect(renderCardPage(starterCards(), alex)).not.toContain("data:image/svg+xml");
+  });
+
+  it("draws a logo as it is (no circle)", () => {
+    expect(renderCardPage(doc, { ...alex, avatar: "/art/mark.svg", avatarShape: "plain" })).toContain('class="lb-avatar is-plain"');
+  });
+});

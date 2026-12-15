@@ -17,6 +17,8 @@ export type CardRenderOptions = {
   /** Absolute origin, e.g. https://alexoostendurp.com: in the QR code, the contact and share tags. */
   origin?: string;
   clarity?: string;
+  /** A path in front of the card's own links, e.g. /demo for the demo editor's sample cards. */
+  base?: string;
 };
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -85,7 +87,7 @@ ${classic ? ".cd-ic{position:absolute;left:10px;top:50%;transform:translateY(-50
 .cd-qr svg{display:block;width:min(240px,70vw);height:auto;border-radius:12px;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
 .cd-qr figcaption{font:400 12px/1.4 "JetBrains Mono",ui-monospace,monospace;color:${sub};word-break:break-all;text-align:center}
 .cd-tools{display:flex;flex-direction:column;gap:10px}
-.cd-tools button{font:inherit;color:inherit;cursor:pointer;width:100%;text-align:inherit}
+.cd-tools button{font:inherit;cursor:pointer;width:100%;text-align:inherit${classic ? ";border:0" : ";color:inherit"}}
 .cd-tools [hidden]{display:none}
 .cd-status{min-height:1.4em;margin:10px 0 0;text-align:center;font-size:13px;color:${classic ? "inherit" : sub}}
 .cd-logo{display:flex;justify-content:center;padding-top:8px}
@@ -99,7 +101,7 @@ var s=document.getElementById("cd-status");function say(t){if(s)s.textContent=t}
 var save=document.getElementById("cd-save"),data=document.getElementById("cd-vcard");
 if(save&&data){save.addEventListener("click",function(e){var img=document.querySelector(".lb-avatar img");if(!img||!window.Blob)return;e.preventDefault();
 var v=JSON.parse(data.textContent),done=false;function go(photo){if(done)return;done=true;var t=photo?v.text.replace("END:VCARD","PHOTO;ENCODING=b;TYPE=JPEG:"+photo+"\\r\\nEND:VCARD"):v.text;var b=new Blob([t],{type:"text/vcard"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=v.name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000)}
-try{var i=new Image();i.onload=function(){try{var n=320,c=document.createElement("canvas");c.width=c.height=n;var x=c.getContext("2d"),w=i.naturalWidth,h=i.naturalHeight,m=Math.min(w,h);x.fillStyle="#fff";x.fillRect(0,0,n,n);x.drawImage(i,(w-m)/2,(h-m)/2,m,m,0,0,n,n);go(c.toDataURL("image/jpeg",.85).split(",")[1])}catch(_){go(null)}};i.onerror=function(){go(null)};i.src=img.currentSrc||img.src;setTimeout(function(){go(null)},2500)}catch(_){go(null)}})}
+try{var i=new Image();i.onload=function(){try{var n=320,c=document.createElement("canvas");c.width=c.height=n;var x=c.getContext("2d"),w=i.naturalWidth,h=i.naturalHeight,m=Math.min(w,h);x.fillStyle="#fff";x.fillRect(0,0,n,n);if(img.parentNode.classList.contains("is-plain")){var k=Math.max(w,h),dw=w/k*n*.8,dh=h/k*n*.8;x.drawImage(i,(n-dw)/2,(n-dh)/2,dw,dh)}else x.drawImage(i,(w-m)/2,(h-m)/2,m,m,0,0,n,n);go(c.toDataURL("image/jpeg",.85).split(",")[1])}catch(_){go(null)}};i.onerror=function(){go(null)};i.src=img.currentSrc||img.src;setTimeout(function(){go(null)},2500)}catch(_){go(null)}})}
 var url=new URL(document.body.getAttribute("data-url"),location.href).href;
 var share=document.getElementById("cd-sharebtn");if(share){if(!navigator.share){share.querySelector(".lb-t").textContent="Copy the link"}share.addEventListener("click",function(){if(navigator.share){navigator.share({title:document.title,url:url}).catch(function(){})}else if(navigator.clipboard){navigator.clipboard.writeText(url).then(function(){say("Link copied.")},function(){say(url)})}else say(url)})}
 var nfc=document.getElementById("cd-nfc");if(nfc&&"NDEFReader" in window){nfc.parentNode.hidden=false;nfc.addEventListener("click",function(){say("Hold a blank NFC tag to the back of the phone\\u2026");nfc.disabled=true;var r=new NDEFReader();r.write({records:[{recordType:"url",data:url}]},{overwrite:true}).then(function(){say("Done. Tapping that tag now opens this card.")},function(e){say(e&&e.name==="NotAllowedError"?"NFC is off or not allowed. Turn on NFC in Settings and try again.":"That didn\\u2019t work. Try again, holding the tag still for a second.")}).then(function(){nfc.disabled=false})})}
@@ -126,14 +128,15 @@ const prettyUrl = (u: string) => u.replace(/^https?:\/\/(www\.)?/i, "").replace(
 /** One person's card. */
 export function renderCardPage(doc: CardsDoc, p: Person, opts: CardRenderOptions = {}): string {
   const origin = (opts.origin ?? "").replace(/\/$/, "");
-  const url = cardUrl(p, origin || undefined);
+  const base = (opts.base ?? "").replace(/\/$/, "");
+  const url = (origin ? origin + base : base) + cardPath(p);
   const company = companyOf(doc, p);
   const wa = whatsappOf(p);
   const preview = !!opts.preview;
   const look = asLinks(doc);
 
   const rows = ([
-    { id: "cd-save", href: vcardPath(p), icon: ICON.save, title: "Save contact", note: "Adds me to your contacts", strong: true, download: vcardName(p) },
+    { id: "cd-save", href: base + vcardPath(p), icon: ICON.save, title: "Save contact", note: "To your phone's contacts", strong: true, download: vcardName(p) },
     p.phone ? { href: `tel:${telOf(p.phone)}`, icon: ICON.phone, title: "Call", note: p.phone } : null,
     wa ? { href: `https://wa.me/${digits(wa)}`, icon: ICON.whatsapp, title: "WhatsApp", note: wa, external: true } : null,
     p.email ? { href: `mailto:${p.email}`, icon: ICON.mail, title: "Email", note: p.email } : null,
@@ -152,7 +155,7 @@ export function renderCardPage(doc: CardsDoc, p: Person, opts: CardRenderOptions
     `</ul><p class="cd-status" id="cd-status" role="status" aria-live="polite"></p></details>`;
 
   const role = [p.role, company].filter(Boolean).join(" · ");
-  const avatar = p.avatar ? picture(p.avatar, p.name, p.avatarFrame) : "";
+  const avatar = p.avatar ? picture(p.avatar, p.name, p.avatarFrame, p.avatarShape === "plain") : "";
   const logo = doc.logo ? `<div class="cd-logo"><img src="${esc(imageSources(doc.logo).src)}" alt="${esc(company || "Logo")}"></div>` : "";
   const fonts = `family=${FONT_INFO[fontOf(look)].family.replace(/ /g, "+")}&family=JetBrains+Mono:wght@400;500`;
   const shareImg = p.avatar && origin && p.avatar.startsWith("/") ? origin + p.avatar : p.avatar;
@@ -180,7 +183,7 @@ export function renderCardPage(doc: CardsDoc, p: Person, opts: CardRenderOptions
     .filter(Boolean)
     .join("\n");
 
-  const vcard = JSON.stringify({ name: vcardName(p), text: toVCard(doc, p, { origin: origin || undefined }) }).replace(/</g, "\\u003c");
+  const vcard = JSON.stringify({ name: vcardName(p), text: toVCard(doc, p, { origin: origin ? origin + base : undefined }) }).replace(/</g, "\\u003c");
   const body =
     `<div class="lb-ruler" aria-hidden="true"></div>` +
     `<main class="lb">` +
@@ -194,10 +197,10 @@ export function renderCardPage(doc: CardsDoc, p: Person, opts: CardRenderOptions
   return `<!doctype html>\n<html lang="en">\n<head>\n${head}\n</head>\n<body data-url="${esc(url)}">\n${body}\n</body>\n</html>\n`;
 }
 
-function picture(src: string, alt: string, frame: Person["avatarFrame"]): string {
+function picture(src: string, alt: string, frame: Person["avatarFrame"], plain = false): string {
   const s = imageSources(src);
   const style = frameStyle(frame);
-  return `<span class="lb-avatar"><img src="${esc(s.src)}"${s.srcSet ? ` srcset="${esc(s.srcSet)}" sizes="96px"` : ""} alt="${esc(alt)}" decoding="async"${style ? ` style="${style}"` : ""}></span>`;
+  return `<span class="lb-avatar${plain ? " is-plain" : ""}"><img src="${esc(s.src)}"${s.srcSet ? ` srcset="${esc(s.srcSet)}" sizes="96px"` : ""} alt="${esc(alt)}" decoding="async"${style ? ` style="${style}"` : ""}></span>`;
 }
 
 /** Every card the site builds: path → file (the page and its contact file). Hidden cards are left out. */
@@ -206,7 +209,7 @@ export function buildCards(doc: CardsDoc, opts: CardRenderOptions = {}): Record<
   for (const p of doc.people) {
     if (p.hidden) continue;
     out[cardPath(p)] = renderCardPage(doc, p, opts);
-    out[vcardPath(p)] = toVCard(doc, p, { origin: opts.origin });
+    out[vcardPath(p)] = toVCard(doc, p, { origin: opts.origin ? opts.origin.replace(/\/$/, "") + (opts.base ?? "") : undefined });
   }
   return out;
 }

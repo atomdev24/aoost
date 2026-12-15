@@ -77,3 +77,14 @@ test("the API refuses a taken address, and publishing on a test server", async (
   const pub = await request.post("/api/editor/cards/publish", { headers: bearer(password!) });
   expect(pub.ok()).toBe(false);
 });
+
+test("the demo has a shareable Aerobotics sample card, with its contact file", async ({ page, request }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/demo/card/aerobotics");
+  await expect(page.getByRole("heading", { name: "Aerobotics" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Save contact/ })).toHaveAttribute("href", "/demo/card/aerobotics.vcf");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  const vcf = await request.get("/demo/card/aerobotics.vcf");
+  expect(await vcf.text()).toContain("FN:Aerobotics");
+  expect((await request.get("/demo/card/nobody")).status()).toBe(404);
+});

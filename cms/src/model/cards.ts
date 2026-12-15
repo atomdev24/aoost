@@ -42,6 +42,8 @@ export const Person = z.object({
   linkedin: Url.optional(),
   avatar: Picture.optional(),
   avatarFrame: PictureFrame.optional(),
+  /** circle (default) or plain: the picture as it is, no circle, for a company logo. */
+  avatarShape: z.enum(["circle", "plain"]).optional(),
   /** Hidden cards aren't built (their address answers "not found"). */
   hidden: z.boolean().optional(),
 });
@@ -76,9 +78,15 @@ export function validateCards(input: unknown): { ok: true; doc: CardsDoc } | { o
 
 export const cardsToFile = (doc: CardsDoc) => JSON.stringify(doc, null, 2) + "\n";
 
+/**
+ * The look new cards start with: clean, white, solid buttons (the Aerobotics theme of link in bio).
+ * The cutting mat (with its grid) stays a choice in Every card → Style.
+ */
+export const CARDS_LOOK: CardsDoc["look"] = { theme: "classic", mat: "light", accent: "blue", font: "nunito-sans", button: "#2658CB", background: "#FFFFFF", corners: "rounded" };
+
 /** Before anyone has made a card. */
 export function starterCards(company = ""): CardsDoc {
-  return { look: { theme: "mat", mat: "light", accent: "blue", font: "lexend" }, company: company || undefined, people: [] };
+  return { look: { ...CARDS_LOOK }, company: company || undefined, people: [] };
 }
 
 /** The address part from a name: "Alex Oostendurp" → "alex-oostendurp". */

@@ -1,10 +1,10 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { cardPath, freeSlug, newPersonId, validateCards, type CardsDoc, type Person } from "../../model/cards";
 import { LINK_PRESETS, presetOf, type LinksDoc } from "../../model/links";
-import { qrSvg, cardUrl } from "../../render/card-page";
+import { qrSvg } from "../../render/card-page";
 import { imageSources } from "../../render/media";
 import { DEMO } from "../demo";
-import { LookFields, Status } from "../links/LinksEditor";
+import { LookFields, Seg, Status } from "../links/LinksEditor";
 import { PictureInput } from "../links/PictureInput";
 import { useSeparateDoc } from "../links/use-doc";
 import { cardsApi } from "./cards-api";
@@ -66,7 +66,7 @@ export function CardsEditor({ onClose, aside }: { onClose?: () => void; aside?: 
           <div>
             <h1>Staff cards</h1>
             {DEMO ? (
-              <span className="lk-addr">Demo: publishing here only pretends</span>
+              <span className="lk-addr">Demo: publishing only changes the sample cards at /demo/card/…</span>
             ) : person && state.live?.people.some((p) => p.id === person.id && !p.hidden) ? (
               <a className="lk-addr" href={cardPath(person)} target="_blank" rel="noopener">
                 {location.host}
@@ -181,7 +181,19 @@ function PersonCard({ doc, person: p, onChange, onRemove }: { doc: CardsDoc; per
           Delete
         </button>
       </div>
-      <PictureInput label="Photo" shape="round" value={p.avatar} onChange={(avatar) => set("avatar", avatar)} frame={p.avatarFrame} onFrame={(f) => set("avatarFrame", f)} />
+      <PictureInput label="Photo" shape={p.avatarShape === "plain" ? "square" : "round"} value={p.avatar} onChange={(avatar) => set("avatar", avatar)} frame={p.avatarFrame} onFrame={(f) => set("avatarFrame", f)} />
+      <div className="lk-field">
+        <span>Picture shape</span>
+        <Seg
+          label="Picture shape"
+          value={p.avatarShape ?? "circle"}
+          options={[
+            ["circle", "Circle"],
+            ["plain", "As it is (for a logo)"],
+          ]}
+          onPick={(v) => set("avatarShape", v === "plain" ? "plain" : undefined)}
+        />
+      </div>
       <label className="lk-field">
         <span>Name</span>
         <input
@@ -229,9 +241,12 @@ function PersonCard({ doc, person: p, onChange, onRemove }: { doc: CardsDoc; per
   );
 }
 
+/** Where cards are served: the site's /card/…, or the demo's own /demo/card/… (shareable samples). */
+const BASE = DEMO ? "/demo" : "";
+
 /** The QR code to print or show, and the card's link. */
 function ShareCard({ person, live }: { person: Person; live: boolean }) {
-  const url = cardUrl(person, location.origin);
+  const url = location.origin + BASE + cardPath(person);
   const svg = useMemo(() => qrSvg(url, { title: `QR code for ${person.name}'s card` }), [url, person.name]);
   const [copied, setCopied] = useState(false);
   const file = `qr-${person.slug}`;
@@ -271,7 +286,7 @@ function ShareCard({ person, live }: { person: Person; live: boolean }) {
             {copied ? "Copied" : "Copy the link"}
           </button>
           {live ? (
-            <a className="lk-link-btn" href={cardPath(person)} target="_blank" rel="noopener">
+            <a className="lk-link-btn" href={BASE + cardPath(person)} target="_blank" rel="noopener">
               Open the card
             </a>
           ) : null}
