@@ -69,8 +69,8 @@ bitly.com/blog/linktree-alternatives, famewall.io/blog/small-business-tools.
 
 | # | Tool | Replaces | What it does | Effort |
 |---|---|---|---|---|
-| C1 | **Email signatures** | Signature tools | From the same staff data as the cards: one consistent signature per person, copied into Gmail or Outlook, linking to their card | 1–2 days with cards |
-| C2 | **Brochure library** | Shared drives, PDFs on WhatsApp | Every brochure in every language on one page, picked by crop and language, with a short link per rep, so we see which ones get opened. Links into the staff cards and event pages | 3–5 days |
+| C1 | **Email signatures** | Signature tools | A Gemini gem already makes signatures (it pulls profile photos from Google Drive; people paste the result into Gmail). Link it to the staff card details so both come from one place, and add a link to the card | 1–2 days with cards |
+| C2 | **Brochure library** (Alex wants brochures on the site in 2027) | Shared drives, PDFs on WhatsApp | Every brochure in every language on one page, picked by crop and language, with a short link per rep, so we see which ones get opened. Links into the staff cards and event pages | 3–5 days |
 | C3 | **Prospect pages** | Dock, Aligned (deal rooms) | A rep makes a page for one grower in minutes from a template: their crop, a matching case study, demo video, brochure, contacts and next steps. Private link, and the rep sees when it's opened | 1–2 weeks |
 | C4 | **Product tour** | Storylane, Arcade | A clickable walk-through of the product from screenshots, as a block on any page, for the site, the event screen and prospect pages | 1 week |
 | C5 | **Grower calculator** | Lead magnet tools | A simple "what would this save on your farm" calculator (hectares, crop, current scouting cost) that ends in a demo request | 4–6 days, numbers from sales |

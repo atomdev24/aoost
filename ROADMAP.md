@@ -54,6 +54,9 @@ Tools we build into the CMS instead of renting. Research, sources and effort in
 2. **Event page kit**: event template with booth, map, demo booking, team cards and counted QR codes.
 3. **Event report**: kept on the list; another team does it today with a Claude artifact.
 4. Later: business card photos from the WhatsApp group straight into Salesforce.
+5. 2027: brochures posted on the website (see the brochure library idea).
+6. Email signatures: link the existing Gemini gem (it builds signatures and pulls profile photos
+   from Google Drive) to the staff card details, so both come from one place.
 - Not doing: booth lead capture app, same-day follow-up (sales does it), booth game, photo booth.
 - Still proposed: short links with UTM and QR, share previews, signup block, testimonial wall, social
   planner, press kit, email signatures, brochure library, prospect pages, product tour, grower calculator.
