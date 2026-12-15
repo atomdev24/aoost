@@ -13,6 +13,7 @@ export const TIPS = {
   free: "Free: drag the corner to change the shape. Click Free again to keep proportions.",
   section: "Drag the section's bottom edge to change its height.",
   ref: "References stay on the board and never go live. Drag one onto the page to use it.",
+  typing: "Typing doesn't run shortcuts. To change words, select the text and type, or double-click it.",
   draw: "Drag to draw (Shift keeps it square, Alt draws from the middle). In a free-layout section it lands where you draw; on empty board it waits there, off the site.",
 } as const;
 export type TipId = keyof typeof TIPS;

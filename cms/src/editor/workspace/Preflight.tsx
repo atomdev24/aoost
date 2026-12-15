@@ -29,25 +29,30 @@ export function Preflight() {
     if (c.nodeId) setTimeout(() => selectBlock(c.nodeId!), 60);
   };
   const toFix = checks.filter((c) => c.level === "fix").length;
+  // The badge counts what's worth fixing (orange); with nothing to fix, the quieter checks (grey).
+  // It used to count everything in orange, so 2 warnings and 9 missing descriptions read as 11 errors.
+  const shown = toFix || checks.length;
+  const ordered = [...checks].sort((a, b) => Number(b.level === "fix") - Number(a.level === "fix"));
   return (
     <>
       <button
         type="button"
         className={`ed-preflight${toFix ? "" : " is-soft"}`}
-        aria-label={`${checks.length} ${checks.length === 1 ? "thing" : "things"} to check before publishing`}
+        aria-label={toFix ? `${toFix} to fix and ${checks.length - toFix} to check before publishing` : `${checks.length} ${checks.length === 1 ? "thing" : "things"} to check before publishing`}
         title="Pre-flight: things to check before publishing"
         aria-haspopup="dialog"
         aria-expanded={!!at}
         onClick={(e) => setAt(at ? null : anchorOf(e.currentTarget))}
       >
-        {checks.length}
+        {toFix ? <span aria-hidden="true">!</span> : null}
+        {shown}
       </button>
       {at ? (
         <Popover anchor={at} onClose={() => setAt(null)} label="Pre-flight checks" width={340} className="ed-preflight-pop">
           <b>Pre-flight</b>
           <p className="ed-preflight-sub">Worth checking before it goes live. Nothing here stops you publishing.</p>
           <ul>
-            {checks.map((c) => (
+            {ordered.map((c) => (
               <li key={c.id} className={`is-${c.level}`}>
                 <span>
                   {c.text}

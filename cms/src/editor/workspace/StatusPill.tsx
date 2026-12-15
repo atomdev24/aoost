@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { anchorOf, Popover, type Anchor } from "../ui/Popover";
 import { DEMO } from "../demo";
 import { ClaudePill } from "../parts";
@@ -27,7 +27,16 @@ export function StatusPill({ save, saveTitle, savedText, count, live }: { save: 
         onClick={(e) => setAt(at ? null : anchorOf(e.currentTarget))}
       >
         <span aria-hidden="true" />
-        <span className="ed-statechip-text">{text}</span>
+        <span className="ed-statechip-text">
+          {/* Words wrap out of sight one by one when the top bar is tight (never cut mid-word). */}
+          {text.split(" ").map((w, i) => (
+            // The space between words is real text (screen readers, copy), not just the flex gap.
+            <Fragment key={i}>
+              {i ? " " : null}
+              <span>{w}</span>
+            </Fragment>
+          ))}
+        </span>
       </button>
       {at ? (
         <Popover anchor={at} onClose={() => setAt(null)} label="Status" width={300} className="ed-status-pop">

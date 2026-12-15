@@ -9,6 +9,8 @@ export interface Env {
   DEMO: DurableObjectNamespace<DemoStore>;
   /** Set (by the worker, per request) while serving the demo editor: everything reads and writes the demo draft. */
   IS_DEMO?: "1";
+  /** Set with IS_DEMO: the visitor's own copy of the demo (demo-room.ts). Unset: the shared demo. */
+  DEMO_ROOM?: string;
   /** "password" (EDITOR_PASSWORD) or "access" (Cloudflare Access JWT). */
   AUTH_MODE: string;
   ACCESS_TEAM_DOMAIN: string;
@@ -29,10 +31,11 @@ export interface Env {
 
 /** One draft per site: a single, fixed Durable Object (and one more for the demo editor). */
 export const draftStub = (env: Env): DurableObjectStub<DraftStore> =>
-  env.IS_DEMO ? (env.DEMO.get(env.DEMO.idFromName("demo")) as unknown as DurableObjectStub<DraftStore>) : env.DRAFT.get(env.DRAFT.idFromName("site"));
-export const demoStub = (env: Env) => env.DEMO.get(env.DEMO.idFromName("demo"));
+  env.IS_DEMO ? (demoStub(env) as unknown as DurableObjectStub<DraftStore>) : env.DRAFT.get(env.DRAFT.idFromName("site"));
+/** The demo draft: the visitor's own copy ("room:<id>") when the request has one, else the shared one. */
+export const demoStub = (env: Env) => env.DEMO.get(env.DEMO.idFromName(env.DEMO_ROOM ? `room:${env.DEMO_ROOM}` : "demo"));
 /** The env for a demo request: the demo draft, and nothing that reaches GitHub or publishes. */
-export const demoEnv = (env: Env): Env => ({ ...env, IS_DEMO: "1", GITHUB_TOKEN: undefined, ALLOW_LOCAL_PUBLISH: undefined });
+export const demoEnv = (env: Env, room?: string): Env => ({ ...env, IS_DEMO: "1", DEMO_ROOM: room, GITHUB_TOKEN: undefined, ALLOW_LOCAL_PUBLISH: undefined });
 
 /** Read the draft site through RPC. */
 export async function readDraft(env: Env): Promise<{ site: import("../schema").Site; version: number }> {

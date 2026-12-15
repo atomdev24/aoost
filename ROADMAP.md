@@ -57,6 +57,10 @@ sample (nav badge), section2-3 (5), plus the four older ones (annotations, resiz
 image-shade). Some may be real bugs, not drift: projects-table and projects-journals placement first.
 Next: rewrite them in small batches; the Thursday night audit lists what's left.
 
+## Done (15 Dec 2026): usability test fixes
+- From the hands-on test (Claude project doc claude/cms-usability-test-2026-12-15.md): the hidden nav menu over the hero, typing that ran shortcuts, Simple mode's toolbar, solid dialogs, wrapping labels, the pre-flight badge, the status chip, phone touch areas, the new-variant button, and a copy of the demo per visitor.
+- Left as it is: the editor opens zoomed out (Alex's call). Text boxes in free layout keep their drawn height, so the selection can be taller than the words.
+
 ## Done (15 Dec 2026): editor diagnostics
 
 `aoostDiag` in the editor, `npm run compare` (editor frames next to the site, with differences),
