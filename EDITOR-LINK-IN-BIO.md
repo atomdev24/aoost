@@ -29,6 +29,12 @@ rest of the editor.
   half a second after typing; Publish puts them live (the site rebuilds in about a minute, and the
   editor follows the rebuild). Discard puts the draft back to what is live. On phones, Edit and
   Preview are tabs. Drag a row by its grip, or arrow keys on the grip, to reorder.
+- *Placing pictures* (Alex: "the Aerobotics logo is being clipped off, and there's no way to adjust
+  it"). Every picture (profile, thumbnail, card) has **Adjust**: drag it in a frame of the same
+  shape to choose what stays in view (or arrow keys), zoom 50–400%, and **Fill the frame** or
+  **Show all of it** (for logos). Stored as `avatarFrame` / `imageFrame` ({ fit, zoom, x, y }) and
+  drawn with the same CSS on the page and in the editor (`frameStyle`: object-fit, object-position,
+  scale), so the preview is exact.
 - *Two people at once.* Every save carries the version it was based on; a save over someone else's
   newer one is refused and their version is loaded with a note. Idle editors look for changes
   every 20 seconds and when the tab comes back.
@@ -39,7 +45,7 @@ rest of the editor.
   /admin/links. They sign in through Cloudflare Access like everyone else (BLOCKERS.md).
 
 - *In the demo editor* (/demo, for showing Aerobotics): the Links button is there too, with
-  Aerobotics' links pointing at the demo's pages (demo/links.ts). Publishing there only pretends
+  what Aerobotics' Linktree holds (videos, Blog, Press, Products; demo/links.ts), with the logo shown whole. Publishing there only pretends
   (the published copy becomes the demo's "live" page), uploads stay off, and the nightly reset
   puts it back.
 

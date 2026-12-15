@@ -17,6 +17,20 @@ const Url = z
 /** A picture: an upload (/media/…), the repo's art (/art/…) or a full address. */
 const Picture = z.string().max(2000).refine((u) => /^(\/media\/|\/art\/|https:\/\/)/.test(u), "An uploaded picture");
 
+/**
+ * How a picture sits in its frame (the round profile picture, a thumbnail, a card). fill: the
+ * picture covers the frame (edges may be cut); whole: all of it shows (for logos). Then a zoom
+ * (below 1 leaves room around it) and the point kept in view, in % of its width and height.
+ */
+export const PictureFrame = z.object({
+  fit: z.enum(["fill", "whole"]).optional(),
+  zoom: z.number().min(0.5).max(4),
+  x: z.number().min(0).max(100),
+  y: z.number().min(0).max(100),
+});
+export type PictureFrame = z.infer<typeof PictureFrame>;
+export const FRAME_DEFAULT: PictureFrame = { zoom: 1, x: 50, y: 50 };
+
 const Common = {
   id: z.string().regex(/^[\w-]{1,40}$/),
   /** Hidden items stay in the list for later, but aren't on the page. */
@@ -33,6 +47,7 @@ export const LinkItem = z.object({
   /** A small square picture beside the title, or the big picture on a card. */
   image: Picture.optional(),
   imageAlt: z.string().max(200).optional(),
+  imageFrame: PictureFrame.optional(),
   /** row: a plain line. card: a big picture with the title under it. */
   style: z.enum(["row", "card"]).optional(),
   /** Shown from this day (Cape Town time) and until the end of that day. */
@@ -67,6 +82,7 @@ export const LinksDoc = z.object({
     /** One line under the name. */
     bio: z.string().max(200).optional(),
     avatar: Picture.optional(),
+    avatarFrame: PictureFrame.optional(),
   }),
   look: z.object({
     /** The cutting mat behind the page, as on the homepage. */
@@ -108,6 +124,17 @@ export function starterLinks(name: string, socials: { network: string; url: stri
     items: [{ id: "site", kind: "link", title: "Website", url: "/" }],
     highlightFirst: true,
   };
+}
+
+/** The CSS that places a picture in its frame (an <img> with object-fit: cover inside a clipping box). */
+export function frameStyle(f: PictureFrame | undefined): string {
+  if (!f) return "";
+  const r = (n: number) => Math.round(n * 100) / 100;
+  const out: string[] = [];
+  if (f.fit === "whole") out.push("object-fit:contain");
+  if (f.x !== 50 || f.y !== 50) out.push(`object-position:${r(f.x)}% ${r(f.y)}%`);
+  if (f.zoom !== 1) out.push(`transform:scale(${r(f.zoom)})`, `transform-origin:${r(f.x)}% ${r(f.y)}%`);
+  return out.join(";");
 }
 
 /** Today in Cape Town (the site's home), as YYYY-MM-DD. */

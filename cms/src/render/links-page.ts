@@ -1,4 +1,4 @@
-import { capeTownDay, LINKS_PATH, showsOn, SOCIAL_LABEL, type LinkItem, type LinksDoc, type LinksItem } from "../model/links";
+import { capeTownDay, frameStyle, LINKS_PATH, type PictureFrame, showsOn, SOCIAL_LABEL, type LinkItem, type LinksDoc, type LinksItem } from "../model/links";
 import { imageSources } from "./media";
 
 /**
@@ -53,9 +53,11 @@ function linkAttrs(item: LinkItem, opts: LinksRenderOptions): string {
 /** The attributes that let the small script show or hide a scheduled link on the visitor's own day. */
 const scheduleAttrs = (item: LinksItem) => (item.kind === "link" ? `${item.from ? ` data-from="${item.from}"` : ""}${item.until ? ` data-until="${item.until}"` : ""}` : "");
 
-function picture(src: string, alt: string, cls: string, sizes: string): string {
+/** A picture in a clipping frame, placed as the editor set it (zoom, the point kept in view, fill or whole). */
+function picture(src: string, alt: string, cls: string, sizes: string, frame?: PictureFrame, lazy = true): string {
   const s = imageSources(src);
-  return `<img class="${cls}" src="${esc(s.src)}"${s.srcSet ? ` srcset="${esc(s.srcSet)}" sizes="${sizes}"` : ""} alt="${esc(alt)}" loading="lazy" decoding="async">`;
+  const style = frameStyle(frame);
+  return `<span class="${cls}"><img src="${esc(s.src)}"${s.srcSet ? ` srcset="${esc(s.srcSet)}" sizes="${sizes}"` : ""} alt="${esc(alt)}"${lazy ? ' loading="lazy"' : ""} decoding="async"${style ? ` style="${style}"` : ""}></span>`;
 }
 
 function renderItem(item: LinksItem, index: number, doc: LinksDoc, opts: LinksRenderOptions, hiddenNow: boolean): string {
@@ -66,11 +68,11 @@ function renderItem(item: LinksItem, index: number, doc: LinksDoc, opts: LinksRe
   if (item.style === "card" && item.image) {
     return (
       `<li class="lb-i"${scheduleAttrs(item)}${hidden}><a class="lb-card${strong}" ${linkAttrs(item, opts)}>` +
-      picture(item.image, item.imageAlt ?? "", "lb-card-img", "(min-width: 520px) 480px, 100vw") +
+      picture(item.image, item.imageAlt ?? "", "lb-card-img", "(min-width: 520px) 480px, 100vw", item.imageFrame) +
       `<span class="lb-card-text"><span class="lb-t">${esc(item.title)}</span>${note}</span><span class="lb-go">${ARROW}</span></a></li>`
     );
   }
-  const thumb = item.image ? picture(item.image, item.imageAlt ?? "", "lb-thumb", "44px") : "";
+  const thumb = item.image ? picture(item.image, item.imageAlt ?? "", "lb-thumb", "44px", item.imageFrame) : "";
   return (
     `<li class="lb-i"${scheduleAttrs(item)}${hidden}><a class="lb-row${strong}${thumb ? " has-thumb" : ""}" ${linkAttrs(item, opts)}>` +
     thumb +
@@ -97,7 +99,9 @@ a{color:inherit;text-decoration:none}
 .lb{width:100%;max-width:480px;margin:0 auto;padding:56px 18px 40px;display:flex;flex-direction:column;gap:28px}
 .lb-ruler{position:fixed;left:0;right:0;top:0;height:14px;pointer-events:none;color:${t.tick};background:repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 10px) 0 0/100% 5px no-repeat,repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 50px) 0 0/100% 10px no-repeat;opacity:.9}
 .lb-head{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
-.lb-avatar{width:88px;height:88px;border-radius:50%;object-fit:cover;background:${t.card};box-shadow:0 0 0 1px ${t.rule},0 0 0 5px ${t.bg},0 0 0 6px ${t.rule}}
+.lb-avatar,.lb-thumb,.lb-card-img{display:block;overflow:hidden;background:${t.card}}
+.lb-avatar img,.lb-thumb img,.lb-card-img img{display:block;width:100%;height:100%;object-fit:cover}
+.lb-avatar{width:88px;height:88px;border-radius:50%;box-shadow:0 0 0 1px ${t.rule},0 0 0 5px ${t.bg},0 0 0 6px ${t.rule}}
 .lb-name{margin:6px 0 0;font:500 22px/1.15 "Lexend",ui-sans-serif,system-ui,sans-serif;letter-spacing:-.02em}
 .lb-bio{margin:0;max-width:34ch;color:${t.sub};font-weight:300;font-size:14px}
 .lb-socials{display:flex;gap:4px;margin:2px 0 0;padding:0;list-style:none}
@@ -114,13 +118,13 @@ a{color:inherit;text-decoration:none}
 .lb-row:hover,.lb-card:hover{border-color:${t.hover}}
 .lb-row:active,.lb-card:active{transform:scale(.985)}
 .lb-row:focus-visible,.lb-card:focus-visible,.lb-socials a:focus-visible,.lb-foot a:focus-visible{outline:2px solid ${fill};outline-offset:3px}
-.lb-thumb{flex:none;width:40px;height:40px;border-radius:9px;object-fit:cover;background:${t.bg}}
+.lb-thumb{flex:none;width:40px;height:40px;border-radius:9px}
 .lb-text,.lb-card-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .lb-t{font-weight:500;font-size:15px;letter-spacing:-.01em;overflow-wrap:anywhere}
 .lb-note{font:400 11.5px/1.35 "JetBrains Mono",ui-monospace,monospace;color:${t.sub};overflow-wrap:anywhere}
 .lb-go{flex:none;display:grid;place-items:center;width:24px;height:24px;color:${t.sub}}
 .lb-card{flex-direction:column;align-items:stretch;gap:0;overflow:hidden}
-.lb-card-img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:${t.bg};border-bottom:1px solid ${t.rule}}
+.lb-card-img{width:100%;aspect-ratio:4/3;border-bottom:1px solid ${t.rule}}
 .lb-card-text{padding:12px 44px 14px 16px}
 .lb-card .lb-go{position:absolute;right:12px;bottom:14px}
 .is-strong{background:${fill};border-color:${fill};color:${onFill}}
@@ -190,7 +194,7 @@ export function renderLinksPage(doc: LinksDoc, opts: LinksRenderOptions = {}): s
     .filter(Boolean)
     .join("\n");
 
-  const avatar = doc.profile.avatar ? picture(doc.profile.avatar, "", "lb-avatar", "88px").replace(' loading="lazy"', "") : "";
+  const avatar = doc.profile.avatar ? picture(doc.profile.avatar, "", "lb-avatar", "88px", doc.profile.avatarFrame, false) : "";
   const body =
     `<div class="lb-ruler" aria-hidden="true"></div>` +
     `<main class="lb">` +

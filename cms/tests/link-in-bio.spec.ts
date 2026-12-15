@@ -122,12 +122,40 @@ test("the demo editor has it too, with Aerobotics' links, and publishing only pr
   await page.getByRole("button", { name: "Link in bio" }).click();
   await expect(page.getByRole("dialog", { name: "Link in bio" })).toBeVisible();
   await expect(preview(page).getByRole("heading", { name: "Aerobotics" })).toBeVisible();
-  await expect(preview(page).getByRole("link", { name: /Request a demo/ })).toBeVisible();
+  await expect(preview(page).getByRole("link", { name: /TrueFruit Grade/ })).toBeVisible();
+  await expect(preview(page).getByRole("heading", { name: "Press" })).toBeVisible();
   await page.screenshot({ path: "test-results/links-demo.png" });
-  await page.locator(".lk-item-main").filter({ hasText: "Careers" }).click();
-  await page.locator(".lk-item.is-open").getByLabel("Title", { exact: true }).fill("Careers at Aerobotics");
+  await page.locator(".lk-item-main").filter({ hasText: "Aerobotics Blog" }).click();
+  await page.locator(".lk-item.is-open").getByLabel("Title", { exact: true }).fill("The Aerobotics blog");
   await expect(page.locator(".lk-status")).toHaveText(/Saved, not published/, { timeout: 5000 });
   await page.getByRole("dialog", { name: "Link in bio" }).getByRole("button", { name: "Publish", exact: true }).click();
   await expect(page.locator(".lk-status")).toHaveText("Live");
+  await page.request.post("/demo/api/editor/demo/reset");
+});
+
+test("place a picture in its frame: show all of a logo, zoom, drag", async ({ page }) => {
+  await page.request.post("/demo/api/editor/demo/reset");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/demo/");
+  await page.getByRole("button", { name: "Link in bio" }).click();
+  const avatar = preview(page).locator(".lb-avatar img");
+  // The demo's logo is set to show whole, a little smaller than the circle.
+  await expect(avatar).toHaveAttribute("style", /object-fit:contain/);
+  await page.getByRole("dialog", { name: "Link in bio" }).getByRole("button", { name: "Adjust" }).first().click();
+  await page.locator(".lk-frame").getByRole("radio", { name: "Fill the frame" }).click();
+  await page.locator(".lk-frame").getByRole("button", { name: "Zoom in" }).click();
+  await expect(page.locator(".lk-zoom output")).toHaveText("82%");
+  await expect(avatar).not.toHaveAttribute("style", /object-fit:contain/);
+  await expect(avatar).toHaveAttribute("style", /scale\(0\.82\)/);
+  const box = page.locator(".lk-frame-box");
+  const b = (await box.boundingBox())!;
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(b.x + b.width / 2 + 30, b.y + b.height / 2, { steps: 4 });
+  await page.mouse.up();
+  await expect(avatar).toHaveAttribute("style", /object-position:\d+(\.\d+)?% 50%/);
+  await page.screenshot({ path: "test-results/links-frame.png" });
+  await page.locator(".lk-frame").getByRole("button", { name: "Reset" }).click();
+  await expect(page.locator(".lk-zoom output")).toHaveText("100%");
   await page.request.post("/demo/api/editor/demo/reset");
 });

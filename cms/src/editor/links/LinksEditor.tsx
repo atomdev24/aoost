@@ -97,7 +97,14 @@ export function LinksEditor({ onClose, aside }: { onClose?: () => void; aside?: 
         <div className="lk-edit" role="tabpanel" aria-label="Edit">
           <section className="lk-card" aria-labelledby="lk-profile">
             <h2 id="lk-profile">Profile</h2>
-            <PictureInput label="Profile picture" round value={doc.profile.avatar} onChange={(avatar) => change((d) => ({ ...d, profile: { ...d.profile, avatar } }))} />
+            <PictureInput
+              label="Profile picture"
+              shape="round"
+              value={doc.profile.avatar}
+              onChange={(avatar) => change((d) => ({ ...d, profile: { ...d.profile, avatar } }))}
+              frame={doc.profile.avatarFrame}
+              onFrame={(avatarFrame) => change((d) => ({ ...d, profile: { ...d.profile, avatarFrame } }))}
+            />
             <label className="lk-field">
               <span>Name</span>
               <input value={doc.profile.name} maxLength={60} onChange={(e) => change((d) => ({ ...d, profile: { ...d.profile, name: e.target.value } }))} placeholder="aoost" />

@@ -1,7 +1,8 @@
 import { useRef, useState } from "react";
-import { capeTownDay, moveItem, scheduleNote, showsOn, type LinkItem, type LinksDoc, type LinksItem } from "../../model/links";
+import { capeTownDay, frameStyle, moveItem, scheduleNote, showsOn, type LinkItem, type LinksDoc, type LinksItem } from "../../model/links";
 import { imageSources } from "../../render/media";
 import { PictureInput } from "./PictureInput";
+import { toStyle } from "./FrameAdjust";
 
 type Change = (fn: (doc: LinksDoc) => LinksDoc) => void;
 
@@ -101,7 +102,7 @@ export function ItemList({ doc, change, openId, setOpenId }: { doc: LinksDoc; ch
                 {item.kind === "link" ? (
                   <>
                     <span className={`lk-item-thumb${item.style === "card" ? " is-card" : ""}`} aria-hidden="true">
-                      {item.image ? <img src={imageSources(item.image).src} alt="" /> : <LinkGlyph />}
+                      {item.image ? <img src={imageSources(item.image).src} alt="" style={toStyle(frameStyle(item.imageFrame))} /> : <LinkGlyph />}
                     </span>
                     <span className="lk-item-text">
                       <span className="lk-item-title">{item.title || <em>Untitled link</em>}</span>
@@ -158,7 +159,14 @@ function ItemDetails({ item, index, count, change, close }: { item: LinksItem; i
             </span>
             <input value={item.note ?? ""} maxLength={160} onChange={(e) => set({ note: e.target.value || undefined })} placeholder="12 pieces, until Sunday" />
           </label>
-          <PictureInput label="Picture" value={item.image} onChange={(image) => set({ image, style: image ? item.style : undefined })} />
+          <PictureInput
+            label="Picture"
+            shape={item.style === "card" ? "card" : "square"}
+            value={item.image}
+            onChange={(image) => set({ image, style: image ? item.style : undefined })}
+            frame={item.imageFrame}
+            onFrame={(imageFrame) => set({ imageFrame })}
+          />
           {item.image ? (
             <>
               <div className="lk-field">

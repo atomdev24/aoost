@@ -58,3 +58,18 @@ describe("link in bio", () => {
     expect(validateLinks(s).ok).toBe(true);
   });
 });
+
+describe("picture frames", () => {
+  it("writes the CSS for zoom, position and fit, and nothing for the default", async () => {
+    const { frameStyle } = await import("./links");
+    expect(frameStyle(undefined)).toBe("");
+    expect(frameStyle({ zoom: 1, x: 50, y: 50 })).toBe("");
+    expect(frameStyle({ fit: "whole", zoom: 0.72, x: 50, y: 50 })).toBe("object-fit:contain;transform:scale(0.72);transform-origin:50% 50%");
+    expect(frameStyle({ zoom: 2, x: 30, y: 10 })).toBe("object-position:30% 10%;transform:scale(2);transform-origin:30% 10%");
+  });
+  it("the demo's Aerobotics page is valid", async () => {
+    const { DEMO_LINKS } = await import("../demo/links");
+    expect(validateLinks(DEMO_LINKS).ok).toBe(true);
+    expect(validateLinks({ ...DEMO_LINKS, profile: { ...DEMO_LINKS.profile, avatarFrame: { zoom: 9, x: 50, y: 50 } } }).ok).toBe(false);
+  });
+});
