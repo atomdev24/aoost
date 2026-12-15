@@ -5,6 +5,7 @@ import { openDesigns } from "../templates/designs-open";
 import { propose } from "../variants/actions";
 import { resetTips } from "../tips/tips";
 import { nodeToBoard } from "../board/ref-page";
+import { openCollections } from "../collections/collections-open";
 import { openProblemLog, openReport } from "../problems";
 import { locate } from "../../model/page-ops";
 import type { Breakpoint } from "../../schema";
@@ -154,6 +155,7 @@ export const RUNNERS: Record<ActionId, () => boolean | void> = {
   "panel.theme": () => togglePanel("theme"),
   "panel.fonts": () => togglePanel("fonts"),
   "panel.global": () => togglePanel("global"),
+  "panel.collections": () => openCollections(),
   "panel.links": () => toggleLinks(),
   "panel.cards": () => toggleCards(),
   "insert.quick": () => !isAdjusting() && (openQuickInsert(), true),

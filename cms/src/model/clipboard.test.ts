@@ -4,7 +4,7 @@ import { validateSite, type Node, type Page } from "../schema";
 import { copyOf, copyStyle, pasteClip, pasteStyle } from "./clipboard";
 import { createNode, locate } from "./page-ops";
 
-const page = (): Page => structuredClone(demoSite.pages.find((p) => p.id === "about-us")!);
+const page = (): Page => structuredClone(demoSite().pages.find((p) => p.id === "about-us")!);
 
 describe("copy and paste", () => {
   it("pastes a block right after the one selected, with a new id", () => {
@@ -16,7 +16,7 @@ describe("copy and paste", () => {
     const at = locate(next, id)!;
     expect(at.kind === "node" && at.section.id).toBe(p.sections[3]!.id);
     expect(at.kind === "node" && at.index).toBe(1);
-    expect(validateSite({ ...demoSite, pages: demoSite.pages.map((x) => (x.id === next.id ? next : x)) }).ok).toBe(true);
+    expect(validateSite({ ...demoSite(), pages: demoSite().pages.map((x) => (x.id === next.id ? next : x)) }).ok).toBe(true);
   });
   it("pastes a section after the section, and at the end with nothing selected", () => {
     const p = page();
