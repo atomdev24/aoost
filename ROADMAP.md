@@ -44,18 +44,19 @@ Agreed with Alex on 19 Nov 2026 after an end-to-end review of the editor (full n
 7. Engine / site-pack split for the Aerobotics website (see HANDBOOK.md §7). Started: the Aerobotics block pack (`components/aerobotics/`) is in the demo's Brand tab.
 8. Variants front and centre (`EDITOR-VARIANTS.md`): rows on the board, propose, vote, Review, Pick keeping earlier versions. Next: A/B tests from variants, notifications.
 
-## Next section: event and marketing tools (proposed 15 Dec 2026, not agreed yet)
+## Next section: event and marketing tools (Alex, 15 Dec 2026)
 
-Tools we could build into the CMS instead of renting. Research, sources and effort in
-`EVENTS-AND-MARKETING-TOOLS.md`. Alex picks what goes into the order of work.
+Tools we build into the CMS instead of renting. Research, sources and effort in
+`EVENTS-AND-MARKETING-TOOLS.md`.
 
-- **For the next event:** staff cards with QR and NFC; an event page kit with counted QR codes;
-  booth lead capture (badge QR or card photo, qualifying questions, offline, into HubSpot); instant
-  follow-up; book a demo; a booth game and screen (from the rodeo game); photo booth and gallery;
-  a post-event report.
-- **Everyday marketing:** short links with UTM and QR; share previews; a signup block; a testimonial
-  wall; a social planner; a press kit.
-- **Suggested first:** staff cards, event page kit and lead capture, then follow-up and the report.
+1. **Staff cards** first: a digital business card per person (QR, NFC, Save contact) for when there
+   are no printed cards.
+2. **Event page kit**: event template with booth, map, demo booking, team cards and counted QR codes.
+3. **Event report**: kept on the list; another team does it today with a Claude artifact.
+4. Later: business card photos from the WhatsApp group straight into Salesforce.
+- Not doing: booth lead capture app, same-day follow-up (sales does it), booth game, photo booth.
+- Still proposed: short links with UTM and QR, share previews, signup block, testimonial wall, social
+  planner, press kit, email signatures, brochure library, prospect pages, product tour, grower calculator.
 
 ## Tests to rewrite
 

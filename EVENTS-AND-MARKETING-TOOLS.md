@@ -1,7 +1,7 @@
 # Event and marketing tools to build in-house
 
 Researched 15 Dec 2026 for Alex: which paid tools around events, social and marketing we could
-build into the CMS instead of renting. Not agreed yet; Alex picks what goes into the order of work.
+build into the CMS instead of renting. Alex sorted the first list on 15 Dec 2026 (below). Leads go to Salesforce, not HubSpot.
 The roadmap's "Next section: event and marketing tools" lists the short version.
 
 ## What we already have to build on
@@ -37,42 +37,46 @@ ticketfairy.com/blog/2026/04/20/beyond-badge-scanners-trade-show-lead-capture-te
 bizbash.com/event-tech/new-event-tech-tools-for-december-2026,
 bitly.com/blog/linktree-alternatives, famewall.io/blog/small-business-tools.
 
-## Ideas, ranked
+## Alex's call (15 Dec 2026)
 
-Effort is a rough guess for one Claude session building with tests, before Alex's review.
-
-### A. For the next event (the biggest opportunity)
+### On the roadmap
 
 | # | Tool | Replaces | What it does | Effort |
 |---|---|---|---|---|
-| A1 | **Staff cards** | Blinq, Popl | `/card/<name>`: photo, role, phone, WhatsApp, LinkedIn, "Save contact" (vCard), a QR for the phone screen and an NFC sticker or card that opens it. Edited in the CMS like link in bio | 2–3 days |
-| A2 | **Event page kit** | Event microsites | An event template: booth number and hall map, dates, what we're showing, book a demo, team cards. Per-event link in bio and QR codes with UTM tags, so every printed QR is counted | 3–4 days (reuses templates and link in bio) |
-| A3 | **Booth lead capture** | Rented scanners, Blinq, Zuant | A phone app (the editor already installs as one) at `/admin/leads`: scan a badge QR or photograph a business card (Claude reads it), 3–5 qualifying questions per event, hot/warm/cold, notes and voice memo, works offline in a hall with bad signal, then syncs to HubSpot. A "Booth" role like the link in bio role, so temps see nothing else | 1–2 weeks |
-| A4 | **Instant follow-up** | Marketo/HubSpot sequences | The visitor gets an email (or WhatsApp) within minutes with what they asked for: brochure in their language, demo video, a booking link. Claude drafts the personal follow-up from the staff notes for a person to send | 3–5 days after A3 |
-| A5 | **Book a demo** | Calendly, HubSpot meetings | Slots at the booth before and during the show, on the event page and the staff cards | 2–4 days (or link HubSpot meetings) |
-| A6 | **Booth game and screen** | Captello, Seeker, Slido | A short game or quiz on visitors' phones (QR on the stand), a leaderboard on the booth screen, prize at the end of each day. Entry asks for an email, so it's also lead capture. Built from the rodeo game and the leaderboard ticker. A kiosk mode loops pages and live results | 1–2 weeks |
-| A7 | **Photo booth and gallery** | Snapbar, Premagic | Photos at the stand with a branded frame (fynbos skull, Aerobotics), a QR to download and share, and a gallery page after the show | 4–6 days |
-| A8 | **Post-event report** | momencio, Explori SlidePal | Leads by day, hour and tier, QR scans and visits per placement (Clarity), demos booked, follow-ups sent, and a summary written by Claude | 3–4 days after A3 |
+| 1 | **Staff cards** (first) | Blinq, Popl | `/card/<name>`: photo, role, phone, WhatsApp, LinkedIn, "Save contact" (vCard), a QR for the phone screen and an NFC sticker or card that opens it. For when there are no printed cards. Edited in the CMS like link in bio | 2–3 days |
+| 2 | **Event page kit** | Event microsites | An event template: booth number and hall map, dates, what we're showing, book a demo, team cards. Per-event link in bio and QR codes with UTM tags, so every printed QR is counted | 3–4 days |
+| 3 | **Event report** (kept, not Alex's) | momencio, Explori SlidePal | Already done by another team with a Claude artifact. Later: feed it the QR scans and page visits from the event page | Later |
+| 4 | **Business cards to Salesforce** (later) | Manual entry | Today the team posts card photos in the WhatsApp group and Claude turns an export into Salesforce leads, with people updating them by hand. Later: a photo goes in, Claude reads it, the lead lands in Salesforce with the event and the rep, and someone only checks it | Later |
 
-### B. Everyday marketing (around the website and social)
+### Not doing
+
+- Booth lead capture app (the WhatsApp process stays for now; see 4).
+- Same-day follow-up (the sales team does this themselves).
+- Booth game and photo booth.
+
+### Everyday marketing (still proposed)
 
 | # | Tool | Replaces | What it does | Effort |
 |---|---|---|---|---|
-| B1 | **Short links, UTM and QR** | Bitly, Dub | `aoost.com/go/x` style links made in the CMS, a UTM builder, a QR for each, click counts. Same engine as the link in bio click stats | 3–5 days |
+| B1 | **Short links, UTM and QR** | Bitly, Dub | `/go/x` links made in the CMS, a UTM builder, a QR for each, click counts. Same engine as the link in bio click stats; the event kit needs it | 3–5 days |
 | B2 | **Share previews** | OG image tools | An automatic social card per page and post, previewed per platform before publishing | 2–3 days |
-| B3 | **Signup block** | Mailchimp forms | Email or WhatsApp signup on any page and on link in bio, into HubSpot | 2 days |
+| B3 | **Signup block** | Mailchimp forms | Email or WhatsApp signup on any page and on link in bio | 2 days |
 | B4 | **Testimonial wall** | Senja, Famewall | Send a customer a link, they leave a quote or short video, we approve it, and it shows as a block | 4–6 days |
-| B5 | **Social planner** | Buffer, Later | A calendar of posts with previews and approvals, and Claude drafting from a page or post. Posting straight to Instagram and LinkedIn needs their app reviews, so start with plan, approve and copy out | 1–2 weeks for the planner; posting later |
-| B6 | **Press and media kit** | Press pages | Logos, photos, facts and contacts in one page, kept up to date from the CMS | 1–2 days |
+| B5 | **Social planner** | Buffer, Later | A calendar of posts with previews and approvals, Claude drafting from a page or post. Posting straight to Instagram and LinkedIn needs their app reviews, so start with plan, approve and copy out | 1–2 weeks |
+| B6 | **Press and media kit** | Press pages | Logos, photos, facts and contacts in one page | 1–2 days |
 
-## Recommendation
+## More ideas (proposed 15 Dec 2026)
 
-For the next event, build A1, A2 and A3 first, then A4 and A8: cards, an event page whose QR codes
-are counted, lead capture that works offline, follow-up the same day, and a report. Together they
-replace the scanner rental and a lead capture subscription. A6 (the game) is the best crowd-puller
-if there's time, and reuses the rodeo game. From the everyday list, B1 comes first because A2 and
-link in bio both need it.
+| # | Tool | Replaces | What it does | Effort |
+|---|---|---|---|---|
+| C1 | **Email signatures** | Signature tools | From the same staff data as the cards: one consistent signature per person, copied into Gmail or Outlook, linking to their card | 1–2 days with cards |
+| C2 | **Brochure library** | Shared drives, PDFs on WhatsApp | Every brochure in every language on one page, picked by crop and language, with a short link per rep, so we see which ones get opened. Links into the staff cards and event pages | 3–5 days |
+| C3 | **Prospect pages** | Dock, Aligned (deal rooms) | A rep makes a page for one grower in minutes from a template: their crop, a matching case study, demo video, brochure, contacts and next steps. Private link, and the rep sees when it's opened | 1–2 weeks |
+| C4 | **Product tour** | Storylane, Arcade | A clickable walk-through of the product from screenshots, as a block on any page, for the site, the event screen and prospect pages | 1 week |
+| C5 | **Grower calculator** | Lead magnet tools | A simple "what would this save on your farm" calculator (hectares, crop, current scouting cost) that ends in a demo request | 4–6 days, numbers from sales |
 
-Open questions for Alex: which event and its date; whether the badges carry a QR we can read (some
-organisers encrypt them, so the business card photo is the fallback); whether HubSpot is the place
-for leads; which languages the follow-up needs.
+## Order
+
+Staff cards first, then short links (B1, which the event kit needs), then the event page kit. Of the
+new ideas, email signatures ride along with the cards, and the brochure library and prospect pages
+look strongest for sales.
