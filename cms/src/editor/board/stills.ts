@@ -22,7 +22,7 @@ export type Still = { canvas: HTMLCanvasElement; pageId: string; sig: string; w:
 
 const BPS: Breakpoint[] = ["widescreen", "desktop", "tablet", "mobile"];
 const QUIET_MS = 1200;
-const MAX_HEIGHT = 9000;
+const MAX_HEIGHT = 9000; // diag/rules.ts PICTURE_MAX must match
 
 // ------------------------------------------------------------------ the pictures (a tiny store)
 

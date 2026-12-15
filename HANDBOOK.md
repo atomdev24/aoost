@@ -325,6 +325,11 @@ Read it:
 
 When Alex says "something went wrong", read the problem log first.
 
+When the canvas and the site look different, see `EDITOR-DIAGNOSTICS.md`: `aoostDiag.problems()`
+in the editor, `npm run compare` for pictures of every frame next to the site, and the ⋯ →
+**Save a diagnostic report** file Alex can drop in the chat. In cloud sessions run browser tests
+and the compare command with `PW_CHROME=/usr/bin/google-chrome`.
+
 
 
 - GitHub repo: `atomdev24/aoost` (Alex's personal account).

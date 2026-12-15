@@ -11,6 +11,7 @@
     "build:site": "tsx scripts/build-site.ts",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "compare": "node scripts/compare.mjs",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.worker.json",
     "deploy:preview": "npm run playlists:refresh && npm run build && wrangler deploy",
     "playlists:refresh": "tsx scripts/refresh-playlists.ts",

@@ -57,6 +57,12 @@ sample (nav badge), section2-3 (5), plus the four older ones (annotations, resiz
 image-shade). Some may be real bugs, not drift: projects-table and projects-journals placement first.
 Next: rewrite them in small batches; the Thursday night audit lists what's left.
 
+## Done (15 Dec 2026): editor diagnostics
+
+`aoostDiag` in the editor, `npm run compare` (editor frames next to the site, with differences),
+⋯ → Save a diagnostic report, frame problems in "Report a problem", `PW_CHROME` in the Playwright
+config. Brief: `EDITOR-DIAGNOSTICS.md`.
+
 ## Done (15 Dec 2026): staff cards
 - `/card/<name>`: a digital business card per person with Save contact (with photo), call,
   WhatsApp, email, QR code and Write to NFC tag (Chrome on Android). Edited from the rail's Cards
