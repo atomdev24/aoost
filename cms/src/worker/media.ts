@@ -134,6 +134,42 @@ export async function mediaApi(request: Request, env: Env, url: URL): Promise<Re
       return error((e as { status?: number }).status ?? 500, e instanceof Error ? e.message : "Upload failed.");
     }
   }
+  // Sizes made later, for a picture stored without them: uploaded by Claude through the connector,
+  // or from a browser that couldn't make WebP copies. The editor makes them and sends them here.
+  if (request.method === "PUT") {
+    const key = url.searchParams.get("key") ?? "";
+    if (!KEY.test(key)) return error(400, "Not a media key.");
+    const head = await env.MEDIA.head(key);
+    if (!head) return error(404, "No such picture.");
+    if (!/^image\/(jpeg|png|webp|avif)$/.test(head.httpMetadata?.contentType ?? "")) return error(415, "Only photos and PNGs get resized copies.");
+    let form: FormData;
+    try {
+      form = await request.formData();
+    } catch {
+      return error(400, "Expected the resized copies.");
+    }
+    const widths: number[] = [];
+    for (const [name, value] of form) {
+      const m = /^v(\d+)$/.exec(name);
+      const w = m ? Number(m[1]) : 0;
+      if (!(value instanceof File) || !(IMAGE_WIDTHS as readonly number[]).includes(w) || value.size > MAX_UPLOAD) continue;
+      await env.MEDIA.put(`${VARIANT}${key}/${w}.webp`, value.stream(), { httpMetadata: { contentType: "image/webp", cacheControl: "public, max-age=31536000, immutable" } });
+      widths.push(w);
+    }
+    if (!widths.length) return error(400, "No resized copies in the request.");
+    const known = (head.customMetadata?.variants ?? "").split(",").filter(Boolean).map(Number);
+    const all = [...new Set([...known, ...widths])].sort((a, b) => a - b);
+    // R2 keeps metadata with the object, so the original is written again with the new list.
+    const original = await env.MEDIA.get(key);
+    if (!original) return error(404, "No such picture.");
+    const width = Number(form.get("width")) || undefined;
+    const height = Number(form.get("height")) || undefined;
+    const stored = await env.MEDIA.put(key, original.body, {
+      httpMetadata: head.httpMetadata,
+      customMetadata: { ...head.customMetadata, ...(width && !head.customMetadata?.width ? { width: String(Math.round(width)) } : {}), ...(height && !head.customMetadata?.height ? { height: String(Math.round(height)) } : {}), variants: all.join(",") },
+    });
+    return json({ ok: true, item: toItem(stored!) });
+  }
   if (request.method === "DELETE") {
     const key = url.searchParams.get("key") ?? "";
     if (!KEY.test(key)) return error(400, "Not a media key.");

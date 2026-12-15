@@ -17,6 +17,7 @@ import { mcp } from "./mcp";
 import { serveMedia } from "./media";
 import { capeDay, hitKey, scanKey } from "../model/counts";
 import { demoCard } from "./cards";
+import { snapshotResponse } from "./snapshots";
 
 export { DraftStore } from "./draft-store";
 export { DemoStore } from "./demo-store";
@@ -31,6 +32,8 @@ export default {
         return Response.redirect(u.toString(), 301);
       }
     }
+    // Frozen pages for the Page snapshot block are served so they can never run code (snapshots.ts).
+    if (new URL(request.url).pathname.startsWith("/snapshots/")) return snapshotResponse(await env.ASSETS.fetch(request));
     // Public pages and files go straight to the static site (no sign-in work on every visit).
     if (!/^\/(admin|api|mcp|media|preview|staging|demo|hit|_published\.json|_links\.json|_cards\.json|_expires\.json|\.well-known|oauth)(\/|$)/.test(new URL(request.url).pathname)) {
       // A page opened from a printed QR code or an NFC tag (?src=qr / nfc): counted for the weekly report.
@@ -218,3 +221,4 @@ async function demoIn(request: Request, env: Env, url: URL, rest: string, room: 
 async function demoSettings(env: Env) {
   return cleanDemoSettings(await draftStub({ ...env, IS_DEMO: undefined }).kvGet(DEMO_SETTINGS_KEY));
 }
+
