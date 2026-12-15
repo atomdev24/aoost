@@ -18,7 +18,7 @@
 .ed-ntf-item:hover { background: rgb(var(--ed-tint) / 0.05); }
 .ed-ntf-item.is-new { background: color-mix(in srgb, var(--ed-accent) 10%, transparent); }
 .ed-ntf-title { display: flex; align-items: center; gap: 8px; font-weight: 500; }
-.ed-ntf-body { color: var(--ed-sub); }
+.ed-ntf-body { color: var(--ed-sub); white-space: pre-line; }
 .ed-ntf-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ed-attn, var(--ed-amber-text)); flex: none; }
 .ed-ntf-empty { margin: 0; padding: 28px 16px; text-align: center; border-radius: var(--ed-r-bar); background: rgb(var(--ed-tint) / 0.04); color: var(--ed-sub); }
 @media (max-width: 600px) {

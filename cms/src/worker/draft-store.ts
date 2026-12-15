@@ -594,6 +594,19 @@ export class DraftStore extends DurableObject<Env> {
     return waiting ? ((await this.ctx.storage.get<number>(PUB_AT)) ?? null) : null;
   }
 
+  /** Count clicks, saves and scans for a day (AUTOMATIONS.md, weekly report). Only numbers are kept. */
+  async bump(day: string, keys: string[]) {
+    const key = `count:${day}`;
+    const cur = (await this.ctx.storage.get<Record<string, number>>(key)) ?? {};
+    for (const k of keys) if (k in cur || Object.keys(cur).length < 2000) cur[k] = (cur[k] ?? 0) + 1;
+    await this.ctx.storage.put(key, cur);
+  }
+
+  async getCounts(days: string[]): Promise<Record<string, number>[]> {
+    const got = await this.ctx.storage.get<Record<string, number>>(days.map((d) => `count:${d}`));
+    return days.map((d) => got.get(`count:${d}`) ?? {});
+  }
+
   /** Ask an open editor to capture its preview (fallback for get_preview_screenshot). */
   async requestScreenshot(pageId: string, breakpoint: Breakpoint, timeoutMs = 15000): Promise<string | null> {
     if (!this.ctx.getWebSockets().length) return null;

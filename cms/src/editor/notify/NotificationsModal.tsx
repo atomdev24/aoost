@@ -138,6 +138,22 @@ export function NotificationsModal({ onClose }: { onClose: () => void }) {
                 </Button>
               </span>
             </div>
+            <div className="ed-ntf-row">
+              <span>
+                <b>Weekly report</b>
+                <small>Mondays at 08:00: visits, link-in-bio clicks, QR scans and saved contacts, against the week before.</small>
+              </span>
+              <span className="ed-ntf-inline">
+                <Button disabled={busy} onClick={() =>
+                    void run(async () => {
+                      await api.sendReport();
+                      setData({ ...data, notices: (await api.notifications()).notices });
+                    })
+                  }>
+                  Send last week's now
+                </Button>
+              </span>
+            </div>
             {data.settings ? (
               <div className="ed-ntf-kinds" role="table" aria-label="What goes where">
                 <div className="ed-ntf-kind ed-ntf-th" role="row">

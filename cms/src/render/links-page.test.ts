@@ -26,12 +26,12 @@ describe("link-in-bio page", () => {
     expect(html).toContain("<script>(function(){var d=");
   });
   it("highlights the first link that shows today, not one still to come", () => {
-    expect(html).toMatch(/<a class="lb-row is-strong" href="https:\/\/x\.co\/shop" target="_blank" rel="noopener">/);
+    expect(html).toMatch(/<a class="lb-row is-strong" href="https:\/\/x\.co\/shop" target="_blank" rel="noopener" data-hit="l:shop">/);
     expect(html).not.toMatch(/is-strong" href="https:\/\/x\.co\/drop"/);
   });
   it("draws cards, headings, notes, the profile and escapes text", () => {
     expect(html).toContain('<h2>Work</h2>');
-    expect(html).toContain('<a class="lb-card" href="/work">');
+    expect(html).toContain('<a class="lb-card" href="/work" data-hit="l:card">');
     expect(html).toContain('srcset="/media/2026/12/skull.jpg?w=480 480w');
     expect(html).toContain('<span class="lb-note">New prints</span>');
     expect(html).toContain("Things I make &lt;sometimes&gt;");
