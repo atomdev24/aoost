@@ -74,7 +74,7 @@ async function sendEmail(env: Env, n: Notice): Promise<void> {
  * an automation keeps going when a channel is down. `skipIfSeen` skips a repeat (the same id
  * already in the inbox) so a nightly check doesn't buzz every night for the same thing.
  */
-export async function notify(env: Env, input: Omit<Notice, "at" | "read"> & { at?: number }, opts: { skipIfSeen?: boolean } = {}): Promise<boolean> {
+export async function notify(env: Env, input: Omit<Notice, "at" | "read"> & { at?: number }, opts: { skipIfSeen?: boolean; report?: string[] } = {}): Promise<boolean> {
   if (env.IS_DEMO) return false;
   try {
     const draft = draftStub(env);
@@ -87,9 +87,11 @@ export async function notify(env: Env, input: Omit<Notice, "at" | "read"> & { at
     if (settings.push && key) {
       const subs = await getSubs(draft);
       const results = await Promise.all(subs.map((s) => sendPush(s, key, SITE, n.level === "problem" ? "high" : "normal")));
-      const gone = new Set(subs.filter((_, i) => results[i] === "gone").map((s) => s.endpoint));
+      opts.report?.push(...(results.length ? results.map((r) => r.detail) : ["no phone has notifications turned on"]));
+      const gone = new Set(subs.filter((_, i) => results[i]!.result === "gone").map((s) => s.endpoint));
       if (gone.size) await draft.kvPut(SUBS, subs.filter((s) => !gone.has(s.endpoint)), 0);
     }
+    if (settings.push && !key) opts.report?.push("phone notifications aren't set up on the server (VAPID_KEY)");
     if (settings.email && emailReady(env)) await sendEmail(env, n).catch((e) => console.error("notify email", e));
     return true;
   } catch (e) {

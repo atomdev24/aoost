@@ -270,8 +270,9 @@ export async function editorApi(request: Request, env: Env, url: URL, who: Ident
     case "PUT /notifications/settings":
       return json({ ok: true, settings: await putNotifySettings(env, await readJson(request)) });
     case "POST /notifications/test": {
-      const sent = await notify(env, { id: `test-${Date.now()}`, kind: "release", level: "info", title: "Notifications are on", body: "This is how alerts from the automations will reach you.", url: "/admin/" });
-      return sent ? json({ ok: true }) : error(409, "Notifications are off in the demo.");
+      const report: string[] = [];
+      const sent = await notify(env, { id: `test-${Date.now()}`, kind: "release", level: "info", title: "Notifications are on", body: "This is how alerts from the automations will reach you.", url: "/admin/" }, { report });
+      return sent ? json({ ok: true, report }) : error(409, "Notifications are off in the demo.");
     }
     case "POST /health/run":
       return json({ ok: true, ...(await healthTick(env, { newRound: true })) });

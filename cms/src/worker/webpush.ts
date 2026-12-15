@@ -54,14 +54,18 @@ export const pushEndpointOk = (endpoint: unknown): endpoint is string => {
   }
 };
 
-/** Wake one subscription. "gone" means the browser dropped it: forget it. */
-export async function sendPush(sub: PushSubscriptionJson, k: Jwk, subject: string, urgency: "normal" | "high" = "normal"): Promise<"ok" | "gone" | "failed"> {
+/** Wake one subscription. "gone" means the browser dropped it: forget it. `detail` says what the push service answered. */
+export async function sendPush(sub: PushSubscriptionJson, k: Jwk, subject: string, urgency: "normal" | "high" = "normal"): Promise<{ result: "ok" | "gone" | "failed"; detail: string }> {
   try {
     const token = await vapidToken(k, sub.endpoint, subject);
-    const res = await fetch(sub.endpoint, { method: "POST", headers: { Authorization: `vapid t=${token}, k=${vapidPublicKey(k)}`, TTL: "86400", Urgency: urgency, "Content-Length": "0" } });
-    if (res.status === 404 || res.status === 410) return "gone";
-    return res.ok ? "ok" : "failed";
-  } catch {
-    return "failed";
+    const res = await fetch(sub.endpoint, { method: "POST", body: "", headers: { Authorization: `vapid t=${token}, k=${vapidPublicKey(k)}`, TTL: "86400", Urgency: urgency } });
+    const detail = `${new URL(sub.endpoint).hostname} ${res.status}${res.ok ? "" : ": " + (await res.text()).slice(0, 200)}`;
+    if (!res.ok) console.error("push", detail);
+    if (res.status === 404 || res.status === 410) return { result: "gone", detail };
+    return { result: res.ok ? "ok" : "failed", detail };
+  } catch (e) {
+    const detail = `couldn't send: ${e instanceof Error ? e.message : String(e)}`;
+    console.error("push", detail);
+    return { result: "failed", detail };
   }
 }
