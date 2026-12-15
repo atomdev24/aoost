@@ -1,5 +1,5 @@
 import qrcode from "qrcode-generator";
-import { cardPath, companyOf, languagesOf, textIn, type CardLanguage, telOf, digits, toVCard, vcardName, vcardPath, whatsappOf, type CardsDoc, type Person } from "../model/cards";
+import { cardPath, companyOf, languagesOf, langTag, LANGUAGE_OWN_NAME, RTL_LANGUAGES, textIn, type CardLanguage, telOf, digits, toVCard, vcardName, vcardPath, whatsappOf, type CardsDoc, type Person } from "../model/cards";
 import { frameStyle, type LinksDoc } from "../model/links";
 import { fontOf, linksCss, themeColor } from "./links-page";
 import { FONT_INFO } from "../model/links";
@@ -36,6 +36,7 @@ const ICON = {
   linkedin: icon(`<rect x="2" y="2" width="14" height="14" rx="3"/><path d="M5.5 8v4.5M5.5 5.6v.01M8.5 12.5V8M8.5 10c0-1.2.8-2 2-2s1.8.8 1.8 2v2.5"/>`),
   web: icon(`<circle cx="9" cy="9" r="7"/><path d="M2 9h14M9 2c2 2.2 2.8 4.5 2.8 7S11 13.8 9 16c-2-2.2-2.8-4.5-2.8-7S7 4.2 9 2z"/>`),
   share: icon(`<path d="M9 11V2.5M5.5 5.5L9 2l3.5 3.5M4 9v5.5h10V9"/>`),
+  globe: `<svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="7"/><path d="M2 9h14M9 2c2 2.2 2.8 4.5 2.8 7S11 13.8 9 16c-2-2.2-2.8-4.5-2.8-7S7 4.2 9 2z"/></svg>`,
   copy: icon(`<rect x="6" y="6" width="9.5" height="9.5" rx="2"/><path d="M3.5 12V4a1.5 1.5 0 0 1 1.5-1.5h7"/>`),
 };
 const ARROW = `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l6-6M4 3h5v5"/></svg>`;
@@ -77,7 +78,7 @@ function cardCss(doc: CardsDoc): string {
   const sub = dark ? "#9A9C98" : "#5E615C";
   return `
 .cd-ic{flex:none;display:grid;place-items:center;width:40px;height:40px}
-${classic ? ".cd-ic{position:absolute;left:10px;top:50%;transform:translateY(-50%)}" : ".lb-row.has-ic{padding-left:9px}"}
+${classic ? ".cd-ic{position:absolute;left:10px;top:50%;transform:translateY(-50%)}\n[dir=rtl] .cd-ic{left:auto;right:10px}\n[dir=rtl] .lb-go{right:auto;left:18px}" : ".lb-row.has-ic{padding-left:9px}\n[dir=rtl] .lb-row.has-ic{padding-left:16px;padding-right:9px}"}
 .cd-role{margin:-4px 0 0;font-size:14px;font-weight:500}
 .cd-share{margin-top:6px;border-top:1px solid ${dark ? "#3A3D40" : classic ? "rgba(0,0,0,.12)" : "#C9CCC5"};padding-top:18px}
 .cd-share summary{list-style:none;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:8px;min-height:44px;font-size:14px;color:${classic ? "inherit" : sub};border-radius:10px}
@@ -100,7 +101,10 @@ ${classic ? ".cd-ic{position:absolute;left:10px;top:50%;transform:translateY(-50
 const SCRIPT = `<script>(function(){
 var s=document.getElementById("cd-status");function say(t){if(s)s.textContent=t}
 var D=document.documentElement,LB=JSON.parse((document.getElementById("cd-labels")||{}).textContent||"{}");function T(k){var l=LB[D.getAttribute("data-lang")]||LB[Object.keys(LB)[0]]||{};return l[k]||""}
-document.querySelectorAll(".cd-langs button").forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-set")===D.getAttribute("data-lang")));b.addEventListener("click",function(){var l=b.getAttribute("data-set");D.setAttribute("data-lang",l);D.lang=l;try{localStorage.setItem("cardLang",l)}catch(_){}document.querySelectorAll(".cd-langs button").forEach(function(x){x.setAttribute("aria-pressed",String(x===b))});var g=document.querySelector(".cd-langs");if(g)g.setAttribute("aria-label",T("language"));if(!navigator.share)fixCopy()})});
+var RTL=${JSON.stringify(RTL_LANGUAGES)},TAG={zh:"zh-Hant"},g=document.querySelector(".cd-langs"),sel=document.getElementById("cd-lang");
+function setLang(l){D.setAttribute("data-lang",l);D.lang=TAG[l]||l;D.dir=RTL.indexOf(l)>=0?"rtl":"ltr";try{localStorage.setItem("cardLang",l)}catch(_){}sync();if(!navigator.share)fixCopy()}
+function sync(){var c=D.getAttribute("data-lang");document.querySelectorAll(".cd-langs button").forEach(function(x){x.setAttribute("aria-pressed",String(x.getAttribute("data-set")===c))});if(sel)sel.value=c;if(g)g.setAttribute("aria-label",T("language"));if(sel)sel.setAttribute("aria-label",T("language"))}
+document.querySelectorAll(".cd-langs button").forEach(function(b){b.addEventListener("click",function(){setLang(b.getAttribute("data-set"))})});if(sel)sel.addEventListener("change",function(){setLang(sel.value)});sync();
 var save=document.getElementById("cd-save"),data=document.getElementById("cd-vcard");
 if(save&&data){save.addEventListener("click",function(e){var img=document.querySelector(".lb-avatar img");if(!img||!window.Blob)return;e.preventDefault();
 var v=JSON.parse(data.textContent),done=false;function go(photo){if(done)return;done=true;var t=photo?v.text.replace("END:VCARD","PHOTO;ENCODING=b;TYPE=JPEG:"+photo+"\\r\\nEND:VCARD"):v.text;var b=new Blob([t],{type:"text/vcard"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=v.name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000)}
@@ -126,6 +130,9 @@ function row(r: Row, preview: boolean): string {
   return `<li><a${id} class="${cls}" href="${esc(r.href!)}"${r.download ? ` download="${esc(r.download)}"` : ""}${target}>${inner}</a></li>`;
 }
 
+/** Numbers and addresses read left to right, also on an Arabic card. */
+const ltr = (t: string) => `<bdi dir="ltr">${esc(t)}</bdi>`;
+
 const prettyUrl = (u: string) => u.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "");
 
 /** One person's card. */
@@ -144,15 +151,15 @@ export function renderCardPage(doc: CardsDoc, p: Person, opts: CardRenderOptions
   /** A word on the card in each of its languages (the switch shows one), or plain when there's one. */
   const say = (pick: (l: CardLanguage) => string | undefined) => {
     if (langs.length === 1) return esc(pick(main) ?? "");
-    return langs.map((l) => `<span data-l="${l}"${l === main ? "" : ` lang="${l}"`}>${esc(pick(l) ?? "")}</span>`).join("");
+    return langs.map((l) => `<span data-l="${l}"${l === main ? "" : ` lang="${langTag(l)}"`}${RTL_LANGUAGES.includes(l) ? ` dir="rtl"` : ""}>${esc(pick(l) ?? "")}</span>`).join("");
   };
   const label = (k: keyof CardLabels) => say((l) => CARD_LABELS[l][k]);
 
   const rows = ([
     { id: "cd-save", href: base + vcardPath(p), icon: ICON.save, title: label("save"), note: label("saveNote"), strong: true, download: vcardName(p) },
-    p.phone ? { href: `tel:${telOf(p.phone)}`, icon: ICON.phone, title: label("call"), note: esc(p.phone) } : null,
-    wa ? { href: `https://wa.me/${digits(wa)}`, icon: ICON.whatsapp, title: label("whatsapp"), note: esc(wa), external: true } : null,
-    p.email ? { href: `mailto:${p.email}`, icon: ICON.mail, title: label("email"), note: esc(p.email) } : null,
+    p.phone ? { href: `tel:${telOf(p.phone)}`, icon: ICON.phone, title: label("call"), note: ltr(p.phone) } : null,
+    wa ? { href: `https://wa.me/${digits(wa)}`, icon: ICON.whatsapp, title: label("whatsapp"), note: ltr(wa), external: true } : null,
+    p.email ? { href: `mailto:${p.email}`, icon: ICON.mail, title: label("email"), note: ltr(p.email) } : null,
     p.linkedin ? { href: p.linkedin, icon: ICON.linkedin, title: label("linkedin"), external: true } : null,
     p.website ? { href: p.website, icon: ICON.web, title: label("website"), note: esc(prettyUrl(p.website)), external: true } : null,
   ] as (Row | null)[]).filter((r): r is Row => !!r);
@@ -170,10 +177,13 @@ export function renderCardPage(doc: CardsDoc, p: Person, opts: CardRenderOptions
   const roleIn = (l: CardLanguage) => [textIn(doc, p, l).role, company].filter(Boolean).join(" · ");
   const roleHtml = say(roleIn);
   const noteHtml = p.note ? say((l) => textIn(doc, p, l).note) : "";
+  // Up to three languages: a row of buttons (EN | ES). More: a menu, each language in its own words.
   const switcher =
-    langs.length > 1
-      ? `<div class="cd-langs" role="group" aria-label="${esc(CARD_LABELS[shown].language)}">${langs.map((l) => `<button type="button" data-set="${l}" aria-pressed="${l === shown}" lang="${l}">${l.toUpperCase()}</button>`).join("")}</div>`
-      : "";
+    langs.length < 2
+      ? ""
+      : langs.length <= 3
+        ? `<div class="cd-langs" role="group" aria-label="${esc(CARD_LABELS[shown].language)}">${langs.map((l) => `<button type="button" data-set="${l}" aria-pressed="${l === shown}" lang="${langTag(l)}">${l.toUpperCase()}</button>`).join("")}</div>`
+        : `<div class="cd-langs is-menu">${ICON.globe}<select id="cd-lang" aria-label="${esc(CARD_LABELS[shown].language)}">${langs.map((l) => `<option value="${l}" lang="${langTag(l)}"${l === shown ? " selected" : ""}>${esc(LANGUAGE_OWN_NAME[l])}</option>`).join("")}</select><svg class="cd-caret" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4l3 3 3-3"/></svg></div>`;
   const avatar = p.avatar ? picture(p.avatar, p.name, p.avatarFrame, p.avatarShape === "plain") : "";
   const logo = doc.logo ? `<div class="cd-logo"><img src="${esc(imageSources(doc.logo).src)}" alt="${esc(company || "Logo")}"></div>` : "";
   const fonts = `family=${FONT_INFO[fontOf(look)].family.replace(/ /g, "+")}&family=JetBrains+Mono:wght@400;500`;
@@ -216,7 +226,7 @@ export function renderCardPage(doc: CardsDoc, p: Person, opts: CardRenderOptions
     `</main>` +
     (preview ? "" : `<script type="application/json" id="cd-vcard">${vcard}</script><script type="application/json" id="cd-labels">${labelsJson(langs)}</script>${SCRIPT}`);
 
-  return `<!doctype html>\n<html lang="${shown}" data-lang="${shown}">\n<head>\n${head}\n</head>\n<body data-url="${esc(url)}">\n${body}\n</body>\n</html>\n`;
+  return `<!doctype html>\n<html lang="${langTag(shown)}" data-lang="${shown}"${RTL_LANGUAGES.includes(shown) ? ` dir="rtl"` : ""}>\n<head>\n${head}\n</head>\n<body data-url="${esc(url)}">\n${body}\n</body>\n</html>\n`;
 }
 
 function picture(src: string, alt: string, frame: Person["avatarFrame"], plain = false): string {
@@ -245,13 +255,21 @@ function langCss(langs: CardLanguage[]): string {
     `.cd-langs{position:absolute;top:14px;right:14px;z-index:2;display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(128,128,128,.14)}` +
     `.cd-langs button{font-weight:600;font-size:12px;line-height:1;font-family:inherit;color:inherit;opacity:.62;background:none;border:0;padding:8px 12px;border-radius:999px;cursor:pointer;min-width:44px}` +
     `.cd-langs button[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.92);color:#141516;box-shadow:0 1px 3px rgba(0,0,0,.15)}` +
-    `.cd-langs button:focus-visible{outline:2px solid currentColor;outline-offset:2px}`
+    `.cd-langs button:focus-visible{outline:2px solid currentColor;outline-offset:2px}` +
+    `.cd-langs.is-menu{direction:ltr;align-items:center;gap:0;padding:0 10px;min-height:40px}` +
+    `.cd-langs.is-menu>svg{flex:none;opacity:.7;pointer-events:none}` +
+    `.cd-langs.is-menu .cd-caret{margin-left:-18px}` +
+    `.cd-langs select{appearance:none;-webkit-appearance:none;font:600 13px/1 inherit;font-family:inherit;color:inherit;background:none;border:0;padding:12px 24px 12px 8px;cursor:pointer;border-radius:999px;max-width:9.5em}` +
+    `.cd-langs select:focus-visible{outline:2px solid currentColor;outline-offset:2px}` +
+    `.cd-langs option{color:#141516;background:#fff}` +
+    // Right to left (Arabic): the icons and arrows move to the other side.
+    `[dir="rtl"] .lb-go svg{transform:scaleX(-1)}`
   );
 }
 
 /** Picks the language before the first paint: a choice made here before, ?lang=, then the phone's languages. */
 function langPick(langs: CardLanguage[]): string {
-  return `<script>(function(){var L=${JSON.stringify(langs)},q=new URLSearchParams(location.search).get("lang"),m=null;try{m=localStorage.getItem("cardLang")}catch(_){}var w=[q,m].concat((navigator.languages||[navigator.language]).map(function(x){return(x||"").slice(0,2).toLowerCase()}));for(var i=0;i<w.length;i++)if(w[i]&&L.indexOf(w[i])>=0){document.documentElement.setAttribute("data-lang",w[i]);document.documentElement.lang=w[i];return}})()</script>`;
+  return `<script>(function(){var L=${JSON.stringify(langs)},q=new URLSearchParams(location.search).get("lang"),m=null;try{m=localStorage.getItem("cardLang")}catch(_){}var w=[q,m].concat((navigator.languages||[navigator.language]).map(function(x){return(x||"").slice(0,2).toLowerCase()}));var D=document.documentElement;for(var i=0;i<w.length;i++)if(w[i]&&L.indexOf(w[i])>=0){D.setAttribute("data-lang",w[i]);D.lang=w[i]==="zh"?"zh-Hant":w[i];D.dir=${JSON.stringify(RTL_LANGUAGES)}.indexOf(w[i])>=0?"rtl":"ltr";return}})()</script>`;
 }
 
 /** The words the script needs, per language. */

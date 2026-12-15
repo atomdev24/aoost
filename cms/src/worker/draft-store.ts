@@ -13,7 +13,8 @@ import { applyCommentOp, cleanThreads, CommentOp, noteEdits, type CommentThread 
 import { appendProblems, cleanProblems, type StoredProblem } from "../model/problems";
 
 /** The link-in-bio draft: the file's text, a version that goes up with every save, who saved it and when. */
-export type LinksDraft = { text: string; version: number; by: string; at: number };
+/** base: the live copy the draft was saved against (left out by drafts saved before it was kept). */
+export type LinksDraft = { text: string; version: number; by: string; at: number; base?: string | null };
 /** What was last published from here, until the deploy catches up: the text, the live text it replaced, when, who and the commit. */
 /** The documents published on their own: link in bio and staff cards. */
 export type SeparateKind = "links" | "cards";
@@ -446,10 +447,10 @@ export class DraftStore extends DurableObject<Env> {
   }
 
   /** Save a draft, unless someone else saved since `version` (then their copy comes back). */
-  async sepPut(kind: SeparateKind, text: string, version: number, by: string): Promise<{ ok: true; version: number } | { ok: false; draft: LinksDraft }> {
+  async sepPut(kind: SeparateKind, text: string, version: number, by: string, base?: string | null): Promise<{ ok: true; version: number } | { ok: false; draft: LinksDraft }> {
     const current = await this.ctx.storage.get<LinksDraft>(`${kind}:draft`);
     if (current && current.version !== version) return { ok: false, draft: current };
-    const next: LinksDraft = { text, version: (current?.version ?? 0) + 1, by, at: Date.now() };
+    const next: LinksDraft = { text, version: (current?.version ?? 0) + 1, by, at: Date.now(), ...(base !== undefined ? { base } : {}) };
     await this.ctx.storage.put(`${kind}:draft`, next);
     return { ok: true, version: next.version };
   }
