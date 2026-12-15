@@ -1059,6 +1059,7 @@ select.ed-input option {
 /* Publish carries its count inside the button. */
 .ed-publish-n { display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin-left: 6px; padding: 0 5px; border-radius: 9px; background: rgb(var(--ed-tint) / 0.24); font-size: 11px; font-weight: 700; }
 @media (max-width: 700px) { .ed-statechip { font-size: 0; gap: 0; padding: 0 8px; } }
+.ed-statechip-text { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.3em; height: 24px; line-height: 24px; min-width: 0; overflow: hidden; }
 
 /* ---------------------------------------------- new page: kind choice */
 .ed-kinds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -1184,7 +1185,8 @@ select.ed-input option {
 
 /* Pre-flight (workspace/Preflight.tsx): a number badge left of Preview, and its list. */
 .ed-preflight { min-width: 24px; height: 24px; padding: 0 7px; border: 0; border-radius: 12px; background: var(--ed-attn, var(--ed-amber)); color: #241500; font: 700 12px/24px var(--ed-font, system-ui, sans-serif); font-variant-numeric: tabular-nums; cursor: pointer; }
-.ed-preflight.is-soft { background: color-mix(in srgb, var(--ed-attn, var(--ed-amber)) 28%, transparent); color: var(--ed-attn, var(--ed-amber)); }
+.ed-preflight.is-soft { background: color-mix(in srgb, var(--ed-text) 12%, transparent); color: var(--ed-sub); }
+.ed-preflight > span { margin-right: 2px; }
 .ed-preflight:focus-visible { outline: 2px solid var(--ed-accent-strong, var(--ed-accent)); outline-offset: 2px; }
 .ed-preflight-pop { padding: 12px; font-size: 13px; background: rgba(28, 28, 30, 0.97) !important; }
 .ed-preflight-pop .ed-preflight-sub { margin: 2px 0 8px; color: var(--ed-sub); font-size: 12px; }
@@ -1364,4 +1366,12 @@ html:not(.ed-no-glass) :is(.ed-island, .ed-rail, .bd-zoombar, .ed-variant-band, 
 .ed-publish-toast button { white-space: nowrap; flex: none; }
 @media (max-width: 767px) {
   .ed-publish-toast-count { display: none; }
+}
+
+/* Small controls get a 44px touch area on phones without growing visibly (usability test, 15 Dec 2026). */
+@media (pointer: coarse) {
+  .ed-statechip, .ed-preflight, .ed-publish-more, .bd-play, .ed-demo-strip button { position: relative; }
+  .ed-statechip::after, .ed-preflight::after, .ed-publish-more::after, .bd-play::after, .ed-demo-strip button::after {
+    content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); translate: -50% -50%;
+  }
 }
