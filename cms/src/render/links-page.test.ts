@@ -46,4 +46,27 @@ describe("link-in-bio page", () => {
     expect(p).toContain('<base target="_blank">');
     expect(p).not.toContain("clarity.ms");
   });
+
+  it("draws the classic theme: solid buttons, chosen font, plain logo and @handle", () => {
+    const classic: LinksDoc = {
+      ...doc,
+      profile: { ...doc.profile, avatarShape: "plain", handle: true },
+      look: { theme: "classic", mat: "light", accent: "blue", font: "nunito-sans", button: "#2658CB", background: "#FFFFFF", corners: "rounded" },
+    };
+    const html = renderLinksPage(classic, { day: "2026-12-15" });
+    expect(html).toContain("Nunito+Sans");
+    expect(html).toContain('"Nunito Sans"');
+    expect(html).not.toContain('"Lexend"');
+    expect(html).toContain("#2658CB");
+    expect(html).toContain("@aoost");
+    expect(html).toContain("is-plain");
+    expect(html).toContain('content="#FFFFFF"');
+  });
+
+  it("uses Lexend on the mat unless another font is chosen", () => {
+    expect(renderLinksPage(doc, { day: "2026-12-15" })).toContain('"Lexend"');
+    const inter = renderLinksPage({ ...doc, look: { ...doc.look, font: "inter" } }, { day: "2026-12-15" });
+    expect(inter).toContain('"Inter"');
+    expect(inter).not.toContain('"Lexend"');
+  });
 });

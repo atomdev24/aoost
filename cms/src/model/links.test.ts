@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { linksToFile, moveItem, newLinkId, scheduleNote, showsOn, starterLinks, validateLinks, type LinksDoc } from "./links";
+import { applyPreset, LINK_PRESETS, presetOf, textOn, linksToFile, moveItem, newLinkId, scheduleNote, showsOn, starterLinks, validateLinks, type LinksDoc } from "./links";
 
 const doc = (): LinksDoc => ({
   profile: { name: "aoost" },
@@ -71,5 +71,26 @@ describe("picture frames", () => {
     const { DEMO_LINKS } = await import("../demo/links");
     expect(validateLinks(DEMO_LINKS).ok).toBe(true);
     expect(validateLinks({ ...DEMO_LINKS, profile: { ...DEMO_LINKS.profile, avatarFrame: { zoom: 9, x: 50, y: 50 } } }).ok).toBe(false);
+  });
+
+  it("applies a theme to the look and the picture, and keeps the content", () => {
+    const d = applyPreset(doc(), "aerobotics");
+    expect(d.look).toMatchObject({ theme: "classic", font: "nunito-sans", button: "#2658CB", background: "#FFFFFF" });
+    expect(d.profile).toMatchObject({ name: "aoost", avatarShape: "plain", handle: true });
+    expect(d.items).toEqual(doc().items);
+    expect(presetOf(d)).toBe("aerobotics");
+    expect(presetOf({ ...d, look: { ...d.look, button: "#000000" } })).toBe(null);
+    expect(presetOf(applyPreset(d, "aoost-light"))).toBe("aoost-light");
+    expect(presetOf(doc())).toBe("aoost-light");
+    expect(applyPreset(d, "nope")).toBe(d);
+    for (const p of LINK_PRESETS) expect(validateLinks(applyPreset(doc(), p.id)).ok).toBe(true);
+    expect(validateLinks({ ...d, look: { ...d.look, button: "blue" } }).ok).toBe(false);
+  });
+
+  it("picks readable text for a button colour", () => {
+    expect(textOn("#2658CB")).toBe("#FFFFFF");
+    expect(textOn("#141516")).toBe("#FFFFFF");
+    expect(textOn("#F4F4F0")).toBe("#141516");
+    expect(textOn("#FFD400")).toBe("#141516");
   });
 });

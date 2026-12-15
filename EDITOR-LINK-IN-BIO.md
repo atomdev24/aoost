@@ -45,13 +45,23 @@ rest of the editor.
   /admin/links. They sign in through Cloudflare Access like everyone else (BLOCKERS.md).
 
 - *In the demo editor* (/demo, for showing Aerobotics): the Links button is there too, with
-  what Aerobotics' Linktree holds (videos, Blog, Press, Products; demo/links.ts), with the logo shown whole. Publishing there only pretends
+  what Aerobotics' Linktree holds (videos, Blog, Press, Products; demo/links.ts), set up to look like that Linktree (the Aerobotics theme, the
+  logo as it is, @Aerobotics). Publishing there only pretends
   (the published copy becomes the demo's "live" page), uploads stay off, and the nightly reset
   puts it back.
+- *Themes.* Two styles: **Cutting mat** (aoost's own: paper rows on the mat, light or dark,
+  accent) and **Classic buttons** (Linktree's layout: solid, centred buttons with the picture
+  inset on the left, a ⋮ mark, bold centred headings, a 16:9 card). Classic takes any button and
+  background colour (picker or hex code; the text turns black or white to stay readable) and
+  square, rounded or pill corners. Either style takes one of five Google fonts (Lexend, Nunito
+  Sans, Inter, DM Sans, Space Grotesk). **Themes** in the Look card are ready-made starting
+  points (`LINK_PRESETS`: aoost light, aoost dark, Aerobotics, Classic ink); picking one changes
+  only the look, the picture shape and the @handle, never the links. The profile picture can be a
+  circle or "as it is" (a logo with no circle), and the name can show as @handle.
 
 **Checks.** `model/links.test.ts`, `render/links-page.test.ts`, `model/roles.test.ts` (the role),
 `worker/publish.test.ts` (a site publish leaves links.json alone and the other way round);
 browser `tests/link-in-bio.spec.ts`: add a link and see it in the preview, saved after a reload,
 hide, publish refused on a test server, reorder by keyboard, phone tabs at 390 with no sideways
 scroll, the CMS sheet opens from the rail and closes on Esc, the API refuses bad addresses and
-stale saves.
+stale saves; themes: pick one, change its colour and font, go back, links untouched.

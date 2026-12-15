@@ -76,6 +76,19 @@ export const LinksSocial = z.object({ network: z.enum(SOCIAL_NETWORKS), url: Url
 export type LinksSocial = z.infer<typeof LinksSocial>;
 
 export const LINK_ACCENTS = ["blue", "neon", "ink"] as const;
+export const LINK_THEMES = ["mat", "classic"] as const;
+export type LinkTheme = (typeof LINK_THEMES)[number];
+export const LINK_FONTS = ["lexend", "nunito-sans", "inter", "dm-sans", "space-grotesk"] as const;
+export type LinkFont = (typeof LINK_FONTS)[number];
+/** Each font's name and its Google Fonts family (the weights the page uses). */
+export const FONT_INFO: Record<LinkFont, { name: string; family: string; css: string }> = {
+  lexend: { name: "Lexend", family: "Lexend:wght@300;400;500;600;700", css: '"Lexend"' },
+  "nunito-sans": { name: "Nunito Sans", family: "Nunito Sans:wght@400;600;700;800", css: '"Nunito Sans"' },
+  inter: { name: "Inter", family: "Inter:wght@400;500;600;700", css: '"Inter"' },
+  "dm-sans": { name: "DM Sans", family: "DM Sans:wght@400;500;600;700", css: '"DM Sans"' },
+  "space-grotesk": { name: "Space Grotesk", family: "Space Grotesk:wght@400;500;600;700", css: '"Space Grotesk"' },
+};
+const Hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, "A colour like #2658CB");
 export const LinksDoc = z.object({
   profile: z.object({
     name: z.string().max(60),
@@ -83,12 +96,28 @@ export const LinksDoc = z.object({
     bio: z.string().max(200).optional(),
     avatar: Picture.optional(),
     avatarFrame: PictureFrame.optional(),
+    /** circle (default) or plain: the picture as it is, no circle, for a logo. */
+    avatarShape: z.enum(["circle", "plain"]).optional(),
+    /** Show the name as a handle, "@Aerobotics". */
+    handle: z.boolean().optional(),
   }),
   look: z.object({
+    /**
+     * mat: aoost's own, paper rows on the cutting mat. classic: a plain page of solid, centred
+     * buttons with the picture on the left, like Linktree (Aerobotics' page). Default mat.
+     */
+    theme: z.enum(LINK_THEMES).optional(),
     /** The cutting mat behind the page, as on the homepage. */
     mat: z.enum(["light", "dark"]),
     /** The colour of the highlighted link and the small details. */
     accent: z.enum(LINK_ACCENTS),
+    /** The typeface (Google Fonts). Default: Lexend on the mat, Nunito Sans on classic. */
+    font: z.enum(LINK_FONTS).optional(),
+    /** Classic: the buttons' colour and the page's background. */
+    button: Hex.optional(),
+    background: Hex.optional(),
+    /** Classic: the buttons' corners. */
+    corners: z.enum(["square", "rounded", "pill"]).optional(),
   }),
   socials: z.array(LinksSocial).max(8),
   items: z.array(LinksItem).max(60),
@@ -135,6 +164,39 @@ export function frameStyle(f: PictureFrame | undefined): string {
   if (f.x !== 50 || f.y !== 50) out.push(`object-position:${r(f.x)}% ${r(f.y)}%`);
   if (f.zoom !== 1) out.push(`transform:scale(${r(f.zoom)})`, `transform-origin:${r(f.x)}% ${r(f.y)}%`);
   return out.join(";");
+}
+
+/**
+ * Ready-made looks to start from (the Look card's Themes). Picking one sets the look and the
+ * profile picture's shape; links, pictures and words stay as they are.
+ */
+export const LINK_PRESETS: { id: string; name: string; hint: string; look: LinksDoc["look"]; avatarShape?: "circle" | "plain"; handle?: boolean }[] = [
+  { id: "aoost-light", name: "aoost, light mat", hint: "Paper rows on the cutting mat", look: { theme: "mat", mat: "light", accent: "blue", font: "lexend" } },
+  { id: "aoost-dark", name: "aoost, dark mat", hint: "The night version, neon accent", look: { theme: "mat", mat: "dark", accent: "neon", font: "lexend" } },
+  { id: "aerobotics", name: "Aerobotics", hint: "Solid blue buttons on white, Nunito Sans", look: { theme: "classic", mat: "light", accent: "blue", font: "nunito-sans", button: "#2658CB", background: "#FFFFFF", corners: "rounded" }, avatarShape: "plain", handle: true },
+  { id: "classic-ink", name: "Classic ink", hint: "Black buttons on off-white", look: { theme: "classic", mat: "light", accent: "ink", font: "inter", button: "#141516", background: "#F4F4F0", corners: "pill" } },
+];
+
+/** Apply a theme: its look, and the profile picture shape and handle it comes with. */
+export function applyPreset(doc: LinksDoc, id: string): LinksDoc {
+  const p = LINK_PRESETS.find((x) => x.id === id);
+  if (!p) return doc;
+  return { ...doc, look: { ...p.look }, profile: { ...doc.profile, avatarShape: p.avatarShape, handle: p.handle } };
+}
+
+/** Which theme the look matches, if any (for the Themes list). */
+export function presetOf(doc: LinksDoc): string | null {
+  const theme = doc.look.theme ?? "mat";
+  const look = { ...doc.look, theme, font: doc.look.font ?? (theme === "classic" ? "nunito-sans" : "lexend") };
+  return LINK_PRESETS.find((p) => (Object.keys(p.look) as (keyof LinksDoc["look"])[]).every((k) => look[k] === p.look[k]))?.id ?? null;
+}
+
+/** Black or white text, whichever reads better on a colour. */
+export function textOn(hex: string): string {
+  const n = parseInt(hex.slice(1), 16);
+  const lin = (c: number) => ((c /= 255) <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  const L = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+  return (1.05) / (L + 0.05) >= (L + 0.05) / 0.05 ? "#FFFFFF" : "#141516";
 }
 
 /** Today in Cape Town (the site's home), as YYYY-MM-DD. */

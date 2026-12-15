@@ -121,7 +121,10 @@ test("the demo editor has it too, with Aerobotics' links, and publishing only pr
   await page.goto("/demo/");
   await page.getByRole("button", { name: "Link in bio" }).click();
   await expect(page.getByRole("dialog", { name: "Link in bio" })).toBeVisible();
-  await expect(preview(page).getByRole("heading", { name: "Aerobotics" })).toBeVisible();
+  // Set up like their Linktree: the classic theme, Nunito Sans, @Aerobotics.
+  await expect(preview(page).getByRole("heading", { name: "@Aerobotics" })).toBeVisible();
+  await expect(preview(page).locator("body")).toHaveCSS("font-family", /Nunito Sans/);
+  await expect(page.getByRole("radio", { name: /^Aerobotics/ })).toHaveAttribute("aria-checked", "true");
   await expect(preview(page).getByRole("link", { name: /TrueFruit Grade/ })).toBeVisible();
   await expect(preview(page).getByRole("heading", { name: "Press" })).toBeVisible();
   await page.screenshot({ path: "test-results/links-demo.png" });
@@ -139,14 +142,14 @@ test("place a picture in its frame: show all of a logo, zoom, drag", async ({ pa
   await page.goto("/demo/");
   await page.getByRole("button", { name: "Link in bio" }).click();
   const avatar = preview(page).locator(".lb-avatar img");
-  // The demo's logo is set to show whole, a little smaller than the circle.
-  await expect(avatar).toHaveAttribute("style", /object-fit:contain/);
   await page.getByRole("dialog", { name: "Link in bio" }).getByRole("button", { name: "Adjust" }).first().click();
+  await page.locator(".lk-frame").getByRole("radio", { name: "Show all of it" }).click();
+  await expect(avatar).toHaveAttribute("style", /object-fit:contain/);
   await page.locator(".lk-frame").getByRole("radio", { name: "Fill the frame" }).click();
   await page.locator(".lk-frame").getByRole("button", { name: "Zoom in" }).click();
-  await expect(page.locator(".lk-zoom output")).toHaveText("82%");
+  await expect(page.locator(".lk-zoom output")).toHaveText("110%");
   await expect(avatar).not.toHaveAttribute("style", /object-fit:contain/);
-  await expect(avatar).toHaveAttribute("style", /scale\(0\.82\)/);
+  await expect(avatar).toHaveAttribute("style", /scale\(1\.1\)/);
   const box = page.locator(".lk-frame-box");
   const b = (await box.boundingBox())!;
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
@@ -158,4 +161,32 @@ test("place a picture in its frame: show all of a logo, zoom, drag", async ({ pa
   await page.locator(".lk-frame").getByRole("button", { name: "Reset" }).click();
   await expect(page.locator(".lk-zoom output")).toHaveText("100%");
   await page.request.post("/demo/api/editor/demo/reset");
+});
+
+test("themes: pick one, then change its colour and font", async ({ page }) => {
+  await signIn(page, password!);
+  await startFresh(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/admin/links");
+  await expect(page.getByRole("radio", { name: /^aoost, light mat/ })).toHaveAttribute("aria-checked", "true");
+  await page.getByRole("radio", { name: /^Aerobotics/ }).click();
+  await expect(preview(page).getByRole("heading", { name: "@aoost" })).toBeVisible();
+  await expect(preview(page).locator("body")).toHaveCSS("font-family", /Nunito Sans/);
+  await expect(preview(page).getByRole("link", { name: /Prints/ })).toHaveCSS("background-color", "rgb(38, 88, 203)");
+
+  await page.getByLabel("Buttons colour code").fill("#141516");
+  await expect(preview(page).getByRole("link", { name: /Prints/ })).toHaveCSS("background-color", "rgb(20, 21, 22)");
+  await expect(page.getByRole("radio", { name: /^Aerobotics/ })).toHaveAttribute("aria-checked", "false");
+  await page.getByLabel("Font").selectOption("inter");
+  await expect(preview(page).locator("body")).toHaveCSS("font-family", /Inter/);
+  await page.screenshot({ path: "test-results/links-themes.png" });
+
+  // Back to aoost's own: the mat controls come back, the content is untouched.
+  await page.getByRole("radio", { name: /^aoost, dark mat/ }).click();
+  await expect(page.getByRole("radiogroup", { name: "Accent" })).toBeVisible();
+  await expect(preview(page).getByRole("link", { name: /Prints/ })).toBeVisible();
+  await expect(page.locator(".lk-status")).toHaveText(/Saved, not published/, { timeout: 5000 });
+  const saved = await (await page.context().request.get("/api/editor/links", { headers: bearer(password!) })).json();
+  expect(saved.doc.look).toMatchObject({ theme: "mat", mat: "dark", accent: "neon" });
+  expect(saved.doc.items).toHaveLength(3);
 });
