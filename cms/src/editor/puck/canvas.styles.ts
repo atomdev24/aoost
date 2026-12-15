@@ -1,3 +1,5 @@
+import { matDecoCss } from "../canvas/mat-deco";
+
 /** Editor-only CSS inside the preview iframe. Never shipped to the public site. */
 export const canvasCss = `
 html.js [data-enter]{opacity:1!important;translate:none!important;scale:none!important}
@@ -44,6 +46,8 @@ html.js [data-enter]{opacity:1!important;translate:none!important;scale:none!imp
 .s>.ed-sh{position:absolute;left:50%;bottom:0;z-index:12;width:calc(44px * var(--ed-px,1));height:calc(16px * var(--ed-px,1));translate:-50% 50%;display:flex;align-items:center;justify-content:center;cursor:ns-resize;opacity:0;transition:opacity .15s;pointer-events:auto!important;touch-action:none}
 .s>.ed-sh::before{content:"";width:calc(36px * var(--ed-px,1));height:calc(6px * var(--ed-px,1));border-radius:99px;background:#fff;border:calc(1.5px * var(--ed-px,1)) solid var(--ed-sel,#0A84FF);box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .s:hover>.ed-sh,.s>.ed-sh[data-h]{opacity:1}
+/* The handle of the last section sits inside it: hanging below, it made the frame taller than the page (a strip of page colour under the footer). */
+.s:last-of-type>.ed-sh{translate:-50% 0}
 .s>.ed-sh[data-h]::after{content:attr(data-h);position:absolute;top:100%;margin-top:calc(4px * var(--ed-px,1));padding:calc(2px * var(--ed-px,1)) calc(7px * var(--ed-px,1));border-radius:calc(5px * var(--ed-px,1));background:var(--ed-sel,#0A84FF);color:#fff;font:600 calc(11px * var(--ed-px,1))/1.4 -apple-system,system-ui,sans-serif;white-space:nowrap}
 html.ed-sizing *{cursor:ns-resize!important;user-select:none}
 .ed-guides i{position:absolute;display:block;background:var(--ed-sel,#0A84FF)}
@@ -76,6 +80,13 @@ body:has(.ed-mega-stage){background:var(--c-sand)}
 .ao .ao-b[data-mat][data-band="last"],.ao .ao-b[data-mat][data-band="only"]{padding-bottom:var(--s8)}
 .ao .ao-b[data-mat="light"][data-band="last"],.ao .ao-b[data-mat="light"][data-band="only"]{padding-bottom:calc(var(--s8) + 40px)}
 .ao .ao-b[data-mat][data-band-top]{margin-top:calc(-1 * var(--s9))}
+/* The live band is a flex column, so a block's first margin (the footer's, say) stays inside the mat; here it would slip out above the block's own mat and leave a strip of page colour. */
+.ao .ao-b[data-mat][data-band]{display:flow-root}
+${matDecoCss}
+/* The journals' dark band covers the gaps around it on a light mat (AoostJournals.styles.ts); the live mat clips it at the band's end, so here it stops there instead of running past the page. */
+.ao .ao-b[data-mat="light"][data-band] .journals::before{top:calc(-1 * var(--s9));bottom:calc(-1 * var(--s9))}
+.ao .ao-b[data-mat="light"][data-band="last"] .journals::before,.ao .ao-b[data-mat="light"][data-band="only"] .journals::before{bottom:calc(-1 * (var(--s8) + 40px))}
+.ao .ao-b[data-mat="light"][data-band="first"] .journals::before,.ao .ao-b[data-mat="light"][data-band="only"] .journals::before{top:calc(-1 * var(--s8))}
 [data-ed-untr]{outline:1.5px dashed rgba(255,159,10,.9);outline-offset:2px}
 /* Claude at work (editor/agent/AgentMarks.tsx): a glow in Claude's colour and a small tag. */
 .ed-agent-ring{position:fixed;z-index:2147483000;pointer-events:none;border:4px solid #D97757;border-radius:6px}

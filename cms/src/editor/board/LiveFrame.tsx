@@ -13,7 +13,7 @@ import { overriddenIds } from "./overrides";
 import { changedIds } from "../../model/variants";
 import { useVariantPrefs } from "../variants/actions";
 import { useAgent } from "../agent/store";
-import { frameBaseCss, pinViewportUnits, SCREEN_HEIGHT, stillMotion } from "./frame-css";
+import { frameBaseCss, pageHeight, pinViewportUnits, SCREEN_HEIGHT, stillMotion } from "./frame-css";
 import { attachKeys } from "./keys";
 import { frameOrigin, getBoard, setHeight, setReady, useBoard } from "./store";
 import { onBoardWheel } from "./wheel";
@@ -178,7 +178,7 @@ export function LiveFrame({ bp, visible }: { bp: Breakpoint; visible: boolean })
     const RO = doc.defaultView!.ResizeObserver;
     const ro = new RO(() => {
       if (!shown.current || doc.body.childElementCount === 0) return;
-      setHeight(bp, doc.documentElement.scrollHeight);
+      setHeight(bp, pageHeight(doc, bp));
       setReady(bp);
     });
     ro.observe(doc.body);

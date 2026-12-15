@@ -14,6 +14,16 @@ export function pinViewportUnits(css: string, screenHeight: number): string {
   return css.replace(UNIT, (_m, n: string) => `${Math.round(Number(n) * screenHeight) / 100}px`);
 }
 
+/**
+ * How tall a frame should be: the page's own height, and at least one screen, like a browser
+ * window. Not documentElement.scrollHeight: that is never less than the frame itself, so a frame
+ * could grow but never shrink back (after a taller page, a block that got shorter, or the start
+ * height), and the extra showed as a strip of page colour under the footer.
+ */
+export function pageHeight(doc: Document, bp: keyof typeof SCREEN_HEIGHT): number {
+  return Math.max(SCREEN_HEIGHT[bp], doc.body?.scrollHeight ?? 0);
+}
+
 /** Editor-only rules for a frame: no inner scrolling, the page's own height decides the frame's. */
 export const frameBaseCss = `html,body,#frame-root{height:auto!important;min-height:0!important}html{overflow:hidden!important}body{overflow:visible!important}`;
 
