@@ -99,7 +99,7 @@ Removing them: take them out of Team and out of the Access policy.
   1. Sign up at https://resend.com with your email.
   2. Domains → Add domain → `alexoostendurp.com` → add the DNS records it shows in Cloudflare (DNS → Records). This is a DNS change, so only you make it. Wait for "Verified".
   3. API Keys → Create API key → "Sending access" → copy it.
-  4. From `cms/`: `npx wrangler secret put RESEND_API_KEY` (paste), then Cloudflare dashboard → Workers & Pages → aoost-cms → Settings → Variables and secrets → add text variables `NOTIFY_EMAIL` = where alerts go (comma-separate several) and `NOTIFY_FROM` = `aoost <alerts@alexoostendurp.com>`.
+  4. From `cms/`: `npx wrangler secret put RESEND_API_KEY` (paste), then `npx wrangler secret put NOTIFY_EMAIL` (where alerts go; comma-separate several) and `npx wrangler secret put NOTIFY_FROM` (`aoost <alerts@alexoostendurp.com>`). Secrets, not dashboard text variables: each publish redeploys with `wrangler deploy`, which replaces dashboard variables with the ones in `wrangler.toml`.
 - Until then the Notifications sheet says email isn't set up and only phones and the inbox get alerts.
 
 ## Photos from Google Drive in Media (AUTOMATIONS.md)
@@ -109,5 +109,5 @@ Removing them: take them out of Team and out of the Access policy.
   3. APIs & Services → OAuth consent screen → External → app name `aoost`, your email → Save. Scopes: add `.../auth/drive.file`. Test users: add your email and any teammate's (until you publish the app, only test users can sign in; `drive.file` needs no Google review).
   4. Credentials → Create credentials → OAuth client ID → Web application → Authorised JavaScript origins: `https://alexoostendurp.com` → Create. Copy the **Client ID**.
   5. Credentials → Create credentials → API key → Edit → Application restrictions: Websites → `https://alexoostendurp.com/*` → API restrictions: Google Picker API → Save. Copy the **key**.
-  6. Cloudflare dashboard → Workers & Pages → aoost-cms → Settings → Variables and secrets → add text variables `GOOGLE_CLIENT_ID`, `GOOGLE_API_KEY`, `GOOGLE_APP_ID` (the project number). Or send the three values to Claude to put in `cms/wrangler.toml` (they're public: the key only works from the site).
+  6. Send the three values to Claude to put under `[vars]` in `cms/wrangler.toml` (they're public: the key only works from the site), or store each with `npx wrangler secret put GOOGLE_CLIENT_ID` (and `GOOGLE_API_KEY`, `GOOGLE_APP_ID`). Not dashboard text variables: the next deploy would remove them.
 - Until then Media shows only Upload.
