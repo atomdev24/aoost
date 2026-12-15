@@ -94,7 +94,8 @@ export function brokenNow(state: HealthState, targets: Target[]): { url: string;
 
 /** Link-in-bio links and page links to a campaign page that has ended. */
 export function endedCampaignLinks(site: Site, links: LinksDoc | null, today: string, origin: string): { from: string; to: string }[] {
-  const ended = Object.entries(expiries(site)).filter(([, day]) => today > day).map(([slug]) => slug);
+  // Pages that send visitors on after they end (events) aren't dead ends.
+  const ended = Object.entries(expiries(site)).filter(([slug, day]) => today > day && !site.pages.find((p) => p.slug === slug)?.afterEnd).map(([slug]) => slug);
   if (!ended.length) return [];
   const local = (u: string) => (u.startsWith(origin) ? u.slice(origin.length) || "/" : u).split(/[?#]/)[0]!.replace(/\/$/, "") || "/";
   const out: { from: string; to: string }[] = [];
