@@ -8,6 +8,7 @@ import { LookFields, Seg, Status } from "../links/LinksEditor";
 import { PictureInput } from "../links/PictureInput";
 import { useSeparateDoc } from "../links/use-doc";
 import { cardsApi } from "./cards-api";
+import { canWriteNfc, writeNfc } from "./nfc";
 import { CardPreview } from "./CardPreview";
 import "../links/links.css";
 import "./cards.css";
@@ -249,7 +250,15 @@ function ShareCard({ person, live }: { person: Person; live: boolean }) {
   const url = location.origin + BASE + cardPath(person);
   const svg = useMemo(() => qrSvg(url, { title: `QR code for ${person.name}'s card` }), [url, person.name]);
   const [copied, setCopied] = useState(false);
+  const [nfc, setNfc] = useState<{ busy: boolean; message: string | null; stop?: AbortController }>({ busy: false, message: null });
   const file = `qr-${person.slug}`;
+  const startNfc = async () => {
+    if (nfc.busy) return nfc.stop?.abort();
+    const stop = new AbortController();
+    setNfc({ busy: true, message: "Now hold a blank NFC sticker flat on the back of the phone, near the camera…", stop });
+    const r = await writeNfc(url, stop.signal);
+    setNfc({ busy: false, message: r.message });
+  };
   const downloadSvg = () => download(new Blob([svg], { type: "image/svg+xml" }), `${file}.svg`);
   const downloadPng = () => {
     const img = new Image();
@@ -292,9 +301,20 @@ function ShareCard({ person, live }: { person: Person; live: boolean }) {
           ) : null}
         </div>
       </div>
-      <p className="lk-hint">
-        {live ? "" : "Publish first: the code works once the card is live. "}To put it on an NFC sticker, open the card on an Android phone in Chrome, tap Share this card, then Write to NFC tag.
-      </p>
+      {canWriteNfc() ? (
+        <div className="cd-nfc">
+          <button type="button" className={`lk-btn${nfc.busy ? "" : " is-primary"}`} onClick={() => void startNfc()} disabled={!live && !nfc.busy}>
+            {nfc.busy ? "Stop" : "Write to NFC sticker"}
+          </button>
+          <span className="lk-hint" role="status" aria-live="polite">
+            {nfc.message ?? (live ? "Puts this card on a blank sticker, for the back of a phone case or a badge." : "Publish first: the sticker works once the card is live.")}
+          </span>
+        </div>
+      ) : (
+        <p className="lk-hint">
+          {live ? "" : "Publish first: the code works once the card is live. "}To put the card on an NFC sticker, open this editor on an Android phone in Chrome and use Write to NFC sticker here.
+        </p>
+      )}
     </section>
   );
 }

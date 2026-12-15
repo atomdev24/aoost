@@ -8,8 +8,8 @@ import { imageSources } from "./media";
 /**
  * A staff card (/card/<slug>): one static HTML file, drawn with link in bio's looks (the same
  * stylesheet, so a card and the link-in-bio page match). Save contact, call, WhatsApp, email and
- * links, then "Share this card": a QR code, the phone's share sheet, and writing the card's
- * address to an NFC tag (Chrome on Android). Pure: the build and the editor's preview call it.
+ * links, then "Share this card": a QR code and the phone's share sheet. (Writing a card to an NFC
+ * sticker is for editors only, in the cards editor.) Pure: the build and the editor's preview call it.
  */
 export type CardRenderOptions = {
   /** The editor's preview: links open in a new tab, the share tools stay inert. */
@@ -33,7 +33,6 @@ const ICON = {
   linkedin: icon(`<rect x="2" y="2" width="14" height="14" rx="3"/><path d="M5.5 8v4.5M5.5 5.6v.01M8.5 12.5V8M8.5 10c0-1.2.8-2 2-2s1.8.8 1.8 2v2.5"/>`),
   web: icon(`<circle cx="9" cy="9" r="7"/><path d="M2 9h14M9 2c2 2.2 2.8 4.5 2.8 7S11 13.8 9 16c-2-2.2-2.8-4.5-2.8-7S7 4.2 9 2z"/>`),
   share: icon(`<path d="M9 11V2.5M5.5 5.5L9 2l3.5 3.5M4 9v5.5h10V9"/>`),
-  nfc: icon(`<path d="M6 5.5c1 1 1.5 2.2 1.5 3.5S7 11.5 6 12.5M9 3.5c1.6 1.5 2.5 3.4 2.5 5.5S10.6 13 9 14.5M12 1.5c2.2 2 3.5 4.6 3.5 7.5s-1.3 5.5-3.5 7.5M3 7.8a1.6 1.6 0 0 1 0 2.4"/>`),
   copy: icon(`<rect x="6" y="6" width="9.5" height="9.5" rx="2"/><path d="M3.5 12V4a1.5 1.5 0 0 1 1.5-1.5h7"/>`),
 };
 const ARROW = `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l6-6M4 3h5v5"/></svg>`;
@@ -103,7 +102,6 @@ var v=JSON.parse(data.textContent),done=false;function go(photo){if(done)return;
 try{var i=new Image();i.onload=function(){try{var n=320,c=document.createElement("canvas");c.width=c.height=n;var x=c.getContext("2d"),w=i.naturalWidth,h=i.naturalHeight,m=Math.min(w,h);x.fillStyle="#fff";x.fillRect(0,0,n,n);if(img.parentNode.classList.contains("is-plain")){var k=Math.max(w,h),dw=w/k*n*.8,dh=h/k*n*.8;x.drawImage(i,(n-dw)/2,(n-dh)/2,dw,dh)}else x.drawImage(i,(w-m)/2,(h-m)/2,m,m,0,0,n,n);go(c.toDataURL("image/jpeg",.85).split(",")[1])}catch(_){go(null)}};i.onerror=function(){go(null)};i.src=img.currentSrc||img.src;setTimeout(function(){go(null)},2500)}catch(_){go(null)}})}
 var url=new URL(document.body.getAttribute("data-url"),location.href).href;
 var share=document.getElementById("cd-sharebtn");if(share){if(!navigator.share){share.querySelector(".lb-t").textContent="Copy the link"}function copy(){if(navigator.clipboard){navigator.clipboard.writeText(url).then(function(){say("Link copied.")},function(){say(url)})}else say(url)}share.addEventListener("click",function(){if(navigator.share){navigator.share({title:document.title,text:document.title,url:url}).catch(function(e){if(!e||e.name!=="AbortError")copy()})}else copy()})}
-var nfc=document.getElementById("cd-nfc");if(nfc&&"NDEFReader" in window){nfc.parentNode.hidden=false;var MSG={NotAllowedError:"NFC isn\u2019t allowed. Turn on NFC in the phone\u2019s Settings, allow it for this site, and try again.",NotReadableError:"NFC is off. Turn it on in the phone\u2019s Settings (Connected devices), then try again.",NotSupportedError:"That tag can\u2019t be written. Use a blank NTAG213 or NTAG215 sticker or card. Another phone won\u2019t work.",NetworkError:"The tag moved away or is locked. Hold a blank sticker flat on the back of the phone, near the camera, until it says Done."};nfc.addEventListener("click",function(){say("Now hold a blank NFC sticker flat on the back of the phone, near the camera\u2026");nfc.disabled=true;var r=new NDEFReader();r.write({records:[{recordType:"url",data:url}]},{overwrite:true}).then(function(){say("Done. Tapping that sticker now opens this card.")},function(e){var n=e&&e.name;say(MSG[n]||"That didn\u2019t work"+(n?" ("+n+(e.message?": "+e.message:"")+")":"")+". Try again with a blank sticker.")}).then(function(){nfc.disabled=false})})}
 })()</script>`;
 
 function clarityTag(id: string | undefined): string {
@@ -150,7 +148,6 @@ export function renderCardPage(doc: CardsDoc, p: Person, opts: CardRenderOptions
     qr +
     `<ul class="lb-list cd-tools">` +
     row({ id: "cd-sharebtn", icon: ICON.share, title: "Share", note: "Send the link", button: true }, preview) +
-    row({ id: "cd-nfc", icon: ICON.nfc, title: "Write to NFC tag", note: "Put this card on a blank sticker", button: true, hidden: true }, preview) +
     `</ul><p class="cd-status" id="cd-status" role="status" aria-live="polite"></p></details>`;
 
   const role = [p.role, company].filter(Boolean).join(" · ");

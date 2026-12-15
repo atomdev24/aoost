@@ -15,7 +15,7 @@ describe("card page", () => {
     expect(html).toContain("Alex &lt;O&gt;");
     expect(html).not.toContain("Alex <O>");
     expect(html).toContain('<meta name="robots" content="noindex">');
-    expect(html).toContain("Write to NFC tag");
+    expect(html).not.toContain("NFC tag");
     expect(html).toContain('data-url="https://example.com/card/alex"');
   });
 

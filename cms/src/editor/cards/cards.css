@@ -109,3 +109,9 @@
 .cd-danger {
   color: var(--ed-red-text);
 }
+.cd-nfc {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
