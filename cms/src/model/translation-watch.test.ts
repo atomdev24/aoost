@@ -5,10 +5,10 @@ import { createNode, createSection } from "./page-ops";
 import { dismiss, staleSummary, watch, type WatchState } from "./translation-watch";
 
 const site = (en: string, es?: string, fr?: string): Site => ({
-  ...demoSite,
+  ...demoSite(),
   pages: [
     {
-      ...demoSite.pages[0]!,
+      ...demoSite().pages[0]!,
       id: "home",
       title: "Home",
       sections: [createSection("flow", { children: [createNode("Text", { id: "t", content: { text: en } })] })],
