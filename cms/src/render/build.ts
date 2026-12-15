@@ -2,7 +2,8 @@ import type { Page, Site } from "../schema";
 import { renderPage, type RenderOptions } from "./document";
 import { renderNotFound } from "./not-found";
 import { redirectsFile } from "./redirects";
-import { expiries, isCampaign } from "../model/page-kinds";
+import { isCampaign } from "../model/page-kinds";
+import { pageSchedule } from "../model/events";
 import { applyTranslation, translatable } from "../model/i18n";
 
 export type SearchEntry = { title: string; url: string; kind: string; text: string };
@@ -57,8 +58,9 @@ export function buildSite(site: Site, opts: RenderOptions = {}): Record<string, 
   files["404.html"] = renderNotFound(site, opts);
   files["_redirects"] = redirectsFile(site);
   files["search.json"] = JSON.stringify(searchIndex(site));
-  // Campaign pages with an unpublish day: the Worker answers "gone" after it.
-  files["_expires.json"] = JSON.stringify(expiries(site));
+  // Campaign pages on a schedule: the Worker holds them until their go-live day and, after the
+  // end day, sends visitors on or answers "gone" (model/events.ts).
+  files["_expires.json"] = JSON.stringify(pageSchedule(site));
   files["robots.txt"] = `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api\nDisallow: /preview\nDisallow: /staging\n${opts.siteUrl ? `Sitemap: ${opts.siteUrl.replace(/\/$/, "")}/sitemap.xml\n` : ""}`;
   if (opts.siteUrl) {
     const base = opts.siteUrl.replace(/\/$/, "");

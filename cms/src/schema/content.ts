@@ -154,6 +154,10 @@ export const Page = z.object({
   kind: z.enum(["page", "campaign", "post"]).optional(),
   /** Campaign pages: the day (YYYY-MM-DD) after which the live page answers "gone". */
   unpublishAt: z.string().date().optional(),
+  /** Campaign pages: the day it goes live; before it, the page answers "not found" (events: a week ahead). */
+  publishAt: z.string().date().optional(),
+  /** Campaign pages: after the end day, visitors are sent here instead of "gone" (printed QR codes keep working). */
+  afterEnd: Slug.optional(),
   /** Blog posts: the date shown and sorted by, a cover picture and a short summary for lists. */
   post: z.object({ date: z.string().date(), cover: z.string().optional(), coverAlt: z.string().optional(), excerpt: z.string().optional() }).optional(),
   /**

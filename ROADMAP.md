@@ -48,7 +48,8 @@ Agreed with Alex on 19 Nov 2026 after an end-to-end review of the editor (full n
 
 Brief: `AUTOMATIONS.md`. In order: notifications and release alerts (phone + email) ✓ built (PR 203);
 health checks ✓ built (PR 204);
-translation watch ✓ built; event featured slot; click and QR counting, then the weekly
+translation watch ✓ built (PR 205);
+event featured slot ✓ built; click and QR counting, then the weekly
 report; photos from Google Drive in Media.
 
 ## Tests to rewrite

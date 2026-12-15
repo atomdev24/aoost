@@ -19,7 +19,7 @@ const capeDay = (ms: number) => new Date(ms + 2 * 3600_000).toISOString().slice(
 type Draft = ReturnType<typeof draftStub>;
 export const getHealth = async (draft: Draft) => ({ ...EMPTY_HEALTH, ...(((await draft.kvGet(KEY)) as HealthState | null) ?? {}) });
 
-async function liveSite(env: Env): Promise<{ site: Site; links: LinksDoc | null } | null> {
+export async function liveSite(env: Env): Promise<{ site: Site; links: LinksDoc | null } | null> {
   try {
     const res = await env.ASSETS.fetch("https://assets.local/_published.json");
     if (!res.ok) return null;

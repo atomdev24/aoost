@@ -7,6 +7,7 @@ import { cleanDemoSettings, DEMO_SETTINGS_KEY, resetsTonight } from "../model/de
 import { releaseTick } from "./release";
 import { fetchInsights } from "./insights";
 import { healthTick } from "./health";
+import { eventTick } from "./events";
 import { translationTick } from "./translation-watch";
 import { error, html, json } from "./http";
 import { loginPage } from "./login-page";
@@ -50,6 +51,8 @@ export default {
     await healthTick(env, { newRound: event.cron === "0 1 * * *" }).catch((e) => console.error("health", e));
     // Translations whose main words changed since (AUTOMATIONS.md).
     if (event.cron === "*/15 * * * *") await translationTick(env).catch((e) => console.error("translation watch", e));
+    // Event pages going live and ending (AUTOMATIONS.md).
+    if (event.cron === "*/15 * * * *") await eventTick(env).catch((e) => console.error("events", e));
   },
 } satisfies ExportedHandler<Env>;
 

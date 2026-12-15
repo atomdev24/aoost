@@ -5,6 +5,7 @@ import type { Page } from "../../schema";
 import { MediaInput } from "../fields/media";
 import { currentPage, getState, megaItemId, setLang, setPage, update, useEditor } from "../store";
 import { Button, Select, TextInput, Toggle } from "./kit";
+import { EventSchedule } from "./EventSchedule";
 import { NavPanel } from "./NavPanel";
 
 /**
@@ -124,13 +125,7 @@ export function PageSettings({ targetPageId, onBack }: { targetPageId?: string; 
           </label>
         )}
 
-        {page.kind === "campaign" ? (
-          <label className="ed-field">
-            <span className="ed-field-label">Take it down after</span>
-            <input type="date" className="ed-input" value={page.unpublishAt ?? ""} onChange={(e) => patch({ unpublishAt: e.target.value || undefined }, "Set the campaign end date")} />
-            <span className="ed-hint">{page.unpublishAt ? `From the day after, the link shows the "not found" page.` : "Leave empty to keep it up."}</span>
-          </label>
-        ) : null}
+        {page.kind === "campaign" ? <EventSchedule page={page} patch={patch} /> : null}
 
         {page.kind === "post" && page.post ? (
           <>
