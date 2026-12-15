@@ -6,7 +6,8 @@
  * - text meant to be read is at least 12 px,
  * - links and buttons take a tap at least 44 px tall (an invisible tap band counts),
  * - every picture says what it shows, or is marked as decoration,
- * - no picture is heavier than 500 KB.
+ * - no picture is heavier than 500 KB,
+ * - and axe-core's automatic WCAG 2.2 A/AA checks pass (axe-check.ts, loaded only here).
  * They only warn: publishing is still Alex's call.
  */
 
@@ -19,7 +20,7 @@ const MAX_IMAGE_KB = 500;
 /** Readable names for the site's blocks, by their data-ao name. */
 const BLOCKS: Record<string, string> = { hero: "Hero", projects: "Projects", journals: "Journals", tools: "Skills", playlists: "Playlists", wall: "The wall", rodeo: "Rodeo", footer: "Footer", viewer: "Artwork viewer" };
 
-const where = (el: Element) => {
+export const where = (el: Element) => {
   const b = el.closest<HTMLElement>("[data-ao]")?.dataset.ao;
   if (b) return BLOCKS[b] ?? b;
   if (el.closest(".nav, .pill")) return "Navigation";
@@ -129,7 +130,13 @@ export function checkPage(slug: string, timeoutMs = 12000): Promise<Check[]> {
           const doc = frame.contentDocument;
           if (!doc?.body) throw new Error("The page couldn't be read");
           const checks = inspect(doc);
-          done(() => resolve(checks));
+          // Accessibility last: axe loads on first use. If it can't run, the other checks still show.
+          void import("./axe-check")
+            .then(({ axeCheck }) => axeCheck(doc, where))
+            .then(
+              (a11y) => done(() => resolve([...checks, a11y])),
+              () => done(() => resolve(checks)),
+            );
         } catch (e) {
           done(() => reject(e instanceof Error ? e : new Error(String(e))));
         }

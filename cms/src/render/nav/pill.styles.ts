@@ -75,6 +75,8 @@ a.sheet-link:hover,button.sheet-link:hover{color:#E2683A;transform:translateX(10
 .search-results{list-style:none;margin:0;padding:0;max-height:min(60vh,420px);overflow-y:auto}
 .search-results a{display:flex;flex-direction:column;gap:2px;min-height:44px;justify-content:center;padding:8px 14px;border-radius:10px;color:inherit;text-decoration:none;font:500 15px var(--font-body)}
 .search-results a:hover,.search-results a:focus-visible{background:#E7E0D2}
+.search-excerpt{font:400 13px/1.4 var(--font-body);opacity:.75;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.search-excerpt mark{background:none;color:inherit;font-weight:700}
 .search-results small{color:#5E584E;font-size:12px}
 .search-results li.none{padding:12px 14px;color:#5E584E}
 body.is-locked{overflow:hidden}
