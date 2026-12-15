@@ -121,10 +121,6 @@
                 }
               },
               {
-                "image": "/art/monkey-figure.jpg",
-                "hidden": true
-              },
-              {
                 "image": "/art/storefront.png",
                 "size": {
                   "base": {
@@ -199,29 +195,13 @@
                   "desktop": {
                     "x": 0.3629,
                     "y": 0.5997,
-                    "scale": 1.5
+                    "scale": 1.22
                   },
                   "tablet": {
                     "scale": 1.49
                   }
                 },
                 "hidden": false
-              },
-              {
-                "image": "/media/2026/aoost-hero-jadeskull-02-tilt-1h1t.png",
-                "size": {
-                  "base": {
-                    "scale": 1
-                  },
-                  "desktop": {
-                    "scale": 1.45
-                  },
-                  "tablet": {
-                    "x": 0.4129,
-                    "y": 0.5644,
-                    "scale": 1.83
-                  }
-                }
               },
               {
                 "image": "/media/2026/aoost-hero-skullcactus-10-window-wide-jade-pair-2bqi.png",
@@ -271,12 +251,26 @@
                     "scale": 1
                   },
                   "desktop": {
-                    "scale": 1.33
+                    "scale": 1.18
                   },
                   "tablet": {
                     "scale": 1.65
                   }
                 }
+              },
+              {
+                "image": "/media/2026/story-multi-p3-tumble-1eq2.jpg",
+                "size": {
+                  "base": {
+                    "scale": 1
+                  },
+                  "desktop": {
+                    "scale": 1.06
+                  }
+                }
+              },
+              {
+                "image": ""
               }
             ],
             "note": {
@@ -698,6 +692,9 @@
           "columns": 1,
           "gap": 0,
           "padding": "0px"
+        },
+        "desktop": {
+          "hidden": true
         }
       },
       "children": [
