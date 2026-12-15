@@ -17,6 +17,7 @@ export const VersionRowFrames = part("variant rows", () => import("./variants/Ve
 export const VersionRowLabels = part("variant row labels", () => import("./variants/VersionRows").then((m) => m.VersionRowLabels));
 export const VersionsButton = part("versions button", () => import("./variants/VersionsButton").then((m) => m.VersionsButton));
 export const PickSheet = part("pick a version", () => import("./variants/PickSheet").then((m) => m.PickSheet));
+export const LinksSheet = part("link in bio", () => import("./links/LinksSheet").then((m) => m.LinksSheet));
 export const CompareView = part("compare view", () => import("./workspace/CompareView").then((m) => m.CompareView));
 // The palette and the shortcuts sheet stay in the start-up file: ⌘K then typing at once must not lose letters.
 export const GlobalPanel = part("global block settings", () => import("./ui/GlobalPanel").then((m) => m.GlobalPanel));

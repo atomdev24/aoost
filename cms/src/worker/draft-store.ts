@@ -12,6 +12,11 @@ import { cleanRefs, type RefItem } from "../model/refs";
 import { applyCommentOp, cleanThreads, CommentOp, noteEdits, type CommentThread } from "../model/comments";
 import { appendProblems, cleanProblems, type StoredProblem } from "../model/problems";
 
+/** The link-in-bio draft: the file's text, a version that goes up with every save, who saved it and when. */
+export type LinksDraft = { text: string; version: number; by: string; at: number };
+/** What was last published from here, until the deploy catches up: the text, the live text it replaced, when, who and the commit. */
+export type LinksPub = { text: string; base: string | null; at: number; by: string; commit: string | null };
+
 const same = (a: ContentFiles, b: ContentFiles) => {
   const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
   return [...keys].every((k) => a[k] === b[k]);
@@ -431,6 +436,26 @@ export class DraftStore extends DurableObject<Env> {
   }
 
   /** The team: email (or "*@domain") → role. Only owners change it (checked in the API). */
+  // Link in bio (worker/links.ts): its draft, apart from the site's, and what was last published from here.
+  async linksGet(): Promise<{ draft: LinksDraft | null; pub: LinksPub | null }> {
+    const [draft, pub] = await Promise.all([this.ctx.storage.get<LinksDraft>("links:draft"), this.ctx.storage.get<LinksPub>("links:pub")]);
+    return { draft: draft ?? null, pub: pub ?? null };
+  }
+
+  /** Save the link-in-bio draft, unless someone else saved since `version` (then their copy comes back). */
+  async linksPut(text: string, version: number, by: string): Promise<{ ok: true; version: number } | { ok: false; draft: LinksDraft }> {
+    const current = await this.ctx.storage.get<LinksDraft>("links:draft");
+    if (current && current.version !== version) return { ok: false, draft: current };
+    const next: LinksDraft = { text, version: (current?.version ?? 0) + 1, by, at: Date.now() };
+    await this.ctx.storage.put("links:draft", next);
+    return { ok: true, version: next.version };
+  }
+
+  async linksSetPub(pub: LinksPub | null) {
+    if (pub) await this.ctx.storage.put("links:pub", pub);
+    else await this.ctx.storage.delete("links:pub");
+  }
+
   async getTeam(): Promise<Team> {
     return (await this.ctx.storage.get<Team>("team")) ?? {};
   }

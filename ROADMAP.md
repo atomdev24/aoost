@@ -57,6 +57,11 @@ sample (nav badge), section2-3 (5), plus the four older ones (annotations, resiz
 image-shade). Some may be real bugs, not drift: projects-table and projects-journals placement first.
 Next: rewrite them in small batches; the Thursday night audit lists what's left.
 
+## Done (15 Dec 2026): link in bio
+- `/links`, edited from the CMS (rail → Links) and at `/admin/links` by a "Link in bio" role that
+  can't reach anything else. Own file and own publish. See EDITOR-LINK-IN-BIO.md; access steps in
+  BLOCKERS.md.
+
 ## Done (14 Dec 2026): arrange, group, draw on phones
 
 Polish items 13, 14, 16 (`EDITOR-ARRANGE.md`). Next: resize a group as one and a group row in

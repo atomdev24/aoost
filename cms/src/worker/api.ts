@@ -1,5 +1,6 @@
 import { pageAt } from "../model/i18n";
-import { actionFor, can, cleanTeam, isRole, keepSaverOwner, roleFor, type Action } from "../model/roles";
+import { actionFor, can, cleanTeam, isRole, keepSaverOwner, linksRoleMay, roleFor, type Action, type Role, type Team } from "../model/roles";
+import { linksApi } from "./links";
 import type { Op } from "../model/ops";
 import type { StagingMeta } from "../model/protocol";
 import { renderPage } from "../render/document";
@@ -201,7 +202,13 @@ const ROLE_REFUSAL: Record<Action, string> = {
   publish: "Publishing needs the Editor role or higher.",
   promote: "Electing into staging and pushing live needs the Manager role.",
   team: "Only owners can change the team.",
+  links: "Your role can't change the link-in-bio page. Ask an owner for the Editor role.",
 };
+
+/** Someone's role, from the sign-in and the team list. */
+export function roleOf(env: Env, who: Identity, team: Team): Role {
+  return roleFor(who, { owners: (env.OWNER_EMAILS ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean), team, fallback: isRole(env.DEFAULT_ROLE) ? env.DEFAULT_ROLE : "viewer" });
+}
 
 export async function editorApi(request: Request, env: Env, url: URL, who: Identity): Promise<Response> {
   if (env.IS_DEMO) {
@@ -213,9 +220,13 @@ export async function editorApi(request: Request, env: Env, url: URL, who: Ident
 
   // Roles: what this person may do (reads are open to everyone signed in).
   const team = await draft.getTeam();
-  const role = roleFor(who, { owners: (env.OWNER_EMAILS ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean), team, fallback: isRole(env.DEFAULT_ROLE) ? env.DEFAULT_ROLE : "viewer" });
-  const needs = actionFor(route);
+  const role = roleOf(env, who, team);
+  // The link-in-bio role reaches that page's routes and nothing else, reads included.
+  if (role === "links" && !linksRoleMay(route)) return error(403, "This sign-in can only change the link-in-bio page (/admin/links).");
+  // Uploading a picture for the link-in-bio page is part of looking after it.
+  const needs = role === "links" && route === "POST /media" ? "links" : actionFor(route);
   if (needs && !can(role, needs)) return error(403, ROLE_REFUSAL[needs]);
+  if (url.pathname === "/api/editor/links" || url.pathname.startsWith("/api/editor/links/")) return linksApi(request, env, url, who, { role, publishLocked: () => publishLocked(env, url) });
   if (url.pathname === "/api/editor/media") return mediaApi(request, env, url);
 
   switch (route) {

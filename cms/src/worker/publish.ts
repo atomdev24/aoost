@@ -1,4 +1,4 @@
-import type { ContentFiles } from "../schema";
+import { isSiteFile, type ContentFiles } from "../schema";
 
 /**
  * Publish = one git commit of the draft's content/ files, made through the
@@ -33,6 +33,12 @@ export async function publishToGitHub(
     fetcher?: Fetcher;
     /** The live content the draft was built on. When given, publishing refuses if the branch's content/ is newer than it. */
     base?: ContentFiles;
+    /**
+     * Which files under content/ this publish owns: only these are compared, written or deleted.
+     * Default: everything but SEPARATE_FILES, so a site publish never touches content/links.json,
+     * which the link-in-bio editor publishes on its own.
+     */
+    owns?: (path: string) => boolean;
   },
 ): Promise<PublishResult> {
   const fetcher = opts.fetcher ?? ((input, init) => fetch(input, init));
@@ -51,7 +57,8 @@ export async function publishToGitHub(
     const head = ref.object.sha;
     const commit = await gh<{ tree: { sha: string } }>(`/git/commits/${head}`);
     const tree = await gh<{ tree: { path: string; type: string; sha: string }[]; truncated: boolean }>(`/git/trees/${commit.tree.sha}?recursive=1`);
-    const existing = new Map(tree.tree.filter((e) => e.type === "blob" && e.path.startsWith("content/")).map((e) => [e.path, e.sha]));
+    const owns = opts.owns ?? isSiteFile;
+    const existing = new Map(tree.tree.filter((e) => e.type === "blob" && e.path.startsWith("content/") && owns(e.path)).map((e) => [e.path, e.sha]));
 
     if (opts.base) {
       // The branch has content the draft hasn't seen (a commit not yet deployed, or not yet merged in):

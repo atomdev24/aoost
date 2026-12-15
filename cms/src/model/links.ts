@@ -1,0 +1,149 @@
+import { z } from "zod";
+
+/**
+ * Link in bio (EDITOR-LINK-IN-BIO.md): the page linked from Instagram and the other profiles.
+ * It is its own small document, content/links.json, edited and published apart from the site's
+ * draft, so the social media manager can change it without touching (or publishing) anything else.
+ */
+export const LINKS_FILE = "content/links.json";
+/** Where the page lives on the site. */
+export const LINKS_PATH = "/links";
+
+const Day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "A day like 2026-12-24");
+const Url = z
+  .string()
+  .max(2000)
+  .refine((u) => /^(https?:\/\/|mailto:|tel:|\/)/i.test(u.trim()), "Start the address with https://, mailto:, tel: or /");
+/** A picture: an upload (/media/…), the repo's art (/art/…) or a full address. */
+const Picture = z.string().max(2000).refine((u) => /^(\/media\/|\/art\/|https:\/\/)/.test(u), "An uploaded picture");
+
+const Common = {
+  id: z.string().regex(/^[\w-]{1,40}$/),
+  /** Hidden items stay in the list for later, but aren't on the page. */
+  hidden: z.boolean().optional(),
+};
+
+export const LinkItem = z.object({
+  ...Common,
+  kind: z.literal("link"),
+  title: z.string().max(120),
+  url: Url,
+  /** A short line under the title ("New drop, 12 pieces"). */
+  note: z.string().max(160).optional(),
+  /** A small square picture beside the title, or the big picture on a card. */
+  image: Picture.optional(),
+  imageAlt: z.string().max(200).optional(),
+  /** row: a plain line. card: a big picture with the title under it. */
+  style: z.enum(["row", "card"]).optional(),
+  /** Shown from this day (Cape Town time) and until the end of that day. */
+  from: Day.optional(),
+  until: Day.optional(),
+});
+export type LinkItem = z.infer<typeof LinkItem>;
+
+export const HeadingItem = z.object({ ...Common, kind: z.literal("heading"), title: z.string().max(80) });
+export type HeadingItem = z.infer<typeof HeadingItem>;
+
+export const LinksItem = z.discriminatedUnion("kind", [LinkItem, HeadingItem]);
+export type LinksItem = z.infer<typeof LinksItem>;
+
+export const SOCIAL_NETWORKS = ["instagram", "tiktok", "youtube", "spotify", "soundcloud", "mail", "link"] as const;
+export const SOCIAL_LABEL: Record<(typeof SOCIAL_NETWORKS)[number], string> = {
+  instagram: "Instagram",
+  tiktok: "TikTok",
+  youtube: "YouTube",
+  spotify: "Spotify",
+  soundcloud: "SoundCloud",
+  mail: "Email",
+  link: "Website",
+};
+export const LinksSocial = z.object({ network: z.enum(SOCIAL_NETWORKS), url: Url });
+export type LinksSocial = z.infer<typeof LinksSocial>;
+
+export const LINK_ACCENTS = ["blue", "neon", "ink"] as const;
+export const LinksDoc = z.object({
+  profile: z.object({
+    name: z.string().max(60),
+    /** One line under the name. */
+    bio: z.string().max(200).optional(),
+    avatar: Picture.optional(),
+  }),
+  look: z.object({
+    /** The cutting mat behind the page, as on the homepage. */
+    mat: z.enum(["light", "dark"]),
+    /** The colour of the highlighted link and the small details. */
+    accent: z.enum(LINK_ACCENTS),
+  }),
+  socials: z.array(LinksSocial).max(8),
+  items: z.array(LinksItem).max(60),
+  /** The first link is drawn filled, to stand out. */
+  highlightFirst: z.boolean().optional(),
+});
+export type LinksDoc = z.infer<typeof LinksDoc>;
+
+export type LinksIssue = { path: string; message: string };
+
+export function validateLinks(input: unknown): { ok: true; doc: LinksDoc } | { ok: false; issues: LinksIssue[] } {
+  const parsed = LinksDoc.safeParse(input);
+  if (!parsed.success) return { ok: false, issues: parsed.error.issues.slice(0, 20).map((i) => ({ path: i.path.join("."), message: i.message })) };
+  const ids = new Set<string>();
+  for (const item of parsed.data.items) {
+    if (ids.has(item.id)) return { ok: false, issues: [{ path: "items", message: `Two items share the id ${item.id}.` }] };
+    ids.add(item.id);
+    if (item.kind === "link" && item.from && item.until && item.until < item.from) return { ok: false, issues: [{ path: `items.${item.id}`, message: `“${item.title}” ends before it starts.` }] };
+  }
+  return { ok: true, doc: parsed.data };
+}
+
+/** The file as it is committed: stable key order, two-space indent, trailing newline (like the site's files). */
+export const linksToFile = (doc: LinksDoc) => JSON.stringify(doc, null, 2) + "\n";
+
+/** A first page, before anyone has made one: the site's name and profiles, and its main pages. */
+export function starterLinks(name: string, socials: { network: string; url: string }[]): LinksDoc {
+  const known = (n: string): n is LinksSocial["network"] => (SOCIAL_NETWORKS as readonly string[]).includes(n);
+  return {
+    profile: { name, bio: "" },
+    look: { mat: "light", accent: "blue" },
+    socials: socials.filter((s) => known(s.network)).map((s) => ({ network: s.network as LinksSocial["network"], url: s.url })),
+    items: [{ id: "site", kind: "link", title: "Website", url: "/" }],
+    highlightFirst: true,
+  };
+}
+
+/** Today in Cape Town (the site's home), as YYYY-MM-DD. */
+export const capeTownDay = (now = new Date()) => new Date(now.getTime() + 2 * 3600_000).toISOString().slice(0, 10);
+
+/** Whether a link is on the page on a given day: not hidden, and inside its dates. */
+export function showsOn(item: LinksItem, day: string): boolean {
+  if (item.hidden) return false;
+  if (item.kind !== "link") return true;
+  if (item.from && day < item.from) return false;
+  if (item.until && day > item.until) return false;
+  return true;
+}
+
+/** What the schedule says, in plain words, for the editor's list. */
+export function scheduleNote(item: LinksItem, day: string): string | null {
+  if (item.kind !== "link" || (!item.from && !item.until)) return null;
+  const fmt = (d: string) => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+  if (item.until && day > item.until) return `Ended ${fmt(item.until)}`;
+  if (item.from && day < item.from) return item.until ? `Shows ${fmt(item.from)} to ${fmt(item.until)}` : `Shows from ${fmt(item.from)}`;
+  return item.until ? `Until ${fmt(item.until)}` : null;
+}
+
+/** A new id for an item: short and readable, not taken yet. */
+export function newLinkId(doc: LinksDoc, rand: () => number = Math.random): string {
+  for (;;) {
+    const id = "l" + Math.floor(rand() * 36 ** 5).toString(36).padStart(5, "0");
+    if (!doc.items.some((i) => i.id === id)) return id;
+  }
+}
+
+/** Move an item from one place in the list to another. */
+export function moveItem(doc: LinksDoc, from: number, to: number): LinksDoc {
+  if (from === to || from < 0 || from >= doc.items.length) return doc;
+  const items = doc.items.slice();
+  const [item] = items.splice(from, 1);
+  items.splice(Math.max(0, Math.min(items.length, to)), 0, item!);
+  return { ...doc, items };
+}

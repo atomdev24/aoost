@@ -23,6 +23,12 @@
     "radii": 2,
     "layers": 0
   },
+  "src/editor/links/links.css": {
+    "colours": 0,
+    "fonts": 1,
+    "radii": 0,
+    "layers": 0
+  },
   "src/editor/menu/context-menu.css": {
     "colours": 2,
     "fonts": 1,
