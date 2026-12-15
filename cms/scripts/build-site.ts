@@ -7,7 +7,9 @@ import sharp from "sharp";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildSite } from "../src/render/build";
+import { buildSite, outputPath } from "../src/render/build";
+import { renderLinksPage } from "../src/render/links-page";
+import { LINKS_FILE, LINKS_PATH, validateLinks } from "../src/model/links";
 import { STATIC_WIDTHS, staticVariant } from "../src/render/media";
 import { siteToFiles } from "../src/schema";
 import { loadSite } from "../src/schema/load-node";
@@ -27,6 +29,18 @@ for (const [path, body] of Object.entries(files)) {
   const file = resolve(dist, path);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, body);
+}
+
+// Link in bio (/links): its own file, published apart from the site's draft (EDITOR-LINK-IN-BIO.md).
+const linksFile = resolve(repo, LINKS_FILE);
+if (existsSync(linksFile)) {
+  const text = readFileSync(linksFile, "utf8");
+  const parsed = validateLinks(JSON.parse(text));
+  if (!parsed.ok) throw new Error(`${LINKS_FILE} is invalid: ${JSON.stringify(parsed.issues)}`);
+  // The live file, for the editor to start from and compare against (not publicly served).
+  writeFileSync(resolve(dist, "_links.json"), text);
+  if (files[outputPath(LINKS_PATH)]) console.warn(`build-site: a page already uses ${LINKS_PATH}, so the link-in-bio page isn't built there.`);
+  else writeFileSync(resolve(dist, outputPath(LINKS_PATH)), renderLinksPage(parsed.doc, { clarity: site.settings.analytics?.clarity, origin: cname ? `https://${cname}` : undefined, siteName: cname || site.settings.title }));
 }
 
 // The published content, for the draft store to start from and compare against (not publicly served).

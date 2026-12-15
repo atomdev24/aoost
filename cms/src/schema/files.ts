@@ -44,3 +44,10 @@ export function filesToSite(files: ContentFiles): unknown {
   ordered.push(...pages.values());
   return { ...rest, collections: read("content/collections.json"), pages: ordered };
 }
+
+/**
+ * Files under content/ that are published on their own, never by a site publish (which would
+ * otherwise delete them, or call the draft stale because of them): the link-in-bio page.
+ */
+export const SEPARATE_FILES = ["content/links.json"];
+export const isSiteFile = (path: string) => !SEPARATE_FILES.includes(path);

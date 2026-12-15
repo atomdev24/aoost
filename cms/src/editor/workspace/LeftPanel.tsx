@@ -10,7 +10,8 @@ import { selectBlock } from "../board/bridge";
 import { currentPage, getState, updatePage, useEditor } from "../store";
 import { LayersPanel } from "../ui/LayersPanel";
 import { anchorOf, Popover, type Anchor } from "../ui/Popover";
-import { CommentsPanel, FontsPanel, HistoryPanel, InsertPanel, LibraryPanel, MediaLibrary, NavPanel, PagesPanel, TemplatesPanel, ThemePanel } from "../parts";
+import { CommentsPanel, FontsPanel, HistoryPanel, InsertPanel, LibraryPanel, LinksSheet, MediaLibrary, NavPanel, PagesPanel, TemplatesPanel, ThemePanel } from "../parts";
+import { toggleLinks, useLinksOpen } from "../links/open";
 import { DEMO } from "../demo";
 import type { Part } from "../lazy";
 import {
@@ -220,6 +221,31 @@ const SITE_HINT: Partial<Record<PanelId, string>> = {
   history: "Earlier versions of the site",
 };
 
+/** Links: the link-in-bio page, which opens over the workspace (it isn't a page of the site's draft). */
+function LinksButton() {
+  const open = useLinksOpen();
+  return (
+    <button
+      type="button"
+      className={`ed-rail-btn${open ? " is-active" : ""}`}
+      aria-label="Link in bio"
+      aria-pressed={open}
+      title="Link in bio: the page your socials link to"
+      onClick={toggleLinks}
+      onPointerEnter={() => void LinksSheet.prefetch()}
+    >
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" aria-hidden="true">
+        <rect x="3" y="2.5" width="10" height="3" rx="1.5" />
+        <rect x="3" y="6.5" width="10" height="3" rx="1.5" />
+        <rect x="3" y="10.5" width="10" height="3" rx="1.5" />
+      </svg>
+      <span className="ed-rail-label" aria-hidden="true">
+        Links
+      </span>
+    </button>
+  );
+}
+
 /** Site: one rail button for what every page shares (menu bar, look, fonts, shared blocks, history). */
 function SiteButton({ active, pressed }: { active: PanelId | null; pressed: boolean }) {
   const [at, setAt] = useState<Anchor | null>(null);
@@ -396,6 +422,7 @@ export function LeftPanel() {
         ) : null}
         <div className="ed-rail-group">
           {TOP_PANELS.map(renderPanelButton)}
+          {DEMO ? null : <LinksButton />}
         </div>
         {simple ? null : (
           <>

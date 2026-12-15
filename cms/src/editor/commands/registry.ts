@@ -57,6 +57,7 @@ export const ACTION_IDS = [
   "panel.theme",
   "panel.fonts",
   "panel.global",
+  "panel.links",
   "insert.quick",
   "history.undo",
   "history.redo",
@@ -149,6 +150,7 @@ export const ACTIONS: ActionMeta[] = [
   { id: "panel.theme", title: "Theme", group: "Panels", keywords: "panel colours colors" },
   { id: "panel.fonts", title: "Fonts", group: "Panels", keywords: "panel type typography" },
   { id: "panel.global", title: "Global components", group: "Panels", keywords: "panel shared footer" },
+  { id: "panel.links", title: "Link in bio", group: "Panels", keywords: "linktree instagram bio socials links page" },
   { id: "insert.quick", title: "Quick insert", group: "Panels", keywords: "add block", common: true },
 
   { id: "history.undo", title: "Undo", group: "History and publishing" },

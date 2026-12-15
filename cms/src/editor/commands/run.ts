@@ -1,4 +1,5 @@
 import { startRichEdit } from "../rich/edit-store";
+import { toggleLinks } from "../links/open";
 import { openDesigns } from "../templates/designs-open";
 import { propose } from "../variants/actions";
 import { resetTips } from "../tips/tips";
@@ -151,6 +152,7 @@ export const RUNNERS: Record<ActionId, () => boolean | void> = {
   "panel.theme": () => togglePanel("theme"),
   "panel.fonts": () => togglePanel("fonts"),
   "panel.global": () => togglePanel("global"),
+  "panel.links": () => toggleLinks(),
   "insert.quick": () => !isAdjusting() && (openQuickInsert(), true),
   "history.undo": undo,
   "history.redo": redo,
