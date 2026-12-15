@@ -7,6 +7,7 @@ import { pickRoom } from "./demo-room";
 import { cleanDemoSettings, DEMO_SETTINGS_KEY, resetsTonight } from "../model/demo-settings";
 import { releaseTick } from "./release";
 import { fetchInsights } from "./insights";
+import { healthTick } from "./health";
 import { error, html, json } from "./http";
 import { loginPage } from "./login-page";
 import { mcp } from "./mcp";
@@ -48,6 +49,8 @@ export default {
     // Visitor numbers from Clarity, once a day (03:00 in Cape Town).
     if (event.cron === "0 1 * * *" && env.CLARITY_API_TOKEN) await fetchInsights(env).catch(() => undefined);
     if (event.cron === "*/15 * * * *") await releaseTick(env, demoEnv(env));
+    // Site health checks (AUTOMATIONS.md): a batch every 15 minutes, a new round each night.
+    await healthTick(env, { newRound: event.cron === "0 1 * * *" }).catch((e) => console.error("health", e));
   },
 } satisfies ExportedHandler<Env>;
 

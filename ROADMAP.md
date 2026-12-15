@@ -48,8 +48,8 @@ Agreed with Alex on 19 Nov 2026 after an end-to-end review of the editor (full n
 
 ## Automations (Alex, 15 Dec 2026)
 
-Brief: `AUTOMATIONS.md`. In order: notifications and release alerts (phone + email) ← building;
-health checks; translation watch; event featured slot; click and QR counting, then the weekly
+Brief: `AUTOMATIONS.md`. In order: notifications and release alerts (phone + email) ✓ built (PR 203);
+health checks ✓ built; translation watch; event featured slot; click and QR counting, then the weekly
 report; photos from Google Drive in Media.
 
 ## Tests to rewrite

@@ -1,6 +1,7 @@
 import { pageAt } from "../model/i18n";
 import { actionFor, can, cleanTeam, isRole, keepSaverOwner, linksRoleMay, roleFor, type Action, type Role, type Team } from "../model/roles";
 import { linksApi } from "./links";
+import { healthTick } from "./health";
 import { emailReady, getInbox, getNotifySettings, notify, pushCount, pushKey, putNotifySettings, readNotices, subscribe, unsubscribe } from "./notify";
 import { cardsApi } from "./cards";
 import type { Op } from "../model/ops";
@@ -160,6 +161,7 @@ async function demoRoute(request: Request, env: Env, url: URL): Promise<Response
     case "POST /notifications/read":
     case "PUT /notifications/settings":
     case "POST /notifications/test":
+    case "POST /health/run":
     case "PUT /push/subscription":
     case "DELETE /push/subscription":
       return error(403, "Notifications are set up in the real editor.");
@@ -265,6 +267,8 @@ export async function editorApi(request: Request, env: Env, url: URL, who: Ident
       const sent = await notify(env, { id: `test-${Date.now()}`, kind: "release", level: "info", title: "Notifications are on", body: "This is how alerts from the automations will reach you.", url: "/admin/" });
       return sent ? json({ ok: true }) : error(409, "Notifications are off in the demo.");
     }
+    case "POST /health/run":
+      return json({ ok: true, ...(await healthTick(env, { newRound: true })) });
     case "PUT /push/subscription": {
       const problem = await subscribe(env, await readJson(request), who.who);
       return problem ? error(400, problem) : json({ ok: true, devices: await pushCount(env, who.who) });
