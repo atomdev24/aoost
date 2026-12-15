@@ -55,6 +55,8 @@ export function actionFor(route: string): Action | null {
   if (path === "/demo/settings" || path === "/demo/reset-now") return "promote";
   // Fetching visitor numbers uses Clarity's small daily allowance: Managers and Owners.
   if (path === "/insights/fetch") return "promote";
+  // Notifications from the automations go to Managers and Owners: they turn them on and set them.
+  if (path.startsWith("/notifications") || path.startsWith("/push/")) return "promote";
   return "edit";
 }
 

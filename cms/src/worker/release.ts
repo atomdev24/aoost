@@ -2,6 +2,7 @@ import { checkSchedule, releaseAction, type Release } from "../model/release";
 import { draftStub, type Env } from "./env";
 import { cachedVersionFiles, listVersions } from "./history";
 import { publishToGitHub } from "./publish";
+import { notify } from "./notify";
 
 /**
  * Releases on the server (EDITOR-RELEASES.md): kept with the draft (real or demo), pushed by the
@@ -96,13 +97,28 @@ export async function releaseTick(env: Env, demoEnv: Env) {
     try {
       const r = await getRelease(draftStub(e));
       const act = releaseAction(r, Date.now());
-      if (act === "push") await pushRelease(e);
+      if (act === "push") await releaseAlert(e, await pushRelease(e));
       else if (act === "end") {
         const done = await undoRelease(e, "scheduled end");
-        if (typeof done === "string") await draftStub(e).kvPut(KEY, { ...r!, state: "blocked", note: done }, 0);
+        if (typeof done === "string") {
+          const blocked: Release = { ...r!, state: "blocked", note: done };
+          await draftStub(e).kvPut(KEY, blocked, 0);
+          await releaseAlert(e, blocked, true);
+        } else await releaseAlert(e, done);
       }
     } catch (err) {
       console.error("release", err);
     }
   }
 }
+
+/** Release alerts (AUTOMATIONS.md): live, ended, or stopped and why. */
+export async function releaseAlert(env: Env, r: Release | null, atEnd = false) {
+  if (!r) return;
+  const id = `release-${r.goLiveAt}-${r.state}`;
+  if (r.state === "live") await notify(env, { id, kind: "release", level: "info", title: `“${r.label}” is live`, body: r.endAt ? `It ends ${capeTime(r.endAt)}.` : "It went live on schedule.", url: "/" });
+  else if (r.state === "ended") await notify(env, { id, kind: "release", level: "info", title: `“${r.label}” has ended`, body: "What was live before it is back on the site.", url: "/" });
+  else if (r.state === "blocked") await notify(env, { id, kind: "release", level: "problem", title: atEnd ? `“${r.label}” couldn't end on time` : `“${r.label}” didn't go live`, body: r.note ?? "Open the editor to see why.", url: "/admin/" });
+}
+
+const capeTime = (ms: number) => new Date(ms).toLocaleString("en-GB", { timeZone: "Africa/Johannesburg", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });

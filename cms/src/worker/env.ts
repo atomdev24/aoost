@@ -25,6 +25,12 @@ export interface Env {
   GITHUB_TOKEN?: string;
   /** Microsoft Clarity Data Export token (a Worker secret), for the daily visitor numbers. */
   CLARITY_API_TOKEN?: string;
+  /** Phone notifications: a P-256 private key as JWK (a Worker secret; scripts/vapid-key.mjs makes one). */
+  VAPID_KEY?: string;
+  /** Email notifications through Resend (free tier): the API key (secret), who gets them, and the sender. */
+  RESEND_API_KEY?: string;
+  NOTIFY_EMAIL?: string;
+  NOTIFY_FROM?: string;
   /** "1" lets a password-mode or localhost server publish for real (off by default: those are test servers). */
   ALLOW_LOCAL_PUBLISH?: string;
 }

@@ -1,6 +1,7 @@
 import { pageAt } from "../model/i18n";
 import { actionFor, can, cleanTeam, isRole, keepSaverOwner, linksRoleMay, roleFor, type Action, type Role, type Team } from "../model/roles";
 import { linksApi } from "./links";
+import { emailReady, getInbox, getNotifySettings, notify, pushCount, pushKey, putNotifySettings, readNotices, subscribe, unsubscribe } from "./notify";
 import { cardsApi } from "./cards";
 import type { Op } from "../model/ops";
 import type { StagingMeta } from "../model/protocol";
@@ -153,6 +154,15 @@ async function demoRoute(request: Request, env: Env, url: URL): Promise<Response
     case "GET /demo/settings":
     case "PUT /demo/settings":
       return error(403, "The demo's settings are in the real editor.");
+    // Automations notify the real team only.
+    case "GET /notifications":
+      return json({ ok: true, notices: [], settings: null, pushKey: null, email: false, devices: { all: 0, mine: 0 }, demo: true });
+    case "POST /notifications/read":
+    case "PUT /notifications/settings":
+    case "POST /notifications/test":
+    case "PUT /push/subscription":
+    case "DELETE /push/subscription":
+      return error(403, "Notifications are set up in the real editor.");
     // The real site's visitor numbers, read-only: the demo shows how insights look on a live site.
     case "GET /insights":
       return json({ ok: true, ...(await getInsights(env, Number(url.searchParams.get("days")) || 30)), demo: true });
@@ -241,6 +251,27 @@ export async function editorApi(request: Request, env: Env, url: URL, who: Ident
       const problem = await fetchInsights(env, { manual: true });
       return json({ ok: !problem, error: problem ?? undefined, ...(await getInsights(env)) });
     }
+    case "GET /notifications": {
+      const limit = Math.min(100, Number(url.searchParams.get("limit")) || 100);
+      return json({ ok: true, notices: (await getInbox(draft)).slice(0, limit), settings: await getNotifySettings(draft), pushKey: pushKey(env), email: emailReady(env), devices: await pushCount(env, who.who) });
+    }
+    case "POST /notifications/read": {
+      const ids = (await readJson<{ ids?: unknown }>(request))?.ids;
+      return json({ ok: true, notices: await readNotices(env, Array.isArray(ids) ? ids.filter((x): x is string => typeof x === "string") : undefined) });
+    }
+    case "PUT /notifications/settings":
+      return json({ ok: true, settings: await putNotifySettings(env, await readJson(request)) });
+    case "POST /notifications/test": {
+      const sent = await notify(env, { id: `test-${Date.now()}`, kind: "release", level: "info", title: "Notifications are on", body: "This is how alerts from the automations will reach you.", url: "/admin/" });
+      return sent ? json({ ok: true }) : error(409, "Notifications are off in the demo.");
+    }
+    case "PUT /push/subscription": {
+      const problem = await subscribe(env, await readJson(request), who.who);
+      return problem ? error(400, problem) : json({ ok: true, devices: await pushCount(env, who.who) });
+    }
+    case "DELETE /push/subscription":
+      await unsubscribe(env, (await readJson<{ endpoint?: unknown }>(request))?.endpoint);
+      return json({ ok: true, devices: await pushCount(env, who.who) });
     case "GET /release":
       return json({ ok: true, release: await getRelease(draftStub(env)) });
     case "PUT /release": {

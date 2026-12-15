@@ -46,6 +46,12 @@ Agreed with Alex on 19 Nov 2026 after an end-to-end review of the editor (full n
 9. Collections (`EDITOR-COLLECTIONS.md`): ✓ built on `feat/collections` (PR #123, brought up to date with main on 27 Nov; waiting on Alex's review).
    Next: the "not yet" list in that brief.
 
+## Automations (Alex, 15 Dec 2026)
+
+Brief: `AUTOMATIONS.md`. In order: notifications and release alerts (phone + email) ← building;
+health checks; translation watch; event featured slot; click and QR counting, then the weekly
+report; photos from Google Drive in Media.
+
 ## Tests to rewrite
 
 Updated 28 Nov: the shared drift is fixed (the save dot and live dot became the status pill; variant
