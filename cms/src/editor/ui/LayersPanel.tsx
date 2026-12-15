@@ -10,6 +10,9 @@ import { Select } from "./kit";
 import { LayerIcon } from "./LayerIcon";
 import { blockHint, blockName, plainText, sectionName } from "../block-names";
 import { openContextMenu } from "../menu/context-store";
+
+/** Blocks that take no room on the site (the canvas hides them too): the wall while it is switched off, and the artwork viewer. */
+const offOnSite = (s: Section) => s.children.some((n) => n.type === "AoostViewer" || (n.type === "AoostDrawingWall" && n.content.show !== true));
 import { runRow } from "../menu/rows";
 
 const KIND_LABEL: Record<Section["kind"], string> = { flow: "", grid: "Grid", canvas: "Free layout" };
@@ -175,7 +178,7 @@ export function LayersPanel() {
     const label = sectionName(s, i);
     const selectedInside = selection.some((id) => id === s.id || s.children.some((n) => n.id === id));
     const open = openState[s.id] ?? (s.children.length > 1 || selectedInside);
-    const hidden = isHidden(s, bp);
+    const hidden = isHidden(s, bp) || offOnSite(s);
     const global = isGlobalSection(s);
     const shown = displayChildren(s);
     const rows: ReactElement[] = [];

@@ -20,7 +20,7 @@ import { closeUnpinnedFlyout } from "../workspace/rail-store";
 import { watchWindow } from "../problems";
 import { guardPinch } from "../pinch-guard";
 import { attachCommentClicks } from "../comments/mode";
-import { stillMotion } from "./frame-css";
+import { pageHeight, stillMotion } from "./frame-css";
 
 /**
  * Runs inside Puck's editable frame (Puck's `iframe` override): loads the
@@ -82,7 +82,7 @@ export function PuckFrame({ children, document: doc }: { children: ReactNode; do
     const measure = () => {
       const main = doc.getElementById("main");
       if (main) {
-        setHeight(getState().bp, doc.documentElement.scrollHeight);
+        setHeight(getState().bp, pageHeight(doc, getState().bp));
         // The page has drawn once its blocks (or its empty root) are in the frame.
         if (main.childElementCount > 0) setReady(getState().bp);
       }
