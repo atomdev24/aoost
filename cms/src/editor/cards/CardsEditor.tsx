@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { cardPath, freeSlug, newPersonId, validateCards, type CardsDoc, type Person } from "../../model/cards";
+import { CARD_LANGUAGES, cardPath, freeSlug, LANGUAGE_NAME, languagesOf, newPersonId, validateCards, type CardLanguage, type CardsDoc, type Person } from "../../model/cards";
 import { LINK_PRESETS, presetOf, type LinksDoc } from "../../model/links";
 import { qrSvg } from "../../render/card-page";
 import { imageSources } from "../../render/media";
@@ -23,6 +23,7 @@ export function CardsEditor({ onClose, aside }: { onClose?: () => void; aside?: 
   const { state } = cards;
   const [openId, setOpenId] = useState<string | null>(null);
   const [tab, setTab] = useState<"edit" | "preview">("edit");
+  const [previewLang, setPreviewLang] = useState<CardLanguage | null>(null);
 
   if (cards.loadError) {
     return (
@@ -147,6 +148,7 @@ export function CardsEditor({ onClose, aside }: { onClose?: () => void; aside?: 
           <section className="lk-card" aria-labelledby="cd-everyone">
             <h2 id="cd-everyone">Every card</h2>
             <Text label="Company" hint="unless a person has their own" value={doc.company} max={80} placeholder="Aerobotics" onChange={(company) => change((d) => ({ ...d, company }))} />
+            <Languages doc={doc} onChange={(languages) => change((d) => ({ ...d, languages }))} />
             <PictureInput label="Logo, at the bottom" shape="square" value={doc.logo} onChange={(logo) => change((d) => ({ ...d, logo }))} />
             <LookFields
               look={doc.look}
@@ -161,7 +163,10 @@ export function CardsEditor({ onClose, aside }: { onClose?: () => void; aside?: 
         </div>
 
         <div className="lk-preview" role="tabpanel" aria-label="Preview">
-          <CardPreview doc={doc} person={person} />
+          {languagesOf(doc).length > 1 ? (
+            <Seg label="Preview language" value={previewLang && languagesOf(doc).includes(previewLang) ? previewLang : languagesOf(doc)[0]!} options={languagesOf(doc).map((l) => [l, LANGUAGE_NAME[l]])} onPick={(v) => setPreviewLang(v as CardLanguage)} />
+          ) : null}
+          <CardPreview doc={doc} person={person} lang={previewLang ?? undefined} />
           <p className="lk-hint lk-preview-note">{state.unpublished ? "Preview of your changes. Publish to put them live." : "This is what's live."}</p>
         </div>
       </div>
@@ -210,6 +215,15 @@ function PersonCard({ doc, person: p, onChange, onRemove }: { doc: CardsDoc; per
       <Text label="Job title" value={p.role} max={80} placeholder="Head of Design" onChange={(role) => set("role", role)} />
       <Text label="Company" hint={doc.company ? `if not ${doc.company}` : undefined} value={p.company} max={80} onChange={(company) => set("company", company)} />
       <Text label="One line" value={p.note} max={200} multiline onChange={(note) => set("note", note)} />
+      {languagesOf(doc)
+        .slice(1)
+        .map((l) => (
+          <fieldset key={l} className="cd-translation">
+            <legend>In {LANGUAGE_NAME[l]}</legend>
+            <Text label="Job title" hint="blank: the main one shows" value={p.translations?.[l]?.role} max={80} placeholder={p.role} onChange={(role) => onChange((x) => withTranslation(x, l, { role }))} />
+            <Text label="One line" value={p.translations?.[l]?.note} max={200} multiline placeholder={p.note} onChange={(note) => onChange((x) => withTranslation(x, l, { note }))} />
+          </fieldset>
+        ))}
       <Text label="Phone" value={p.phone} max={40} type="tel" placeholder="+27 82 123 4567" check={PHONE} problem="Write it with the country code, like +27 82 123 4567" onChange={(phone) => set("phone", phone)} />
       <label className="lk-check">
         <input type="checkbox" checked={!!p.showWhatsapp || !!p.whatsapp} onChange={(e) => onChange((x) => ({ ...x, showWhatsapp: e.target.checked || undefined, whatsapp: e.target.checked ? x.whatsapp : undefined }))} />
@@ -244,6 +258,48 @@ function PersonCard({ doc, person: p, onChange, onRemove }: { doc: CardsDoc; per
 
 /** Where cards are served: the site's /card/…, or the demo's own /demo/card/… (shareable samples). */
 const BASE = DEMO ? "/demo" : "";
+
+/** Set one language's job title or line, dropping empty entries. */
+function withTranslation(p: Person, lang: CardLanguage, patch: { role?: string; note?: string }): Person {
+  const cur = { ...(p.translations?.[lang] ?? {}), ...patch };
+  const t = { ...(p.translations ?? {}) };
+  if (cur.role || cur.note) t[lang] = { role: cur.role || undefined, note: cur.note || undefined };
+  else delete t[lang];
+  return { ...p, translations: Object.keys(t).length ? t : undefined };
+}
+
+/** The card's main language and an optional second one (the card's language switch). */
+function Languages({ doc, onChange }: { doc: CardsDoc; onChange: (l: CardLanguage[] | undefined) => void }) {
+  const [main, second] = languagesOf(doc);
+  const set = (m: CardLanguage, s2: CardLanguage | "") => onChange(m === "en" && !s2 ? undefined : s2 && s2 !== m ? [m, s2] : [m]);
+  return (
+    <div className="cd-langs-field">
+      <label className="lk-field">
+        <span>Main language</span>
+        <select value={main} onChange={(e) => set(e.target.value as CardLanguage, second ?? "")}>
+          {CARD_LANGUAGES.map((l) => (
+            <option key={l} value={l}>
+              {LANGUAGE_NAME[l]}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="lk-field">
+        <span>
+          Second language <small>adds a switch</small>
+        </span>
+        <select value={second ?? ""} onChange={(e) => set(main!, e.target.value as CardLanguage | "")}>
+          <option value="">None</option>
+          {CARD_LANGUAGES.filter((l) => l !== main).map((l) => (
+            <option key={l} value={l}>
+              {LANGUAGE_NAME[l]}
+            </option>
+          ))}
+        </select>
+      </label>
+    </div>
+  );
+}
 
 /** The QR code to print or show, and the card's link. */
 function ShareCard({ person, live }: { person: Person; live: boolean }) {

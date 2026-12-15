@@ -62,3 +62,33 @@ describe("cards under a base path (the demo's samples)", () => {
     expect(renderCardPage(doc, { ...alex, avatar: "/art/mark.svg", avatarShape: "plain" })).toContain('class="lb-avatar is-plain"');
   });
 });
+
+describe("two languages (the switch)", () => {
+  const two: CardsDoc = { ...doc, languages: ["en", "es"], people: [{ ...alex, role: "Head of Sales", translations: { es: { role: "Director de Ventas" } } }] };
+  const p2 = two.people[0]!;
+
+  it("has a switch, both languages' words, and starts in the main one", () => {
+    const html = renderCardPage(two, p2, { origin: "https://example.com" });
+    expect(html).toContain('<html lang="en" data-lang="en">');
+    expect(html).toContain('data-set="es"');
+    expect(html).toContain('<span data-l="es" lang="es">Guardar contacto</span>');
+    expect(html).toContain('<span data-l="es" lang="es">Director de Ventas · Aerobotics</span>');
+    expect(html).toContain('html[data-lang="es"] [data-l]:not([data-l="es"])');
+    expect(html).toContain("navigator.languages");
+  });
+
+  it("falls back to the main job title when a translation is blank", () => {
+    const html = renderCardPage({ ...two, people: [{ ...p2, translations: undefined }] }, { ...p2, translations: undefined });
+    expect(html).toContain('<span data-l="es" lang="es">Head of Sales · Aerobotics</span>');
+  });
+
+  it("the editor's preview can show the second language", () => {
+    expect(renderCardPage(two, p2, { preview: true, lang: "es" })).toContain('<html lang="es" data-lang="es">');
+  });
+
+  it("one language: plain words, no switch", () => {
+    const html = renderCardPage(doc, alex);
+    expect(html).not.toContain(`class="cd-langs"`);
+    expect(html).not.toContain("data-l=");
+  });
+});

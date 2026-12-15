@@ -1,9 +1,10 @@
 import qrcode from "qrcode-generator";
-import { cardPath, companyOf, telOf, digits, toVCard, vcardName, vcardPath, whatsappOf, type CardsDoc, type Person } from "../model/cards";
+import { cardPath, companyOf, languagesOf, textIn, type CardLanguage, telOf, digits, toVCard, vcardName, vcardPath, whatsappOf, type CardsDoc, type Person } from "../model/cards";
 import { frameStyle, type LinksDoc } from "../model/links";
 import { fontOf, linksCss, themeColor } from "./links-page";
 import { FONT_INFO } from "../model/links";
 import { imageSources } from "./media";
+import { CARD_LABELS, type CardLabels } from "./card-labels";
 
 /**
  * A staff card (/card/<slug>): one static HTML file, drawn with link in bio's looks (the same
@@ -17,6 +18,8 @@ export type CardRenderOptions = {
   /** Absolute origin, e.g. https://alexoostendurp.com: in the QR code, the contact and share tags. */
   origin?: string;
   clarity?: string;
+  /** The editor's preview: which of the card's languages to show (default the main one). */
+  lang?: CardLanguage;
   /** A path in front of the card's own links, e.g. /demo for the demo editor's sample cards. */
   base?: string;
 };
@@ -96,12 +99,14 @@ ${classic ? ".cd-ic{position:absolute;left:10px;top:50%;transform:translateY(-50
 /** Make the contact on the phone, with the picture when it can be drawn (Save contact). */
 const SCRIPT = `<script>(function(){
 var s=document.getElementById("cd-status");function say(t){if(s)s.textContent=t}
+var D=document.documentElement,LB=JSON.parse((document.getElementById("cd-labels")||{}).textContent||"{}");function T(k){var l=LB[D.getAttribute("data-lang")]||LB[Object.keys(LB)[0]]||{};return l[k]||""}
+document.querySelectorAll(".cd-langs button").forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-set")===D.getAttribute("data-lang")));b.addEventListener("click",function(){var l=b.getAttribute("data-set");D.setAttribute("data-lang",l);D.lang=l;try{localStorage.setItem("cardLang",l)}catch(_){}document.querySelectorAll(".cd-langs button").forEach(function(x){x.setAttribute("aria-pressed",String(x===b))});var g=document.querySelector(".cd-langs");if(g)g.setAttribute("aria-label",T("language"));if(!navigator.share)fixCopy()})});
 var save=document.getElementById("cd-save"),data=document.getElementById("cd-vcard");
 if(save&&data){save.addEventListener("click",function(e){var img=document.querySelector(".lb-avatar img");if(!img||!window.Blob)return;e.preventDefault();
 var v=JSON.parse(data.textContent),done=false;function go(photo){if(done)return;done=true;var t=photo?v.text.replace("END:VCARD","PHOTO;ENCODING=b;TYPE=JPEG:"+photo+"\\r\\nEND:VCARD"):v.text;var b=new Blob([t],{type:"text/vcard"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=v.name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000)}
 try{var i=new Image();i.onload=function(){try{var n=320,c=document.createElement("canvas");c.width=c.height=n;var x=c.getContext("2d"),w=i.naturalWidth,h=i.naturalHeight,m=Math.min(w,h);x.fillStyle="#fff";x.fillRect(0,0,n,n);if(img.parentNode.classList.contains("is-plain")){var k=Math.max(w,h),dw=w/k*n*.8,dh=h/k*n*.8;x.drawImage(i,(n-dw)/2,(n-dh)/2,dw,dh)}else x.drawImage(i,(w-m)/2,(h-m)/2,m,m,0,0,n,n);go(c.toDataURL("image/jpeg",.85).split(",")[1])}catch(_){go(null)}};i.onerror=function(){go(null)};i.src=img.currentSrc||img.src;setTimeout(function(){go(null)},2500)}catch(_){go(null)}})}
 var url=new URL(document.body.getAttribute("data-url"),location.href).href;
-var share=document.getElementById("cd-sharebtn");if(share){if(!navigator.share){share.querySelector(".lb-t").textContent="Copy the link"}function copy(){if(navigator.clipboard){navigator.clipboard.writeText(url).then(function(){say("Link copied.")},function(){say(url)})}else say(url)}share.addEventListener("click",function(){if(navigator.share){navigator.share({title:document.title,text:document.title,url:url}).catch(function(e){if(!e||e.name!=="AbortError")copy()})}else copy()})}
+var share=document.getElementById("cd-sharebtn");function fixCopy(){if(share)share.querySelector(".lb-t").textContent=T("copy")}if(share){if(!navigator.share)fixCopy();function copy(){if(navigator.clipboard){navigator.clipboard.writeText(url).then(function(){say(T("copied"))},function(){say(url)})}else say(url)}share.addEventListener("click",function(){if(navigator.share){navigator.share({title:document.title,text:document.title,url:url}).catch(function(e){if(!e||e.name!=="AbortError")copy()})}else copy()})}
 })()</script>`;
 
 function clarityTag(id: string | undefined): string {
@@ -109,10 +114,11 @@ function clarityTag(id: string | undefined): string {
   return `<script>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script","${id}")</script>`;
 }
 
+/** title and note are HTML (escaped, or one span per language). */
 type Row = { id?: string; href?: string; icon: string; title: string; note?: string; strong?: boolean; download?: string; button?: boolean; hidden?: boolean; external?: boolean };
 
 function row(r: Row, preview: boolean): string {
-  const inner = `<span class="cd-ic">${r.icon}</span><span class="lb-text"><span class="lb-t">${esc(r.title)}</span>${r.note ? `<span class="lb-note">${esc(r.note)}</span>` : ""}</span><span class="lb-go">${ARROW}</span>`;
+  const inner = `<span class="cd-ic">${r.icon}</span><span class="lb-text"><span class="lb-t">${r.title}</span>${r.note ? `<span class="lb-note">${r.note}</span>` : ""}</span><span class="lb-go">${ARROW}</span>`;
   const cls = `lb-row has-ic${r.strong ? " is-strong" : ""}`;
   const id = r.id ? ` id="${r.id}"` : "";
   if (r.button) return `<li${r.hidden ? " hidden" : ""}><button type="button"${id} class="${cls}">${inner}</button></li>`;
@@ -132,25 +138,42 @@ export function renderCardPage(doc: CardsDoc, p: Person, opts: CardRenderOptions
   const preview = !!opts.preview;
   const look = asLinks(doc);
 
+  const langs = languagesOf(doc);
+  const main = langs[0]!;
+  const shown = opts.lang && langs.includes(opts.lang) ? opts.lang : main;
+  /** A word on the card in each of its languages (the switch shows one), or plain when there's one. */
+  const say = (pick: (l: CardLanguage) => string | undefined) => {
+    if (langs.length === 1) return esc(pick(main) ?? "");
+    return langs.map((l) => `<span data-l="${l}"${l === main ? "" : ` lang="${l}"`}>${esc(pick(l) ?? "")}</span>`).join("");
+  };
+  const label = (k: keyof CardLabels) => say((l) => CARD_LABELS[l][k]);
+
   const rows = ([
-    { id: "cd-save", href: base + vcardPath(p), icon: ICON.save, title: "Save contact", note: "To your phone's contacts", strong: true, download: vcardName(p) },
-    p.phone ? { href: `tel:${telOf(p.phone)}`, icon: ICON.phone, title: "Call", note: p.phone } : null,
-    wa ? { href: `https://wa.me/${digits(wa)}`, icon: ICON.whatsapp, title: "WhatsApp", note: wa, external: true } : null,
-    p.email ? { href: `mailto:${p.email}`, icon: ICON.mail, title: "Email", note: p.email } : null,
-    p.linkedin ? { href: p.linkedin, icon: ICON.linkedin, title: "LinkedIn", external: true } : null,
-    p.website ? { href: p.website, icon: ICON.web, title: "Website", note: prettyUrl(p.website), external: true } : null,
+    { id: "cd-save", href: base + vcardPath(p), icon: ICON.save, title: label("save"), note: label("saveNote"), strong: true, download: vcardName(p) },
+    p.phone ? { href: `tel:${telOf(p.phone)}`, icon: ICON.phone, title: label("call"), note: esc(p.phone) } : null,
+    wa ? { href: `https://wa.me/${digits(wa)}`, icon: ICON.whatsapp, title: label("whatsapp"), note: esc(wa), external: true } : null,
+    p.email ? { href: `mailto:${p.email}`, icon: ICON.mail, title: label("email"), note: esc(p.email) } : null,
+    p.linkedin ? { href: p.linkedin, icon: ICON.linkedin, title: label("linkedin"), external: true } : null,
+    p.website ? { href: p.website, icon: ICON.web, title: label("website"), note: esc(prettyUrl(p.website)), external: true } : null,
   ] as (Row | null)[]).filter((r): r is Row => !!r);
 
   // The QR code needs the full address; without the site's origin (a test build) it's left out.
   const qr = origin ? `<figure class="cd-qr">${qrSvg(url, { title: `QR code for ${p.name}'s card` })}<figcaption>${esc(prettyUrl(url))}</figcaption></figure>` : "";
   const share =
-    `<details class="cd-share"${preview ? " open" : ""}><summary>${ICON.share}<span>Share this card</span></summary>` +
+    `<details class="cd-share"${preview ? " open" : ""}><summary>${ICON.share}<span>${label("shareCard")}</span></summary>` +
     qr +
     `<ul class="lb-list cd-tools">` +
-    row({ id: "cd-sharebtn", icon: ICON.share, title: "Share", note: "Send the link", button: true }, preview) +
+    row({ id: "cd-sharebtn", icon: ICON.share, title: label("share"), note: label("shareNote"), button: true }, preview) +
     `</ul><p class="cd-status" id="cd-status" role="status" aria-live="polite"></p></details>`;
 
   const role = [p.role, company].filter(Boolean).join(" · ");
+  const roleIn = (l: CardLanguage) => [textIn(doc, p, l).role, company].filter(Boolean).join(" · ");
+  const roleHtml = say(roleIn);
+  const noteHtml = p.note ? say((l) => textIn(doc, p, l).note) : "";
+  const switcher =
+    langs.length > 1
+      ? `<div class="cd-langs" role="group" aria-label="${esc(CARD_LABELS[shown].language)}">${langs.map((l) => `<button type="button" data-set="${l}" aria-pressed="${l === shown}" lang="${l}">${l.toUpperCase()}</button>`).join("")}</div>`
+      : "";
   const avatar = p.avatar ? picture(p.avatar, p.name, p.avatarFrame, p.avatarShape === "plain") : "";
   const logo = doc.logo ? `<div class="cd-logo"><img src="${esc(imageSources(doc.logo).src)}" alt="${esc(company || "Logo")}"></div>` : "";
   const fonts = `family=${FONT_INFO[fontOf(look)].family.replace(/ /g, "+")}&family=JetBrains+Mono:wght@400;500`;
@@ -173,7 +196,9 @@ export function renderCardPage(doc: CardsDoc, p: Person, opts: CardRenderOptions
     `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>`,
     `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?${fonts}&display=swap">`,
     preview ? `<base target="_blank">` : "",
-    `<style>${linksCss(look)}${cardCss(doc)}</style>`,
+    `<style>${linksCss(look)}${cardCss(doc)}${langCss(langs)}</style>`,
+    // Before the page draws: the visitor's choice, ?lang=, or their phone's language.
+    langs.length > 1 && !preview ? langPick(langs) : "",
     preview ? "" : clarityTag(opts.clarity),
   ]
     .filter(Boolean)
@@ -182,15 +207,16 @@ export function renderCardPage(doc: CardsDoc, p: Person, opts: CardRenderOptions
   const vcard = JSON.stringify({ name: vcardName(p), text: toVCard(doc, p, { origin: origin ? origin + base : undefined }) }).replace(/</g, "\\u003c");
   const body =
     `<div class="lb-ruler" aria-hidden="true"></div>` +
+    switcher +
     `<main class="lb">` +
-    `<header class="lb-head">${avatar}<h1 class="lb-name">${esc(p.name)}</h1>${role ? `<p class="lb-bio cd-role">${esc(role)}</p>` : ""}${p.note ? `<p class="lb-bio">${esc(p.note)}</p>` : ""}</header>` +
+    `<header class="lb-head">${avatar}<h1 class="lb-name">${esc(p.name)}</h1>${role ? `<p class="lb-bio cd-role">${roleHtml}</p>` : ""}${noteHtml ? `<p class="lb-bio">${noteHtml}</p>` : ""}</header>` +
     `<ul class="lb-list">${rows.map((r) => row(r, preview)).join("")}</ul>` +
     share +
     logo +
     `</main>` +
-    (preview ? "" : `<script type="application/json" id="cd-vcard">${vcard}</script>${SCRIPT}`);
+    (preview ? "" : `<script type="application/json" id="cd-vcard">${vcard}</script><script type="application/json" id="cd-labels">${labelsJson(langs)}</script>${SCRIPT}`);
 
-  return `<!doctype html>\n<html lang="en">\n<head>\n${head}\n</head>\n<body data-url="${esc(url)}">\n${body}\n</body>\n</html>\n`;
+  return `<!doctype html>\n<html lang="${shown}" data-lang="${shown}">\n<head>\n${head}\n</head>\n<body data-url="${esc(url)}">\n${body}\n</body>\n</html>\n`;
 }
 
 function picture(src: string, alt: string, frame: Person["avatarFrame"], plain = false): string {
@@ -208,4 +234,29 @@ export function buildCards(doc: CardsDoc, opts: CardRenderOptions = {}): Record<
     out[vcardPath(p)] = toVCard(doc, p, { origin: opts.origin ? opts.origin.replace(/\/$/, "") + (opts.base ?? "") : undefined });
   }
   return out;
+}
+
+/** Only the chosen language's words show. */
+function langCss(langs: CardLanguage[]): string {
+  if (langs.length < 2) return "";
+  return (
+    langs.map((l) => `html[data-lang="${l}"] [data-l]:not([data-l="${l}"])`).join(",") +
+    "{display:none}" +
+    `.cd-langs{position:absolute;top:14px;right:14px;z-index:2;display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(128,128,128,.14)}` +
+    `.cd-langs button{font-weight:600;font-size:12px;line-height:1;font-family:inherit;color:inherit;opacity:.62;background:none;border:0;padding:8px 12px;border-radius:999px;cursor:pointer;min-width:44px}` +
+    `.cd-langs button[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.92);color:#141516;box-shadow:0 1px 3px rgba(0,0,0,.15)}` +
+    `.cd-langs button:focus-visible{outline:2px solid currentColor;outline-offset:2px}`
+  );
+}
+
+/** Picks the language before the first paint: a choice made here before, ?lang=, then the phone's languages. */
+function langPick(langs: CardLanguage[]): string {
+  return `<script>(function(){var L=${JSON.stringify(langs)},q=new URLSearchParams(location.search).get("lang"),m=null;try{m=localStorage.getItem("cardLang")}catch(_){}var w=[q,m].concat((navigator.languages||[navigator.language]).map(function(x){return(x||"").slice(0,2).toLowerCase()}));for(var i=0;i<w.length;i++)if(w[i]&&L.indexOf(w[i])>=0){document.documentElement.setAttribute("data-lang",w[i]);document.documentElement.lang=w[i];return}})()</script>`;
+}
+
+/** The words the script needs, per language. */
+function labelsJson(langs: CardLanguage[]): string {
+  const o: Record<string, { copy: string; copied: string; language: string }> = {};
+  for (const l of langs) o[l] = { copy: CARD_LABELS[l].copy, copied: CARD_LABELS[l].copied, language: CARD_LABELS[l].language };
+  return JSON.stringify(o).replace(/</g, "\\u003c");
 }
