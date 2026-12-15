@@ -67,4 +67,29 @@ test.describe("the canvas matches the published page", () => {
     await expect(frame(page).locator("#home-viewer")).toBeHidden();
     await expect(page.locator(".ed-layer-section.is-hidden", { hasText: "Artwork viewer" })).toHaveCount(1);
   });
+
+  test("the other frames are laid out like the site and end with the page, pictures too", async ({ page, request }) => {
+    test.skip(!password, "needs EDITOR_PASSWORD in .dev.vars");
+    await resetDraft(request, password!);
+    await signIn(page, password!);
+    await page.goto("/admin/?page=home");
+    await expect(frame(page).locator("[data-section-id]").first()).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator(".bd-frame.is-still canvas").first()).toBeAttached({ timeout: 30_000 });
+    // Every frame is a standards-mode page (a bare iframe is in quirks mode: its body filled the frame, so it never got shorter).
+    const frames = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll<HTMLIFrameElement>(".bd-frame iframe")].map((f) => {
+          const d = f.contentDocument!;
+          const main = d.getElementById("main");
+          const still = f.closest(".bd-frame")!.querySelector("canvas");
+          return { mode: d.compatMode, gap: main ? Math.round(f.offsetHeight - main.getBoundingClientRect().bottom) : 0, picture: still ? still.height - f.offsetHeight : 0 };
+        }),
+      );
+    await expect.poll(async () => (await frames()).every((f) => f.mode === "CSS1Compat" && Math.abs(f.gap) <= 1 && Math.abs(f.picture) <= 1), { timeout: 30_000 }).toBe(true);
+    // A frame's picture ends with the page too: its last rows are the footer's dark mat, not page colour.
+    const bottoms = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLCanvasElement>(".bd-frame.is-still canvas")].map((c) => [...c.getContext("2d")!.getImageData(Math.floor(c.width / 2), c.height - 3, 1, 1).data].slice(0, 3)),
+    );
+    for (const [r, g] of bottoms) expect(r! < 120 && g! < 120).toBe(true);
+  });
 });

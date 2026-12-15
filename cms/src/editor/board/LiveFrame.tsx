@@ -13,7 +13,7 @@ import { overriddenIds } from "./overrides";
 import { changedIds } from "../../model/variants";
 import { useVariantPrefs } from "../variants/actions";
 import { useAgent } from "../agent/store";
-import { frameBaseCss, pageHeight, pinViewportUnits, SCREEN_HEIGHT, stillMotion } from "./frame-css";
+import { frameBaseCss, pageHeight, pinViewportUnits, SCREEN_HEIGHT, STANDARDS_DOC, isStandardsDoc, stillMotion } from "./frame-css";
 import { attachKeys } from "./keys";
 import { frameOrigin, getBoard, setHeight, setReady, useBoard } from "./store";
 import { onBoardWheel } from "./wheel";
@@ -97,7 +97,7 @@ export function LiveFrame({ bp, visible }: { bp: Breakpoint; visible: boolean })
   const shown = useRef(visible);
   shown.current = visible;
 
-  // An empty same-origin document to render into.
+  // An empty same-origin document to render into. The doctype matters: without it the page is laid out in quirks mode, unlike the site (the body fills the frame, so a frame never got shorter).
   useEffect(() => {
     const frame = ref.current!;
     const ready = () => {
@@ -107,7 +107,8 @@ export function LiveFrame({ bp, visible }: { bp: Breakpoint; visible: boolean })
       if (!d.head.querySelector("meta[name=viewport]")) d.head.insertAdjacentHTML("beforeend", `<meta name="viewport" content="width=device-width, initial-scale=1">`);
       setDoc(d);
     };
-    if (frame.contentDocument?.readyState === "complete") ready();
+    // Only the srcdoc document: the blank one before it is in quirks mode and about to be replaced.
+    if (isStandardsDoc(frame.contentDocument)) ready();
     frame.addEventListener("load", ready);
     return () => frame.removeEventListener("load", ready);
   }, []);
@@ -226,7 +227,7 @@ export function LiveFrame({ bp, visible }: { bp: Breakpoint; visible: boolean })
 
   return (
     <>
-      <iframe ref={ref} className="bd-live" title={`${BREAKPOINT_LABEL[bp]} frame`} tabIndex={-1} data-bp={bp} />
+      <iframe ref={ref} className="bd-live" title={`${BREAKPOINT_LABEL[bp]} frame`} tabIndex={-1} data-bp={bp} srcDoc={STANDARDS_DOC} />
       {doc && visible
         ? createPortal(
             <>

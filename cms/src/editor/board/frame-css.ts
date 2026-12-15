@@ -15,6 +15,16 @@ export function pinViewportUnits(css: string, screenHeight: number): string {
 }
 
 /**
+ * A blank standards-mode document for a frame to render into, as the published pages are. An
+ * iframe with no src is in quirks mode: its body fills the frame (so a frame never got shorter,
+ * a strip of page colour under the footer) and a few layout rules differ from the site.
+ */
+export const STANDARDS_DOC = "<!doctype html><html><head></head><body></body></html>";
+
+/** The frame holds the standards-mode document (not the blank one an iframe starts with). */
+export const isStandardsDoc = (d: Document | null | undefined): d is Document => d?.readyState === "complete" && d.compatMode === "CSS1Compat";
+
+/**
  * How tall a frame should be: the page's own height, and at least one screen, like a browser
  * window. Not documentElement.scrollHeight: that is never less than the frame itself, so a frame
  * could grow but never shrink back (after a taller page, a block that got shorter, or the start

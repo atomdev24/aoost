@@ -7,7 +7,7 @@ import { pageCss, PageBody } from "../../render/document";
 import { changedIds, statusOf, STATUS_LABEL, versionsOf } from "../../model/variants";
 import { BREAKPOINT_LABEL, type Breakpoint, type Page } from "../../schema";
 import { activateBreakpoint } from "../board/bridge";
-import { frameBaseCss, pinViewportUnits, SCREEN_HEIGHT, stillMotion } from "../board/frame-css";
+import { frameBaseCss, isStandardsDoc, pageHeight, pinViewportUnits, SCREEN_HEIGHT, STANDARDS_DOC, stillMotion } from "../board/frame-css";
 import { passiveCss } from "../board/LiveFrame";
 import { ZoomVar } from "../board/PuckFrame";
 import { getBoard, setExtraFitRects, useBoard } from "../board/store";
@@ -122,7 +122,7 @@ function VersionFrame({ page, bp, x, y, w, visible, outline }: { page: Page; bp:
       d.documentElement.classList.add("js");
       setDoc(d);
     };
-    if (frame.contentDocument?.readyState === "complete") ready();
+    if (isStandardsDoc(frame.contentDocument)) ready();
     frame.addEventListener("load", ready);
     return () => frame.removeEventListener("load", ready);
   }, []);
@@ -170,7 +170,7 @@ function VersionFrame({ page, bp, x, y, w, visible, outline }: { page: Page; bp:
     doc.addEventListener("pointerdown", closeUnpinnedFlyout, true);
     const detachTouch = attachFrameGestures(doc, toBoard, () => []);
     const ro = new (doc.defaultView!.ResizeObserver)(() => {
-      if (shown.current && doc.body.childElementCount) setRowHeight(page.id, bp, doc.documentElement.scrollHeight);
+      if (shown.current && doc.body.childElementCount) setRowHeight(page.id, bp, pageHeight(doc, bp));
     });
     ro.observe(doc.body);
     return () => {
@@ -197,7 +197,7 @@ function VersionFrame({ page, bp, x, y, w, visible, outline }: { page: Page; bp:
 
   return (
     <div className="bd-frame vr-frame" data-bp={bp} style={{ left: x, top: y, width: w, height }} onContextMenu={(e) => openRowsMenu(e, page.variantName ?? page.title, versionRows(page, !page.variantOf, false))}>
-      <iframe ref={ref} className="bd-live" title={`${page.variantName ?? page.title}, ${BREAKPOINT_LABEL[bp]}`} tabIndex={-1} />
+      <iframe ref={ref} className="bd-live" title={`${page.variantName ?? page.title}, ${BREAKPOINT_LABEL[bp]}`} tabIndex={-1} srcDoc={STANDARDS_DOC} />
       <VersionStill doc={doc} ready={visible} stamp={stamp} bp={bp} pageId={page.id} />
       <EditPill
         frameX={x}

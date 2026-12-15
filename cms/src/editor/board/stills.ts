@@ -176,6 +176,18 @@ function mediaPicture(el: Element | undefined): string | null {
 }
 
 /**
+ * The size a canvas, video or embed takes on the page, for the picture that stands in for it.
+ * Its own size can differ (a canvas's drawing buffer, a data URL's pixels, a box's 100%), and the
+ * page below it then moved up in the picture, leaving a strip of page colour at the bottom.
+ */
+function laidOut(el: Element | undefined): string {
+  const box = el as HTMLElement | undefined;
+  // offsetWidth/Height: the size it is laid out at, before any rotation or scale.
+  const w = box?.offsetWidth, h = box?.offsetHeight;
+  return w && h ? `width:${w}px!important;height:${h}px!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important` : "";
+}
+
+/**
  * A picture of a frame's page as it is now, at design size (one picture pixel per page pixel).
  * The page is copied (no scripts, media as plain boxes), its images, fonts and style sheets are
  * embedded, and the copy is drawn through an SVG image onto a canvas.
@@ -195,7 +207,7 @@ export async function captureFrame(doc: Document): Promise<{ canvas: HTMLCanvasE
       img.src = canvases[i]!.toDataURL();
       img.className = c.className;
       img.setAttribute("data-from-canvas", "");
-      img.setAttribute("style", c.getAttribute("style") ?? "");
+      img.setAttribute("style", `${c.getAttribute("style") ?? ""};${laidOut(canvases[i])}`);
       c.replaceWith(img);
     } catch {
       /* a canvas we can't read stays empty */
@@ -213,13 +225,13 @@ export async function captureFrame(doc: Document): Promise<{ canvas: HTMLCanvasE
       else img.src = shown;
       img.className = el.className;
       img.setAttribute("data-from-canvas", "");
-      img.setAttribute("style", `${el.getAttribute("style") ?? ""};object-fit:${media[i] instanceof HTMLVideoElement ? getComputedStyle(media[i]!).objectFit || "cover" : "contain"}`);
+      img.setAttribute("style", `${el.getAttribute("style") ?? ""};object-fit:${media[i] instanceof HTMLVideoElement ? getComputedStyle(media[i]!).objectFit || "cover" : "contain"};${laidOut(media[i])}`);
       el.replaceWith(img);
       return;
     }
     const box = doc.createElement("div");
     box.className = el.className;
-    box.setAttribute("style", "width:100%;height:100%;min-height:60px;background:#1C1C1F;border-radius:inherit");
+    box.setAttribute("style", `width:100%;height:100%;min-height:60px;background:#1C1C1F;border-radius:inherit;${laidOut(media[i])}`);
     el.replaceWith(box);
   });
   await Promise.all(posters);
