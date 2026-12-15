@@ -23,6 +23,12 @@ export async function listMedia(): Promise<MediaItem[]> {
   return ((await res.json()) as { items: MediaItem[] }).items;
 }
 
+/** Make resized copies for pictures that have none (media-upload.ts), loaded on first use. */
+export async function fillMissingSizes(items: MediaItem[]): Promise<MediaItem[]> {
+  const m = await import("./media-upload");
+  return m.fillMissingSizes(items);
+}
+
 export async function deleteMedia(key: string): Promise<void> {
   const res = await fetch(`/api/editor/media?key=${encodeURIComponent(key)}`, { method: "DELETE", credentials: "same-origin" });
   if (!res.ok) throw new Error(`Could not delete (${res.status}).`);

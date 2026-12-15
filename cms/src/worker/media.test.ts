@@ -110,3 +110,35 @@ describe("upload and delivery", () => {
     expect(store.size).toBe(0);
   });
 });
+
+describe("sizes made later", () => {
+  it("adds resized copies to a picture stored without them, keeping its other details", async () => {
+    const { env, store } = fakeBucket();
+    const item = await storeMedia(env, { name: "from-claude.png", body: bytes("original") });
+    expect(item.variants).toEqual([]);
+    const url = new URL(`https://x.dev/api/editor/media?key=${encodeURIComponent(item.key)}`);
+    const form = new FormData();
+    form.set("width", "2000");
+    form.set("height", "1000");
+    form.set("v480", new File([bytes("s")], "480.webp"));
+    form.set("v960", new File([bytes("m")], "960.webp"));
+    form.set("v777", new File([bytes("x")], "777.webp"));
+    const res = await mediaApi(new Request(url, { method: "PUT", body: form }), env, url);
+    const body = (await res.json()) as { item: { variants: number[]; width: number; name: string } };
+    expect(res.status).toBe(200);
+    expect(body.item).toMatchObject({ variants: [480, 960], width: 2000, name: "from-claude.png" });
+    expect(store.has(`_v/${item.key}/960.webp`)).toBe(true);
+    expect(store.has(`_v/${item.key}/777.webp`)).toBe(false);
+    expect(new TextDecoder().decode(store.get(item.key)!.body)).toBe("original");
+  });
+  it("refuses keys that aren't pictures or don't exist", async () => {
+    const { env } = fakeBucket();
+    const svg = await storeMedia(env, { name: "logo.svg", body: bytes("<svg/>") });
+    for (const key of [svg.key, "2026/missing-0000.jpg", "../x"]) {
+      const url = new URL(`https://x.dev/api/editor/media?key=${encodeURIComponent(key)}`);
+      const form = new FormData();
+      form.set("v480", new File([bytes("s")], "480.webp"));
+      expect((await mediaApi(new Request(url, { method: "PUT", body: form }), env, url)).status).toBeGreaterThanOrEqual(400);
+    }
+  });
+});
