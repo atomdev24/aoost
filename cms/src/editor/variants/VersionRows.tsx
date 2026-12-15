@@ -448,10 +448,12 @@ export function VersionRowLabels({ frames, after }: { frames: FrameRect[]; after
       {layout.rows.map((r) =>
         r.hidden ? null : frames.map((f) => <VersionFrameLabel key={`${r.page.id}:${f.bp}`} page={r.page} bp={f.bp} style={{ ...labelAt(f.x + r.dx, f.y), transform: "translateY(calc(-100% - 6px))" }} stuck={labelAt(f.x + r.dx, f.y).top > at(f.x + r.dx, f.y).top} />),
       )}
+      {/* Scrolled up, it used to slide under the top bar and Publish (usability test, 15 Dec): it
+          stops just below the bar. It sits right of the last frame, so it never covers one. */}
       <button
         type="button"
         className="vr-new"
-        style={{ left: button.left, top: button.top - 40, transform: "translateY(-100%)" }}
+        style={{ left: button.left, top: Math.max(button.top - 40, chrome + 8 + 30), transform: "translateY(-100%)" }}
         onPointerDown={(e) => e.stopPropagation()}
         onClick={() => newVariant(owner.id)}
         title="A copy of the page to try ideas on. The live page isn't touched."

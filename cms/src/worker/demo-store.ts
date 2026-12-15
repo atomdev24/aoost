@@ -3,6 +3,7 @@ import { unsafeForDemo } from "../demo/safety";
 import { applyOps, diffSite, type Op } from "../model/ops";
 import { siteToFiles, type ContentFiles } from "../schema";
 import { DraftStore } from "./draft-store";
+import { nextReset } from "./demo-room";
 
 /**
  * The demo editor's draft (/demo/): the same store as the real one, started from the wireframe
@@ -20,6 +21,22 @@ export class DemoStore extends DraftStore {
     const why = unsafeForDemo(applyOps(await this.load(), ops));
     if (why) return { ok: false as const, issues: [{ path: "", message: why }] };
     return super.apply(opsJson, origin, summary, changedNodeIds, by);
+  }
+
+  /** A visitor's own copy ("room:…") clears itself at the next 03:00 Cape Town after it's used. */
+  private get isRoom() {
+    return this.ctx.id.name?.startsWith("room:") ?? false;
+  }
+  protected override async save(site: Parameters<DraftStore["save"]>[0]) {
+    await super.save(site);
+    if (this.isRoom && (await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(nextReset(new Date()));
+  }
+  override async alarm() {
+    if (!this.isRoom) return;
+    // Someone still in it sees it go back to the sample site; an empty copy just goes.
+    if (this.ctx.getWebSockets().length) return this.wipe();
+    await this.ctx.storage.deleteAll();
+    this.site = null;
   }
 
   /** The connector never talks to the demo. */

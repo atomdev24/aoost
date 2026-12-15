@@ -3,6 +3,7 @@ import { expiredResponse } from "./expiry";
 import { authenticate, login, logout } from "./auth";
 import { editorApi, historyPage, livePage, preview, roleOf, staging } from "./api";
 import { demoEnv, demoStub, draftStub, type Env } from "./env";
+import { pickRoom } from "./demo-room";
 import { cleanDemoSettings, DEMO_SETTINGS_KEY, resetsTonight } from "../model/demo-settings";
 import { releaseTick } from "./release";
 import { fetchInsights } from "./insights";
@@ -160,7 +161,17 @@ const noindex = (res: Response, store = false) => {
  * under /demo. Nothing here can publish, reach GitHub, the media library or the connector.
  */
 async function demo(request: Request, env: Env, url: URL, rest: string): Promise<Response> {
-  const denv = demoEnv(env);
+  // Each visitor edits their own copy (demo-room.ts); the cookie keeps them in it.
+  const { room, setCookie } = pickRoom(request, url);
+  const res = await demoIn(request, env, url, rest, room);
+  if (!setCookie || res.status === 101) return res;
+  const out = new Response(res.body, res);
+  out.headers.append("Set-Cookie", setCookie);
+  return out;
+}
+
+async function demoIn(request: Request, env: Env, url: URL, rest: string, room: string | undefined): Promise<Response> {
+  const denv = demoEnv(env, room);
   // Switched off from the real editor: the editor's files still load, everything else says so.
   if (!(await demoSettings(env)).enabled && !rest.startsWith("/assets/")) {
     if (rest.startsWith("/api/")) return error(403, "The demo is switched off.");
@@ -171,7 +182,7 @@ async function demo(request: Request, env: Env, url: URL, rest: string): Promise
     u.pathname = p;
     return u;
   };
-  if (rest === "/api/session") return json({ ok: true, authMode: "demo", passwordSet: true, demo: true, reset: (await demoSettings(env)).reset });
+  if (rest === "/api/session") return json({ ok: true, authMode: "demo", passwordSet: true, demo: true, reset: room ? "nightly" : (await demoSettings(env)).reset, room: room ?? "shared" });
   if (rest === "/api/logout" || rest === "/api/login") return json({ ok: true });
   if (rest.startsWith("/api/editor/")) {
     const u = at(rest);
