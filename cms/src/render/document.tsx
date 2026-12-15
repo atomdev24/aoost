@@ -12,6 +12,7 @@ import { navRenderer } from "./nav";
 import { addOverlayCss } from "./overlay-css";
 import { DEFAULT_SHARE_IMAGE } from "./share";
 import { OverlayView, SectionView } from "./SectionView";
+import { isHiddenEverywhere } from "../model/page-ops";
 
 export type RenderOptions = {
   /** Absolute origin for canonical and share URLs, e.g. "https://alexoostendurp.com". */
@@ -179,7 +180,8 @@ export function PageBody({ site, page, opts = {}, editing = false }: { site: Sit
       </a>
       {page.hideNav ? null : <Nav ctx={ctx} />}
       <main id="main" className={mainClass}>
-        {bandsOf(page).map((g) =>
+        {/* A section hidden on every size is off the site: left out of the page, not just hidden (the editor keeps it, to show again). */}
+        {bandsOf(editing ? page : { ...page, sections: page.sections.filter((s) => !isHiddenEverywhere(s)) }).map((g) =>
           g.band ? (
             <div key={g.sections[0]!.id} className={g.band}>
               {g.sections.map(view)}

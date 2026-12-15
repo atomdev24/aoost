@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { isHidden, locate } from "../../model/page-ops";
+import { isHidden, isHiddenEverywhere, locate } from "../../model/page-ops";
 import { BREAKPOINT_LABEL } from "../../schema";
 import { alignSelection, distributeSelection, findCanvas } from "../canvas/actions";
 import { hasClip, hasStyleClip } from "../canvas/clipboard-actions";
@@ -61,7 +61,9 @@ function rowsFor(t: Extract<ContextTarget, { kind: "node" | "section" | "page" }
   const bp = t.bp ?? getState().bp;
   const at = t.id ? locate(page, t.id) : null;
   const hidden = at && at.kind !== "overlay" ? isHidden(at.kind === "section" ? at.section : at.node, bp) : false;
-  rows.push(act("block.hide", { label: `${hidden ? "Show" : "Hide"} on ${BREAKPOINT_LABEL[bp]}` }));
+  const offSite = at && at.kind !== "overlay" ? isHiddenEverywhere(at.kind === "section" ? at.section : at.node) : false;
+  rows.push(act("block.hideOnSite", { label: offSite ? "Show on the site" : "Hide from the site" }));
+  if (!offSite) rows.push(act("block.hide", { label: hidden ? `Show on ${BREAKPOINT_LABEL[bp]}` : `Hide on ${BREAKPOINT_LABEL[bp]} only` }));
   if (bp !== "desktop") rows.push(act("block.resetOverrides", { label: `Reset ${BREAKPOINT_LABEL[bp]} to desktop` }));
   if (node) rows.push(SEP, act("block.toBoard"));
   rows.push(SEP, act("block.delete", { danger: true }));

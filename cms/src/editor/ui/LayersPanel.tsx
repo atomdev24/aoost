@@ -1,7 +1,7 @@
 import { useState, type DragEvent, type KeyboardEvent, type ReactElement } from "react";
 import { components, getComponent } from "../../components/registry";
 import { arrayDeltaForUp, arrayIndexForDrop, displayChildren } from "../../model/layer-order";
-import { createOverlay, isHidden, moveNode, moveSection, nudgeOrder, remove, rename, setHidden, setLocked } from "../../model/page-ops";
+import { createOverlay, isHidden, isHiddenEverywhere, moveNode, moveSection, nudgeOrder, remove, rename, setHidden, setLocked } from "../../model/page-ops";
 import type { Node, Section } from "../../schema";
 import { revealBlock } from "../board/bridge";
 import { usePuck } from "../puck/usePuck";
@@ -250,7 +250,7 @@ export function LayersPanel() {
           <Chevron open={open} />
         </button>
         <LayerIcon type={s.kind} className="ed-layer-icon" />
-        {nameButton(s, s.id, label, global ? "Global" : KIND_LABEL[s.kind], () => select(s.id), (e) => keyMove(e, s.id))}
+        {nameButton(s, s.id, label, isHiddenEverywhere(s) ? "Off the site" : global ? "Global" : KIND_LABEL[s.kind], () => select(s.id), (e) => keyMove(e, s.id))}
         {tools(s, s.id, label)}
       </li>,
       open && rows.length ? (

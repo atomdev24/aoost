@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { Page, Site } from "../schema";
 import { fixtureSite as seedSite } from "../seed/fixture";
-import { addNode, addSection, createNode, createOverlay, createSection, duplicate, isHidden, locate, moveNode, moveSection, nudgeOrder, remove, rename, setHidden, setLocked, updateNode, updateOverlay } from "./page-ops";
+import { BREAKPOINTS } from "../schema";
+import { addNode, addSection, createNode, createOverlay, createSection, duplicate, isHidden, locate, moveNode, moveSection, nudgeOrder, remove, rename, setHidden, setHiddenEverywhere, isHiddenEverywhere, setLocked, updateNode, updateOverlay } from "./page-ops";
 
 const home = Site.parse(seedSite).pages[0]!;
 const ids = (p: typeof home) => p.sections.map((s) => s.id);
@@ -50,6 +51,17 @@ describe("page ops", () => {
     expect(isHidden(section, "desktop")).toBe(false);
     const again = setHidden(setHidden(home, "home-latest", "mobile", true), "home-latest", "mobile", false).sections[2]!;
     expect(again.layout).toEqual(home.sections[2]!.layout);
+  });
+  it("hides a section from every size (off the site) and shows it again as it was", () => {
+    const partly = setHidden(home, "home-latest", "desktop", true);
+    const off = setHiddenEverywhere(partly, "home-latest", true);
+    const s = off.sections.find((x) => x.id === "home-latest")!;
+    expect(BREAKPOINTS.map((bp) => isHidden(s, bp))).toEqual([true, true, true, true]);
+    expect(isHiddenEverywhere(s)).toBe(true);
+    expect(valid(off)).toBe(true);
+    const on = setHiddenEverywhere(off, "home-latest", false).sections.find((x) => x.id === "home-latest")!;
+    expect(BREAKPOINTS.map((bp) => isHidden(on, bp))).toEqual([false, false, false, false]);
+    expect(on.layout).toEqual(home.sections.find((x) => x.id === "home-latest")!.layout);
   });
   it("adds sections and nodes with component defaults", () => {
     const section = createSection("grid");
