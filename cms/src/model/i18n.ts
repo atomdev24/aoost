@@ -3,7 +3,7 @@ import type { Node, Page, Site } from "../schema";
 
 export type Translation = NonNullable<Page["translations"]>[string];
 
-export const LANGUAGE_NAMES: Record<string, string> = { en: "English", es: "Spanish", pt: "Portuguese", fr: "French", de: "German", it: "Italian", ar: "Arabic", nl: "Dutch", af: "Afrikaans" };
+export const LANGUAGE_NAMES: Record<string, string> = { en: "English", es: "Spanish", pt: "Portuguese", "pt-br": "Portuguese (Brazil)", fr: "French", de: "German", it: "Italian", ar: "Arabic", nl: "Dutch", af: "Afrikaans", tr: "Turkish", pl: "Polish" };
 export const languageName = (code: string) => LANGUAGE_NAMES[code] ?? code.toUpperCase();
 
 /** The site's languages, main first. */

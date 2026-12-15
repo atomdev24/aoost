@@ -252,6 +252,13 @@
   display: block;
   color: var(--ed-sub);
 }
+.ed-checks li > span:nth-child(2) {
+  flex: 1;
+}
+/* Fix in the Search and sharing list (PublishSheet.tsx), the same as Pre-flight's. */
+.ed-checks-fix { flex: none; min-height: 26px; padding: 0 10px; border: 0; border-radius: var(--ed-r-btn); background: color-mix(in srgb, var(--ed-accent) 18%, transparent); color: var(--ed-accent-hi); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.ed-checks-fix:hover { background: color-mix(in srgb, var(--ed-accent) 30%, transparent); }
+@media (pointer: coarse) { .ed-checks-fix { min-height: 44px; } }
 
 /* ---------- comments (comments/*.tsx) ---------- */
 .ed-cmt-layer {

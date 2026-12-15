@@ -2,6 +2,9 @@ import { useCan } from "../team/role";
 import { useEffect, useMemo, useState } from "react";
 import { useEditor } from "../store";
 import { checkPage, type PageChecks } from "./checks";
+import { seoChecks, type SeoCheck } from "../../model/seo";
+import { openPanel } from "./rail-store";
+import { openPageSettings } from "../ui/page-settings-open";
 import { getChangeCount, useChanges } from "./changes-count";
 import { closeSheet, getPublish, getVersionName, publish, pushStaging, setVersionName, usePublish, type Step } from "./publish";
 import { copyStagingLink, emptyStaging, sendToStaging, useStaging } from "./staging";
@@ -86,6 +89,7 @@ export function PublishSheet() {
       ) : phase !== "live" ? (
         <p className="ed-hint">The draft matches what is live.</p>
       ) : null}
+      {list.length && phase !== "live" ? <SearchChecks pageIds={list.map((p) => p.id)} /> : null}
       {list.length && phase !== "live" ? <PhoneChecks pageIds={list.map((p) => p.id)} /> : null}
       {conflicts.length ? (
         <>
@@ -261,6 +265,58 @@ function PhoneChecks({ pageIds }: { pageIds: string[] }) {
         </div>
       ))}
       {state.busy ? <span className="ed-spinner" aria-hidden="true" /> : null}
+    </section>
+  );
+}
+
+/**
+ * Search and sharing for each changed page that goes live (model/seo.ts): title, description,
+ * share picture, site address (sitemap.xml, canonical) and language versions (hreflang). Only
+ * warnings, like the phone checks; Fix opens where to change it.
+ */
+function SearchChecks({ pageIds }: { pageIds: string[] }) {
+  const site = useEditor((s) => s.site);
+  const results = pageIds
+    .map((id) => site.pages.find((p) => p.id === id))
+    .filter((p): p is NonNullable<typeof p> => !!p && !p.variantOf && p.status !== "draft")
+    .map((p) => ({ page: p, checks: seoChecks(site, p) }));
+  if (!results.length) return null;
+  const warnings = results.reduce((n, r) => n + r.checks.filter((c) => !c.ok).length, 0);
+  const fix = (pageId: string, id: SeoCheck["id"]) => {
+    if (id === "image" || id === "address") return openPanel("theme");
+    if (id === "languages") return openPanel("pages");
+    openPanel("pages");
+    setTimeout(() => openPageSettings(pageId), 0);
+  };
+  return (
+    <section className="ed-checks" aria-label="Search and sharing">
+      <header className="ed-checks-head">
+        <strong>Search and sharing</strong>
+        <span className="ed-hint">{warnings ? `${warnings} to look at · you can still publish` : "All clear"}</span>
+      </header>
+      {results.map((r) => (
+        <div key={r.page.id} className="ed-checks-page">
+          {results.length > 1 ? <span className="ed-checks-name">{r.page.title}</span> : null}
+          <ul>
+            {r.checks.map((c) => (
+              <li key={c.id} className={c.ok ? "is-ok" : "is-warn"} data-check={`seo-${c.id}`}>
+                <span className="ed-checks-mark" aria-hidden="true">
+                  {c.ok ? "✓" : "!"}
+                </span>
+                <span>
+                  {c.title}
+                  {c.ok ? null : <span className="ed-checks-detail">{c.detail}</span>}
+                </span>
+                {c.ok || c.id === "noindex" ? null : (
+                  <button type="button" className="ed-checks-fix" onClick={() => fix(r.page.id, c.id)}>
+                    Fix
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </section>
   );
 }

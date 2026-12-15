@@ -1,4 +1,5 @@
 import { mainLanguage, pageVersions } from "../model/i18n";
+import { hreflang, isRtl } from "../model/seo";
 import { renderToStaticMarkup } from "react-dom/server";
 import { getComponent } from "../components/registry";
 import type { ComponentKit } from "../components/types";
@@ -218,6 +219,15 @@ function clarityTag(site: Site, opts: RenderOptions): string {
   );
 }
 
+/** hreflang links for a page that's live in more than one language (none otherwise). */
+export function hreflangLinks(site: Site, page: Page, abs: (path: string) => string): string[] {
+  // A translated copy points at the same set as its original.
+  const versions = pageVersions(site, page.id, true);
+  if (!versions.length) return [];
+  const main = versions[0]!;
+  return [...versions.map((v) => `<link rel="alternate" hreflang="${esc(hreflang(v.lang))}" href="${esc(abs(v.slug))}">`), `<link rel="alternate" hreflang="x-default" href="${esc(abs(main.slug))}">`];
+}
+
 /** A complete static HTML document for one page. */
 export function renderPage(site: Site, page: Page, opts: RenderOptions = {}): string {
   const title = pageTitle(site, page);
@@ -233,8 +243,11 @@ export function renderPage(site: Site, page: Page, opts: RenderOptions = {}): st
     `<title>${esc(title)}</title>`,
     noindex ? `<meta name="robots" content="noindex">` : "",
     opts.siteUrl && !noindex ? `<link rel="canonical" href="${esc(abs(page.slug))}">` : "",
-    // The same page in its other languages.
-    ...(noindex ? [] : pageVersions(site, page.id, true).map((v) => `<link rel="alternate" hreflang="${esc(v.lang)}" href="${esc(abs(v.slug))}">`)),
+    // What search results and link previews show under the title: a page's own description, on
+    // sites that switch descriptions on (aoost stays barely there, SHARE-VIEWER.md).
+    site.settings.describePages && page.seo.description?.trim() ? `<meta name="description" content="${esc(page.seo.description.trim())}">\n<meta property="og:description" content="${esc(page.seo.description.trim())}">` : "",
+    // The same page in its other languages, and the main one for everyone else (x-default).
+    ...(noindex ? [] : hreflangLinks(site, page, abs)),
     shareTags(site, page, title, opts),
     `<meta name="theme-color" content="${esc(site.theme.colors.bone ?? "#F3EFE6")}">`,
     iconLinks(site),
@@ -255,5 +268,6 @@ export function renderPage(site: Site, page: Page, opts: RenderOptions = {}): st
   const lang = page.lang ?? mainLanguage(site);
   const search = opts.preview ? ` data-search="${esc(opts.preview.prefix)}/search.json"` : "";
   const previewFlag = opts.preview ? ' data-preview=""' : "";
-  return `<!doctype html>\n<html lang="${esc(lang)}"${search}${previewFlag}>\n<head>\n${head}\n</head>\n<body>\n${body}\n</body>\n</html>\n`;
+  const dir = isRtl(lang) ? ' dir="rtl"' : "";
+  return `<!doctype html>\n<html lang="${esc(hreflang(lang))}"${dir}${search}${previewFlag}>\n<head>\n${head}\n</head>\n<body>\n${body}\n</body>\n</html>\n`;
 }

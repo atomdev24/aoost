@@ -128,6 +128,9 @@ export type Overlay = z.infer<typeof Overlay>;
 
 // ---------------------------------------------------------------- pages
 
+/** A language code: two letters, or two plus a region for a variant ("pt-br"). Used in addresses (/pt-br/…). */
+export const LangCode = z.string().regex(/^[a-z]{2}(-[a-z]{2})?$/);
+
 export const Seo = z.object({
   title: z.string().optional(),
   description: z.string().optional(),
@@ -173,7 +176,7 @@ export const Page = z.object({
    */
   translations: z
     .record(
-      z.string().regex(/^[a-z]{2}$/),
+      LangCode,
       z.object({
         title: z.string().optional(),
         slug: Slug.optional(),
@@ -185,7 +188,7 @@ export const Page = z.object({
     )
     .optional(),
   /** A page written by hand in another language (a campaign copy): its language code. */
-  lang: z.string().regex(/^[a-z]{2}$/).optional(),
+  lang: LangCode.optional(),
   /** The variant's name ("Variant 1", "Spring hero"). */
   variantName: z.string().min(1).max(60).optional(),
   /** Variant block id → the page's block id it was copied from, so electing gives blocks back their ids. */
@@ -319,7 +322,14 @@ export const Social = z.object({ network: z.string(), url: z.string().url(), lab
 export const SiteSettings = z.object({
   title: z.string(),
   /** The site's languages, first is the main one (e.g. ["en", "es"]). Missing means English only. */
-  languages: z.array(z.string().regex(/^[a-z]{2}$/)).optional(),
+  languages: z.array(LangCode).optional(),
+  /** The site's address ("https://www.aerobotics.com"): canonical addresses, hreflang links and sitemap.xml use it. */
+  siteUrl: z.string().url().regex(/^https:\/\//).optional(),
+  /**
+   * Pages say what they are in search results and link previews (their search description). Off
+   * for aoost, which stays barely there (SHARE-VIEWER.md); on for the Aerobotics site.
+   */
+  describePages: z.boolean().optional(),
   socials: z.array(Social),
   defaultSeo: Seo,
   favicon: z.string().optional(),

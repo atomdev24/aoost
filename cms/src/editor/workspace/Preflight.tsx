@@ -44,6 +44,10 @@ export function Preflight() {
     setAt(null);
     if (getState().pageId !== c.pageId) setPage(c.pageId);
     if (c.lang) setLang(c.lang);
+    if (c.kind === "address") {
+      openPanel("theme");
+      return;
+    }
     if (c.kind === "seo" || c.kind === "campaign") {
       openPanel("pages");
       setTimeout(() => openPageSettings(c.pageId), 0);
