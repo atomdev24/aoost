@@ -32,4 +32,10 @@ describe("notify", () => {
     expect(e.html).toContain("a &amp; b");
     expect(e.text).toContain("https://example.com/admin/");
   });
+
+  it("lays out report rows in the email", () => {
+    const e = noticeEmail({ title: "Week", body: "Visits: 24\n  /  23\n  /about  1" }, "https://example.com");
+    expect(e.html).toContain("<span>/about</span>");
+    expect(e.html).toContain(">23</span>");
+  });
 });
