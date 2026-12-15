@@ -5,8 +5,8 @@ import { daysBefore, eventNews, featureInLinks, pageSchedule, windowAnswer } fro
 import { starterLinks } from "./links";
 
 const withEvent = (extra: Record<string, unknown>): Site => ({
-  ...demoSite,
-  pages: [...demoSite.pages, { ...demoSite.pages[0]!, id: "expo", slug: "/expo", title: "Fruit Logistica", isHome: false, status: "published", kind: "campaign", sections: [], overlays: [], translations: undefined, ...extra } as Site["pages"][number]],
+  ...demoSite(),
+  pages: [...demoSite().pages, { ...demoSite().pages[0]!, id: "expo", slug: "/expo", title: "Fruit Logistica", isHome: false, status: "published", kind: "campaign", sections: [], overlays: [], translations: undefined, ...extra } as Site["pages"][number]],
 });
 
 describe("event pages", () => {
