@@ -25,6 +25,7 @@ export const AeroLogos = defineComponent<AeroLogosContent>({
   defaults: { content: { title: "Trusted by leading fruit companies", logos: CUSTOMER_LOGOS, bg: "white", logosMotion: "scroll", logosSpeed: 40, logosDirection: "left", logosGap: 56, logosFade: 25, logosPause: false } },
   fullBleed: true,
   kit: aeroboticsKit,
+  autoFrames: true,
   css: css + tickerCss,
   Render: ({ content: c }) => (
     <Band bg={c.bg} className="abl" center>
@@ -35,7 +36,7 @@ export const AeroLogos = defineComponent<AeroLogosContent>({
       <ul className="abl-row">
         {c.logos.map((l, i) => (
           <li key={i}>
-            <img src={l.src} alt={l.alt} loading="lazy" />
+            <img src={l.src} alt={l.alt} loading="lazy" data-pic={`logos.${i}.src`} />
           </li>
         ))}
       </ul>

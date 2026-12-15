@@ -25,6 +25,7 @@ export const AeroStats = defineComponent<AeroStatsContent>({
   },
   fullBleed: true,
   kit: aeroboticsKit,
+  autoFrames: true,
   css: `
 .abn.ab-sec{padding:40px 0}
 .abn ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 0;margin:0;padding:0;list-style:none}

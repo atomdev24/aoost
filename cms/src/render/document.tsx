@@ -4,6 +4,7 @@ import { getComponent } from "../components/registry";
 import type { ComponentKit } from "../components/types";
 import type { NavItem, Node, Page, Section, Site } from "../schema";
 import { addSlotCss } from "../components/aoost/frames";
+import { slotsFor } from "../components/pic-frames";
 import { addNodeCss, addSectionCss, Sheet, themeCss } from "../responsive/css";
 import { baseCss } from "./base.styles";
 import { makeCtx } from "./context";
@@ -11,6 +12,7 @@ import { navRenderer } from "./nav";
 import { addOverlayCss } from "./overlay-css";
 import { DEFAULT_SHARE_IMAGE } from "./share";
 import { OverlayView, SectionView } from "./SectionView";
+import { isHiddenEverywhere } from "../model/page-ops";
 
 export type RenderOptions = {
   /** Absolute origin for canonical and share URLs, e.g. "https://alexoostendurp.com". */
@@ -106,10 +108,10 @@ export function pageCss(site: Site, page: Page): string {
     addNodeCss(sheet, o.node);
   }
   for (const g of site.globals) addNodeCss(sheet, g.node);
-  // Pictures framed inside a block's content (the aoost blocks); only items with a frame add rules.
+  // Pictures framed inside a block's content (the aoost blocks, and every block with autoFrames); only items with a frame add rules.
   for (const n of nodesOf(site, page)) {
     const def = getComponent(n.type);
-    if (def?.frames) addSlotCss(sheet, n.id, def.frames({ ...(def.defaults.content as object), ...n.content }));
+    if (def?.frames || def?.autoFrames) addSlotCss(sheet, n.id, slotsFor(def, { ...(def.defaults.content as object), ...n.content }));
   }
 
   const used = new Set(nodesOf(site, page).map((n) => n.type));
@@ -178,7 +180,8 @@ export function PageBody({ site, page, opts = {}, editing = false }: { site: Sit
       </a>
       {page.hideNav ? null : <Nav ctx={ctx} />}
       <main id="main" className={mainClass}>
-        {bandsOf(page).map((g) =>
+        {/* A section hidden on every size is off the site: left out of the page, not just hidden (the editor keeps it, to show again). */}
+        {bandsOf(editing ? page : { ...page, sections: page.sections.filter((s) => !isHiddenEverywhere(s)) }).map((g) =>
           g.band ? (
             <div key={g.sections[0]!.id} className={g.band}>
               {g.sections.map(view)}

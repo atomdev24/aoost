@@ -48,3 +48,11 @@ export function filesToSite(files: ContentFiles): unknown {
   const cms = files["content/cms.json"] === undefined ? [] : JSON.parse(files["content/cms.json"]);
   return { ...rest, collections: read("content/collections.json"), cms, pages: ordered };
 }
+
+/**
+ * Files under content/ that are published on their own, never by a site publish (which would
+ * otherwise delete them, or call the draft stale because of them): the link-in-bio page and the
+ * staff cards.
+ */
+export const SEPARATE_FILES = ["content/links.json", "content/cards.json"];
+export const isSiteFile = (path: string) => !SEPARATE_FILES.includes(path);

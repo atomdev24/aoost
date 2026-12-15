@@ -97,6 +97,11 @@ against `wrangler dev`).
   - The variant band sits bottom centre, beside the zoom bar, so it never covers the page.
   - Not yet: roles (anyone signed in can elect, restore and push).
 
+- **Link in bio** (`/links`, EDITOR-LINK-IN-BIO.md): its own file `content/links.json`, its own
+  draft (DraftStore `links:draft`) and its own one-file publish (`worker/links.ts`); site publishes
+  leave it alone (`SEPARATE_FILES`). Edited from the rail's Links button (a sheet) or at
+  `/admin/links`, where the `links` role (Team → "Link in bio") is kept. The page is static HTML
+  from `render/links-page.ts`, which also draws the editor's phone preview.
 - **Strip style (hero).** The strip under the hero is either the scrolling ticker or a dot board
   (`tickerStyle: "scroll" | "dots"`, Hero block → "Strip style"). The dot board
   (`runtime/dots.js`) draws each line on a canvas as a grid of square dots that grow in with a
@@ -319,6 +324,11 @@ Read it:
   connection, stall, publish, report).
 
 When Alex says "something went wrong", read the problem log first.
+
+When the canvas and the site look different, see `EDITOR-DIAGNOSTICS.md`: `aoostDiag.problems()`
+in the editor, `npm run compare` for pictures of every frame next to the site, and the ⋯ →
+**Save a diagnostic report** file Alex can drop in the chat. In cloud sessions run browser tests
+and the compare command with `PW_CHROME=/usr/bin/google-chrome`.
 
 
 

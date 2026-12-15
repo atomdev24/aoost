@@ -1354,3 +1354,14 @@ html:not(.ed-no-glass) :is(.ed-island, .ed-rail, .bd-zoombar, .ed-variant-band, 
     pointer-events: none;
   }
 }
+
+/* After publishing: the toast with the countdown and Undo publish (workspace/PublishToast.tsx). It
+   stays put for its whole time instead of fading like the edit toasts. */
+.ed-publish-toast { animation: ed-toast-in 0.22s var(--ed-ease-out); gap: 10px; }
+.ed-publish-toast-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ed-green, var(--ed-accent)); flex: none; }
+.ed-publish-toast-left { color: var(--ed-sub); font-variant-numeric: tabular-nums; }
+.ed-publish-toast-left,
+.ed-publish-toast button { white-space: nowrap; flex: none; }
+@media (max-width: 767px) {
+  .ed-publish-toast-count { display: none; }
+}

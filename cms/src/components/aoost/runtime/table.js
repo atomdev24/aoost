@@ -126,3 +126,26 @@ export function clearLayout(W, aspects, scales = [], places = []) {
   }
   return { H, pw: L.pw, items };
 }
+
+/**
+ * Room to leave under the table so every fixture shows in full (Alex, 15 Dec 2026: the board grows
+ * to fit its fixtures). A fixture sits at a share of the table's height, so one placed at the bottom
+ * edge hung below it, and the next section covered that part. Given the table's bottom and each
+ * fixture's bottom (same coordinates), the extra px needed below the table; 0 when all fit.
+ */
+export function fixtureRoom(tableBottom, fixtureBottoms) {
+  let room = 0;
+  for (const b of fixtureBottoms) if (Number.isFinite(b)) room = Math.max(room, b - tableBottom);
+  return Math.ceil(room);
+}
+
+/** The DOM side of fixtureRoom: the table's box grows by that room (a bottom margin, so fixtures placed by share of its height don't move). */
+export function fitFixtures(wrap) {
+  if (!wrap) return;
+  const table = wrap.querySelector(':scope > .table');
+  if (!table) return;
+  const bottoms = [...wrap.querySelectorAll(':scope > .fixture')].filter((f) => f.offsetHeight > 0).map((f) => f.getBoundingClientRect().bottom);
+  const room = fixtureRoom(table.getBoundingClientRect().bottom, bottoms);
+  const want = room ? `${room}px` : '';
+  if (wrap.style.marginBottom !== want) wrap.style.marginBottom = want;
+}

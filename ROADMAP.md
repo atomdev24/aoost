@@ -59,6 +59,73 @@ sample (nav badge), section2-3 (5), plus the four older ones (annotations, resiz
 image-shade). Some may be real bugs, not drift: projects-table and projects-journals placement first.
 Next: rewrite them in small batches; the Thursday night audit lists what's left.
 
+## Done (15 Dec 2026): editor diagnostics
+
+`aoostDiag` in the editor, `npm run compare` (editor frames next to the site, with differences),
+⋯ → Save a diagnostic report, frame problems in "Report a problem", `PW_CHROME` in the Playwright
+config. Brief: `EDITOR-DIAGNOSTICS.md`.
+
+## Done (15 Dec 2026): staff cards
+- `/card/<name>`: a digital business card per person with Save contact (with photo), call,
+  WhatsApp, email, QR code and Write to NFC tag (Chrome on Android). Edited from the rail's Cards
+  button or /admin/cards; own file and own publish. See EDITOR-STAFF-CARDS.md.
+- The Aerobotics team's 27 cards from the business-card sheet, in ten languages (English, Spanish,
+  Portuguese, French, Italian, German, Polish, Turkish, Arabic right to left, Traditional Chinese
+  for Hong Kong). Past three languages the switch is a menu. Next: photos from Drive (the Gemini
+  signature gem), second phone numbers.
+
+## Done (15 Dec 2026): link in bio
+- `/links`, edited from the CMS (rail → Links) and at `/admin/links` by a "Link in bio" role that
+  can't reach anything else. Own file and own publish. See EDITOR-LINK-IN-BIO.md; access steps in
+  BLOCKERS.md.
+
+## Done (14 Dec 2026): arrange, group, draw on phones
+
+Polish items 13, 14, 16 (`EDITOR-ARRANGE.md`). Next: resize a group as one and a group row in
+Layers; editable text on the board (15); inspector docked by default (3); overflow on hover (10).
+
+## Done (14 Dec 2026): docked panels, quieter edit marks
+
+Polish items 3 and 10 (`EDITOR-DOCKED-PANELS.md`).
+
+## Done (14 Dec 2026): board chrome
+
+Polish items 2, 8, 11: names stay clear of the top bar, slim demo pill, "2 changes" pill, zoom to
+selection (⇧2) (`EDITOR-BOARD-CHROME.md`). Next: inspector docked by default with auto-pan (3),
+overflow markers on hover (10), then arrange/group and phone drawing (13–16).
+
+## Done (14 Dec 2026): names and controls
+
+Polish items 4–7: short block names, heading-named sections, theme colour pickers, the parallax
+switch (`EDITOR-NAMES-AND-CONTROLS.md`). Next: labels and panels clear of the work (items 2–3, 8–11).
+
+## Done (14 Dec 2026): publish safely
+
+Polish item 1: Publish asks first, and there's a 10-second Undo publish (`EDITOR-PUBLISH-SAFELY.md`).
+Next from the polish review: banner and version names clear of the top bar, block toolbar and
+inspector names, colour pickers, layers naming (items 2–5), then arrange and phone draw (6–7).
+
+## Done (14 Dec 2026): drawing shapes and text
+
+Figma-style draw tools on the board (`EDITOR-DRAW.md`). Next: drawing on phones, editable text on
+the board, and aligning several drawn shapes at once.
+
+## Done (14 Dec 2026): framing every picture
+
+Focal point, zoom and pan for the pictures inside every Aerobotics block, Cards and Gallery
+(`EDITOR-FRAMES-EVERYWHERE.md`), and for section background pictures. Next: the collection-driven lists (Post list, Diary list, Playlist card).
+
+## Done (14 Dec 2026): "Home, story-led" template
+
+Orchard Robotics' homepage layout as a template, with six new Brand blocks and two new block settings
+(`EDITOR-HOME-STORY-LED.md`). Next: load block packs only for the open site (the start-up budget has
+grown 54 KB across the two template PRs).
+
+## Done (14 Dec 2026): "Home, product-led" template
+
+Hectre's homepage layout as a template, with six new Brand blocks (`EDITOR-HOME-PRODUCT-LED.md`).
+Next: real quotes and partner logos, and dark-on-light customer logo files for white cards.
+
 ## Foundations first (Alex, 26 Nov 2026)
 
 Before more features: the basics people touch all day. In order:

@@ -47,6 +47,15 @@ describe("publish (commit through the GitHub API)", () => {
     const tree = gh.calls.find((c) => c.path === "/git/trees" && c.method === "POST")!.body as { tree: { path: string }[] };
     expect(tree.tree.every((e) => e.path.startsWith("content/"))).toBe(true);
   });
+  it("leaves the link-in-bio file alone on a site publish, and a links publish leaves the site alone", async () => {
+    const gh = fakeGitHub({ "content/site.json": HELLO_SHA, "content/links.json": "linkssha" });
+    const site = await publishToGitHub({ "content/site.json": "{}\n" }, { ...opts(gh.fetcher), base: { "content/site.json": "hello\n" } });
+    // links.json is neither deleted nor a reason to call the draft stale.
+    expect(site).toMatchObject({ ok: true, changed: ["content/site.json"] });
+    const gh2 = fakeGitHub({ "content/site.json": "x", "content/links.json": "linkssha" });
+    const links = await publishToGitHub({ "content/links.json": "{}\n" }, { ...opts(gh2.fetcher), owns: (p) => p === "content/links.json" });
+    expect(links).toMatchObject({ ok: true, changed: ["content/links.json"] });
+  });
   it("makes no commit when nothing changed", async () => {
     const gh = fakeGitHub({ "content/a.json": HELLO_SHA });
     const result = await publishToGitHub({ "content/a.json": "hello\n" }, opts(gh.fetcher));

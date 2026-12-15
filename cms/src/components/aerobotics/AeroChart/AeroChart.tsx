@@ -16,6 +16,7 @@ export const AeroChart = defineComponent<AeroChartContent>({
   schema: AeroChartContent,
   defaults: { content: SAMPLE_CHARTS.bars, style: { maxWidth: "380px" } },
   kit: aeroboticsKit,
+  autoFrames: true,
   css: chartCss,
   Render: ({ content, ctx }) => <ChartCard d={content} editing={ctx.editing} />,
 });

@@ -17,7 +17,7 @@ describe("AoostViewer", () => {
     expect(html).toMatch(/<button class="vbtn vinfo" id="vInfo"[^>]* hidden>i<\/button>/);
     expect(html).toContain('<div class="vplaque" id="vPlaque" hidden></div>');
   });
-  it("explains itself in the editor", () => {
-    expect(renderNode("AoostViewer", {}, { editing: true })).toContain("Nothing to edit here");
+  it("adds no note in the editor: the canvas hides it, as the site does", () => {
+    expect(renderNode("AoostViewer", {}, { editing: true })).not.toContain("Nothing to edit here");
   });
 });

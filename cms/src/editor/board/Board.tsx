@@ -1,4 +1,6 @@
 import { useSimple } from "../workspace/mode";
+import { PENCIL } from "../ui/EditingIcon";
+import { EditPill } from "./EditPill";
 import { InDock } from "../workspace/Dock";
 import { Puck } from "@puckeditor/core";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -26,8 +28,14 @@ import { OverflowLayer } from "./OverflowLayer";
 import { attachRefDrops } from "./refs-store";
 import { attachGestures } from "../touch/gestures";
 import { LONG_PRESS_MS } from "../touch/longpress";
-import { AdjustImage, CommentLayer, PresenceLayer, VersionRowFrames, VersionRowLabels } from "../parts";
+import { AdjustImage, ArrangeBar, CommentLayer, DrawLayer, PresenceLayer, VersionRowFrames, VersionRowLabels } from "../parts";
+import { useDraw } from "./draw-state";
 import { PlayButton, PlayHost } from "../play/PlayButton";
+import { stickTop, useChromeBottom } from "./chrome-room";
+
+/** Room a frame name takes above its frame (label + gap), and the version-name row above that. */
+const LABEL_ROOM = 38;
+const HEAD_ROW = 44;
 import "./board.css";
 
 const NAME = BREAKPOINT_LABEL;
@@ -82,6 +90,14 @@ export function Board() {
   // Simple mode works on Desktop and Mobile only.
   const simple = useSimple();
   const host = useRef<HTMLDivElement>(null);
+  const drawing = useDraw();
+  // The arrange bar loads once two or more layers are picked.
+  const multi = useEditor((s) => s.selection.length > 1);
+  // The drawing tools load after the board settles, so pressing R and dragging straight away draws.
+  useEffect(() => {
+    const t = setTimeout(() => (void DrawLayer.prefetch(), void ArrangeBar.prefetch()), 2500);
+    return () => clearTimeout(t);
+  }, []);
   const pageId = useEditor((s) => s.pageId);
   const bp = useEditor((s) => s.bp);
   const page = useEditor(currentPage);
@@ -238,6 +254,14 @@ export function Board() {
 
   const screen = (x: number, y: number) => ({ left: x * view.zoom + view.x, top: y * view.zoom + view.y });
   const short = shortLabels(view.zoom);
+  // Frame names stick below the top bar (and the version names above them, when there are any).
+  const chrome = useChromeBottom();
+  const heads = typeof document !== "undefined" && !!document.querySelector(".vr-head-line");
+  const labelPos = (f: { x: number; y: number; h: number }) => {
+    const p = screen(f.x, f.y);
+    const top = stickTop(p.top, chrome + LABEL_ROOM + (heads ? HEAD_ROW : 0), (f.y + f.h) * view.zoom + view.y - 60);
+    return { left: p.left, top, stuck: top > p.top };
+  };
 
   return (
     <div
@@ -285,6 +309,7 @@ export function Board() {
               <LiveFrame bp={f.bp} visible={!size.w || isVisible(view, f, size.w, size.h, Math.max(size.w, size.h))} />
               <FrameStill bp={f.bp} pageId={pageId} active={false} />
               <LoadingCover bp={f.bp} pageId={pageId} slug={page.slug} ready={ready[f.bp] && !hold} />
+              <EditPill frameX={f.x} frameY={f.y} frameW={f.w} frameH={f.h} label={`${page.variantName ?? page.title} · ${NAME[f.bp]}`} onEdit={() => activateBreakpoint(f.bp, null)} />
             </div>
           ))}
         {/* Other versions of this page (it and its variants), as rows under it (EDITOR-VARIANTS.md). */}
@@ -330,7 +355,7 @@ export function Board() {
 
       {/* Labels stay readable at any zoom, so they live in screen space. */}
       {frames.map((f) => (
-        <div key={f.bp} className="bd-label-wrap" style={{ ...screen(f.x, f.y), maxWidth: Math.max(180, (f.w + FRAME_GAP * 0.9) * view.zoom) }}>
+        <div key={f.bp} className={`bd-label-wrap${labelPos(f).stuck ? " is-stuck" : ""}`} style={{ left: labelPos(f).left, top: labelPos(f).top, maxWidth: Math.max(180, (f.w + FRAME_GAP * 0.9) * view.zoom) }}>
           <button
             type="button"
             className={`bd-label${f.bp === bp ? " is-active" : ""}`}
@@ -345,9 +370,10 @@ export function Board() {
             }}
             onContextMenu={(e) => openRowsMenu(e, `${NAME[f.bp]} frame`, frameRows(f.bp, frames.length > 1, () => activateBreakpoint(f.bp)))}
             aria-pressed={f.bp === bp}
-            aria-label={`Edit the ${NAME[f.bp]} frame`}
+            aria-label={f.bp === bp ? `Editing the ${NAME[f.bp]} frame` : `Edit the ${NAME[f.bp]} frame`}
             title="Click to edit, drag to move"
           >
+            {f.bp === bp ? PENCIL : null}
             <strong>{NAME[f.bp]}</strong>
             {/* Zoomed out, the label is just the name; overrides shrink to a dot. */}
             {short ? null : ` ${f.w}`}
@@ -390,6 +416,8 @@ export function Board() {
       <PresenceLayer />
       <CommentLayer />
       <AdjustImage />
+      {drawing ? <DrawLayer /> : null}
+      {multi ? <ArrangeBar /> : null}
       <PlayHost />
       {!hidden[bp] ? <EmptyPage rect={{ ...screen(active.x, active.y), width: active.w * view.zoom, height: active.h * view.zoom }} /> : null}
       {loading ? (

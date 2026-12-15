@@ -57,6 +57,7 @@ export const AeroSplit = defineComponent<AeroSplitContent>({
   },
   fullBleed: true,
   kit: aeroboticsKit,
+  autoFrames: true,
   css: css + chartCss + cropCss,
   Render: ({ content: c, ctx }) => (
     <Band bg={c.bg} className={`abs abs-${c.side} abs-m-${c.media}`}>
@@ -74,7 +75,7 @@ export const AeroSplit = defineComponent<AeroSplitContent>({
           ) : null}
         </div>
         <div className="abs-media">
-          {c.media !== "charts" ? <Pic className="abs-pic" src={c.image} alt={c.alt} sizes="(min-width:810px) 480px, 100vw" ctx={ctx} /> : null}
+          {c.media !== "charts" ? <Pic className="abs-pic" src={c.image} alt={c.alt} sizes="(min-width:810px) 480px, 100vw" ctx={ctx} at="image" /> : null}
           {c.media !== "picture" && c.charts.length ? (
             <div className="abs-charts">
               {c.charts.map((d, i) => (

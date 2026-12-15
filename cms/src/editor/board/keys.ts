@@ -1,11 +1,13 @@
 import { getPalette } from "../commands/palette-store";
 import { runAction } from "../commands/run";
 import { matchShortcut } from "../commands/shortcuts";
-import { closeUnpinnedFlyout, getRailState } from "../workspace/rail-store";
+import { closeFlyout, getRailState } from "../workspace/rail-store";
 import { selectBlock } from "./bridge";
 import { getBoard, setSpaceDown } from "./store";
 import { setCommentMode, toggleCommentMode } from "../comments/mode";
 import { runTool, type Tool } from "./tools";
+import { panelStyle } from "../display";
+import { isDrawTool, setDraw, stopDraw } from "./draw-state";
 
 /**
  * Keyboard for the whole workspace, attached to the editor's document and to
@@ -43,6 +45,12 @@ const HISTORY = new Set(["history.undo", "history.redo"]);
 
 export function applyTool(tool: Tool) {
   onTool?.(tool);
+  // Text and the shapes are drawn: arm the tool, and DrawLayer takes the next drag on the board.
+  if (isDrawTool(tool)) {
+    setCommentMode(false);
+    return setDraw(tool);
+  }
+  stopDraw();
   if (tool === "comment") return toggleCommentMode();
   if (tool !== "claude") setCommentMode(false);
   if (tool === "select" || tool === "claude") return;
@@ -67,10 +75,12 @@ export function attachKeys(doc: Document): () => void {
     // Esc first closes an unpinned flyout, then steps out of the selection.
     if (sc.id === "block.stepOut") {
       const rail = getRailState();
-      if (!rail.pinned && rail.active) {
+      // Docked panels stay open (like Figma's), so there Esc goes straight to the selection.
+      const docked = panelStyle() === "docked" && innerWidth >= 768;
+      if (!rail.pinned && rail.active && !docked) {
         e.preventDefault();
         e.stopPropagation();
-        closeUnpinnedFlyout();
+        closeFlyout();
         return;
       }
     }

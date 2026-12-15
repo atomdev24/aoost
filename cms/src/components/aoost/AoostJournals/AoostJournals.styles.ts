@@ -156,4 +156,7 @@ html.cv-on .ao #atomShelf{display:block}
 .ao .jv-book.jv-now,.ao .jv-lf.jv-now{transition:none!important}
 .ao .jv-prev{background:#0B0B0C;-webkit-backdrop-filter:none;backdrop-filter:none}
 .ao .jv-prev .jv-x,.ao .jv-prev .jv-bar,.ao .jv-prev .jv-hint,.ao .jv-prev .jv-t{display:none}
+
+/* Inside a light mat, the dark band also covers the gap above it and the mat's padding below (the mat clips it), so no light strip shows between sections. */
+.ao .mat-light .journals::before{top:calc(-1 * var(--s9));bottom:-400px}
 `;

@@ -137,7 +137,19 @@ const setDialog = (open: DialogState["open"]) => {
 };
 /** The recording as it was when the report opened: typing the note can take longer than the glitch. */
 let reportRecording = "";
+/** What the board's frames looked like then (aoostDiag.problems()), so a report says it without asking. */
+let reportFrames = "";
+async function framesNow(): Promise<string> {
+  try {
+    const found = (await import("./diag/diag")).problems();
+    return found.length ? `Frames:\n${found.map((p) => `- ${p}`).join("\n")}` : "Frames: laid out like the site.";
+  } catch {
+    return "";
+  }
+}
 export const openReport = () => {
+  reportFrames = "";
+  void framesNow().then((f) => (reportFrames = f));
   try {
     reportRecording = flightSnapshot();
   } catch {
@@ -168,6 +180,9 @@ export async function sendReport(text: string) {
     } catch {
       /* recorder not running */
     }
+  const frames = reportFrames || (await framesNow());
+  reportFrames = "";
+  recording = [frames, recording].filter(Boolean).join("\n\n");
   noteProblem("report", text.trim().slice(0, 500) || "(no description)", [rest, recording].filter(Boolean).join("\n\n") || undefined);
   await flush();
 }

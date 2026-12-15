@@ -2,7 +2,7 @@ import { noteProblem } from "../problems";
 import { useSyncExternalStore } from "react";
 import type { Site } from "../../schema";
 import { api, ApiError } from "../api";
-import { flush, getState, setUnpublished } from "../store";
+import { flush, getState, setUnpublished, swapSite } from "../store";
 
 /**
  * The publish flow, in the stages it really has:
@@ -23,9 +23,17 @@ export type PublishState = {
   sheet: boolean;
   /** What is live, to count and list the unpublished changes. */
   published: Site | null;
+  /**
+   * Right after a publish: what was live before it, so "Undo publish" can put it back for a few
+   * seconds (UNDO_MS). `count` is how many changes went live, for the toast.
+   */
+  undo: { before: Site; until: number; count: number } | null;
 };
 
-let state: PublishState = { phase: "idle", failed: null, error: null, note: null, sheet: false, published: null };
+/** How long "Undo publish" is offered after publishing. */
+export const UNDO_MS = 10_000;
+
+let state: PublishState = { phase: "idle", failed: null, error: null, note: null, sheet: false, published: null, undo: null };
 const listeners = new Set<() => void>();
 const set = (patch: Partial<PublishState>) => {
   state = { ...state, ...patch };
@@ -109,22 +117,27 @@ export const setVersionName = (name: string) => {
 };
 export const getVersionName = () => versionName;
 
-export async function publish() {
+/** Publish the draft. `count` (changes going live) is only for the undo toast's wording. */
+export async function publish(count = 0) {
   if (state.phase === "github" || state.phase === "rebuilding") return;
-  set({ phase: "github", failed: null, error: null, note: null });
+  set({ phase: "github", failed: null, error: null, note: null, undo: null });
   try {
     if (!(await flush())) throw new Error(`The draft couldn't be saved${getState().saveError ? `: ${getState().saveError}` : ""}.`);
     const site = getState().site;
+    // What was live, so the publish can be undone for a few seconds.
+    if (!state.published) await loadPublished();
+    const before = state.published;
     const name = versionName.trim();
     // The history panel shows "Publish from the editor: <name>" as "Published <name>".
     const result = await api.publish(name ? `Publish from the editor: ${name}` : undefined);
     versionName = "";
     setUnpublished(false);
-    set({ published: site });
+    set({ published: site, sheet: false });
     if (!result.commit) {
       set({ phase: "idle", note: "Nothing new to publish." });
       return;
     }
+    if (before) set({ undo: { before, until: Date.now() + UNDO_MS, count } });
     set({ phase: "rebuilding" });
     void watchRebuild(result.commit);
   } catch (e) {
@@ -132,3 +145,38 @@ export async function publish() {
     noteProblem("publish", `Publishing failed: ${e instanceof Error ? e.message : "unknown"}`);
   }
 }
+
+/**
+ * Take a publish back while the toast offers it: publish what was live before it, then put the
+ * person's edits back in the draft, unpublished, so nothing they did is lost. (The server publishes
+ * the draft, so the draft holds the old version for the moment it takes to publish it.)
+ */
+export async function undoPublish(): Promise<boolean> {
+  const u = state.undo;
+  if (!u || Date.now() > u.until || state.phase === "github") return false;
+  set({ undo: null, phase: "github", failed: null, error: null, note: null });
+  const edits = getState().site;
+  swapSite(u.before);
+  try {
+    if (!(await flush())) throw new Error("The draft couldn't be saved.");
+    const result = await api.publish("Undo publish: back to the previous version");
+    set({ published: u.before });
+    swapSite(edits);
+    await flush();
+    if (!result.commit) {
+      set({ phase: "idle", note: "The live site was already the previous version." });
+      return true;
+    }
+    set({ phase: "rebuilding", note: "Putting the previous version back. Your changes are kept as a draft." });
+    void watchRebuild(result.commit);
+    return true;
+  } catch (e) {
+    swapSite(edits);
+    set({ phase: "error", failed: "github", error: e instanceof ApiError || e instanceof Error ? `Undo didn't go through: ${e.message}` : "Undo didn't go through.", sheet: true });
+    noteProblem("publish", `Undo publish failed: ${e instanceof Error ? e.message : "unknown"}`);
+    return false;
+  }
+}
+
+/** The toast offering Undo is done with (its time ran out, or it was closed). */
+export const dropUndo = () => state.undo && set({ undo: null });

@@ -53,6 +53,7 @@ export const AeroFooter = defineComponent<AeroFooterContent>({
   },
   fullBleed: true,
   kit: aeroboticsKit,
+  autoFrames: true,
   css,
   Render: ({ content: c, ctx }) => {
     const go = (u: string) => (ctx.editing ? undefined : safeUrl(u || "#"));

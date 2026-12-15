@@ -10,6 +10,8 @@ import { currentPage, getState, update, useEditor } from "../store";
 import { filterCatalog, insertAnchorName, insertBlock, type Chip, type Entry, type Group } from "./catalog";
 import { Thumb } from "./thumbs";
 import { addMark, ANNOTATION_MIME } from "../canvas/annotations";
+import { usePhone } from "../touch/device";
+import { DrawTiles } from "./DrawTiles";
 import { addReadingOnPicture } from "../canvas/reading-anchor";
 
 const TABS: { id: Chip; label: string; title: string }[] = [
@@ -83,6 +85,8 @@ export function InsertPanel() {
   const below = insertAnchorName(page, selected);
   const searching = !!query.trim();
   const entries = chip === "saved" && !searching ? [] : filterCatalog(query, chip);
+  // Phones hide the drawing tools in the top bar, so the Add sheet offers them.
+  const phone = usePhone();
   const cards = (list: Entry[]) => (
     <div className="ed-cards">
       {list.map((e) => (
@@ -108,6 +112,7 @@ export function InsertPanel() {
         <SavedGrid query={query} />
       ) : (
         <Drawer>
+          {phone && chip === "basics" && !searching ? <DrawTiles /> : null}
           {chip === "basics" && !searching
             ? GROUPS.map((g) => {
                 const list = entries.filter((e) => e.group === g.id);

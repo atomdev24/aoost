@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Env } from "./env";
-import { extOf, mediaApi, mediaKey, pickVariant, serveMedia, storeMedia } from "./media";
+import { attachment, downloadName, extOf, mediaApi, mediaKey, pickVariant, serveMedia, storeMedia } from "./media";
 
 /** A minimal in-memory stand-in for an R2 bucket. */
 function fakeBucket() {
@@ -69,6 +69,23 @@ describe("upload and delivery", () => {
     expect(await (await get(env, `${item.url}?w=2400`, { Accept: "image/webp" })).text()).toBe("original");
     const plain = await get(env, `${item.url}?w=480`, { Accept: "image/png" });
     expect([plain.headers.get("Content-Type"), await plain.text()]).toEqual(["image/jpeg", "original"]);
+  });
+  it("downloads the original under its uploaded name, never a variant", async () => {
+    const { env } = fakeBucket();
+    const item = await storeMedia(env, { name: "Journal cover (final).png", body: bytes("original") }, { variants: new Map([[480, bytes("small")]]) });
+    const res = await get(env, `${item.url}?download&w=480`, { Accept: "image/webp" });
+    expect(await res.text()).toBe("original");
+    expect(res.headers.get("Content-Type")).toBe("image/png");
+    expect(res.headers.get("Content-Disposition")).toBe(`attachment; filename="Journal cover (final).png"; filename*=UTF-8''Journal%20cover%20%28final%29.png`);
+    expect((await get(env, item.url)).headers.get("Content-Disposition")).toBeNull();
+  });
+  it("keeps download names safe", () => {
+    expect(downloadName("2026/cover-ab12.png", "cover.PNG")).toBe("cover.png");
+    expect(downloadName("2026/cover-ab12.png", "../../etc\\pass\nwd.png")).toBe(".. .. etc pass wd.png");
+    expect(downloadName("2026/cover-ab12.png")).toBe("cover-ab12.png");
+    const h = attachment('Sün "x".png');
+    expect(h).toBe(`attachment; filename="S_n _x_.png"; filename*=UTF-8''S%C3%BCn%20%22x%22.png`);
+    expect(h).not.toMatch(/[\r\n]/);
   });
   it("rejects unknown types and bad keys", async () => {
     const { env } = fakeBucket();

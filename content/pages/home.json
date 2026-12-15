@@ -32,40 +32,9 @@
             "timeZone": "Africa/Johannesburg",
             "reel": [
               {
-                "src": "/media/2026/aoost-hero-skull-scuffed-chrome-2400x1000-cxr4.png",
+                "src": "/media/2026/aoost-hero-skull-scuffed-chrome-2400x1000-57ui.png",
                 "alt": "",
                 "date": "22.11.26"
-              },
-              {
-                "src": "/media/2026/hero-banner-halftone-viho.png",
-                "alt": "",
-                "frame": {
-                  "base": {
-                    "fit": "free",
-                    "focalX": 63.4,
-                    "focalY": 50,
-                    "zoom": 1.02,
-                    "panX": 1,
-                    "panY": 0.6
-                  },
-                  "desktop": {
-                    "focalX": 50,
-                    "fit": "fill",
-                    "zoom": 1,
-                    "panX": 0,
-                    "panY": 0
-                  }
-                },
-                "date": "22.11.26"
-              },
-              {
-                "src": "/media/2026/aoost-hero-jadeskull-01-front-close-w4dd.png",
-                "alt": "",
-                "date": "22.11.26"
-              },
-              {
-                "src": "",
-                "alt": ""
               }
             ],
             "reelSeconds": 3,
@@ -231,6 +200,9 @@
                     "x": 0.3629,
                     "y": 0.5997,
                     "scale": 1.5
+                  },
+                  "tablet": {
+                    "scale": 1.49
                   }
                 },
                 "hidden": false
@@ -243,6 +215,11 @@
                   },
                   "desktop": {
                     "scale": 1.45
+                  },
+                  "tablet": {
+                    "x": 0.4129,
+                    "y": 0.5644,
+                    "scale": 1.83
                   }
                 }
               },
@@ -257,6 +234,49 @@
                   }
                 },
                 "hidden": true
+              },
+              {
+                "image": "/media/2026/screenshot-2026-12-06-at-11-55-59-am-lnpy.png",
+                "size": {
+                  "base": {
+                    "scale": 1
+                  },
+                  "desktop": {
+                    "scale": 1.23
+                  },
+                  "tablet": {
+                    "scale": 1.67
+                  }
+                },
+                "frame": {
+                  "base": {
+                    "fit": "fill",
+                    "focalX": 50,
+                    "focalY": 50,
+                    "zoom": 1,
+                    "panX": 0,
+                    "panY": 0
+                  },
+                  "desktop": {
+                    "focalY": 65
+                  }
+                },
+                "sticker": true
+              },
+              {
+                "image": "/media/2026/screenshot-2026-12-06-at-12-12-12-pm-mwnr.png",
+                "sticker": true,
+                "size": {
+                  "base": {
+                    "scale": 1
+                  },
+                  "desktop": {
+                    "scale": 1.33
+                  },
+                  "tablet": {
+                    "scale": 1.65
+                  }
+                }
               }
             ],
             "note": {
@@ -353,6 +373,12 @@
                 "tilt": -5,
                 "pages": [
                   {
+                    "image": "/media/2026/screenshot-2026-12-06-at-12-12-12-pm-mwnr.png"
+                  },
+                  {
+                    "image": "/media/2026/story-multi-p3-tumble-1eq2.jpg"
+                  },
+                  {
                     "id": "194db5e7-f4cc-474c-b8f9-048c2c703197",
                     "paper": "black",
                     "items": [
@@ -377,7 +403,7 @@
                     ]
                   }
                 ],
-                "mockup": "/media/2026/aoost-journal-transparent-wide-trimmed-1uu2.png",
+                "mockup": "/media/2026/aoost-journal-transparent-wide-trimmed-2e05.webp",
                 "dark": true,
                 "coverColor": "#141516",
                 "material": "none"

@@ -4,17 +4,36 @@
  *   editor   edit, publish
  *   manager  + elect variants into staging and push staging live, restore versions
  *   owner    + manage the team
+ * And one outside that ladder, for people who only look after the link-in-bio page (a social
+ * media manager, a freelancer): they open /admin/links, edit and publish that page, upload its
+ * pictures, and can't see or change anything else (EDITOR-LINK-IN-BIO.md).
+ *   links    the link-in-bio page only
  */
-export const ROLES = ["viewer", "editor", "manager", "owner"] as const;
+export const ROLES = ["links", "viewer", "editor", "manager", "owner"] as const;
 export type Role = (typeof ROLES)[number];
-export type Action = "comment" | "edit" | "publish" | "promote" | "team";
+export type Action = "comment" | "edit" | "publish" | "promote" | "team" | "links";
 
-const MIN: Record<Action, Role> = { comment: "viewer", edit: "editor", publish: "editor", promote: "manager", team: "owner" };
-export const can = (role: Role, action: Action) => ROLES.indexOf(role) >= ROLES.indexOf(MIN[action]);
+const MIN: Record<Exclude<Action, "links">, Role> = { comment: "viewer", edit: "editor", publish: "editor", promote: "manager", team: "owner" };
+export const can = (role: Role, action: Action) =>
+  action === "links" ? role === "links" || ROLES.indexOf(role) >= ROLES.indexOf("editor") : role !== "links" && ROLES.indexOf(role) >= ROLES.indexOf(MIN[action]);
+
+/**
+ * The editor API calls someone with the links role may make: the link-in-bio routes, who they are,
+ * uploading a picture (not browsing or deleting the library) and the rebuild's progress.
+ */
+export function linksRoleMay(route: string): boolean {
+  const [method, path] = route.split(" ") as [string, string];
+  if (path === "/links" || path.startsWith("/links/")) return true;
+  if (path === "/me" && method === "GET") return true;
+  if (path === "/media" && method === "POST") return true;
+  if (path === "/publish/status" && method === "GET") return true;
+  return false;
+}
 export const isRole = (v: unknown): v is Role => typeof v === "string" && (ROLES as readonly string[]).includes(v);
 
-export const ROLE_LABEL: Record<Role, string> = { viewer: "Viewer", editor: "Editor", manager: "Manager", owner: "Owner" };
+export const ROLE_LABEL: Record<Role, string> = { links: "Link in bio", viewer: "Viewer", editor: "Editor", manager: "Manager", owner: "Owner" };
 export const ROLE_HINT: Record<Role, string> = {
+  links: "Only the link-in-bio page, at /admin/links",
   viewer: "Looks and comments",
   editor: "Edits and publishes",
   manager: "Also elects variants and pushes staging live",
@@ -31,6 +50,7 @@ export function actionFor(route: string): Action | null {
   // Scheduling a release, cancelling it or undoing it: the same as pushing live.
   if (path === "/release" || path === "/release/undo") return "promote";
   if (path === "/team") return "team";
+  if (path === "/links" || path.startsWith("/links/")) return "links";
   // The demo's settings: Managers and Owners.
   if (path === "/demo/settings" || path === "/demo/reset-now") return "promote";
   // Fetching visitor numbers uses Clarity's small daily allowance: Managers and Owners.

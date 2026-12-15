@@ -194,3 +194,18 @@ export function panelRoom(boardWidth: number, flyoutOpen: boolean, flyoutOnRight
 /** Below this zoom, frame labels shorten to the name (the width, note and badge text drop). */
 export const SHORT_LABEL_ZOOM = 0.35;
 export const shortLabels = (zoom: number) => zoom < SHORT_LABEL_ZOOM;
+
+/**
+ * Slide the view sideways (never up or down, never zooming) so a world rect isn't under a floating
+ * panel: `left` and `right` are the screen px the panels cover. Unchanged when it's already clear
+ * or too wide to clear.
+ */
+export function panClear(view: View, rect: Rect, width: number, left: number, right: number, margin = 24): View {
+  const sx = rect.x * view.zoom + view.x;
+  const ex = sx + rect.w * view.zoom;
+  const lo = left + margin;
+  const hi = width - right - margin;
+  if (ex - sx > hi - lo) return view;
+  const dx = ex > hi ? hi - ex : sx < lo ? lo - sx : 0;
+  return dx ? { ...view, x: view.x + dx } : view;
+}

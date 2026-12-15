@@ -27,6 +27,13 @@ export function MatBands() {
         return blocks[i]?.hasAttribute("data-off") || getComputedStyle(s).display === "none" ? "off" : key;
       });
       const firstShown = sections.findIndex((s) => getComputedStyle(s).display !== "none");
+      // The last section the page shows keeps its height handle inside it (canvas.styles.ts), so the frame ends with the page.
+      const shown = sections.map((s, i) => (getComputedStyle(s).display !== "none" ? i : -1));
+      const lastShown = Math.max(...shown, -1);
+      sections.forEach((s, i) => {
+        if (i === lastShown) s.dataset.edLast = "";
+        else s.removeAttribute("data-ed-last");
+      });
       bandPositions(mats).forEach((pos, i) => {
         const b = blocks[i];
         if (!b) return;

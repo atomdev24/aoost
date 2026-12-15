@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { safeUrl } from "../../render/links";
 import { imageSources } from "../../render/media";
+import { colorValue } from "../../responsive/css";
 import type { RenderCtx } from "../types";
 
 /** The Aerobotics pictures in the repo (art/aero_*.webp), as the blocks' starting content. */
@@ -54,10 +55,14 @@ export function Btn({ label, url, kind, ctx }: { label?: string; url?: string; k
   );
 }
 
-/** A picture (with sizes for the repo's art), or a placeholder in the editor when it's empty. */
-export function Pic({ src, alt, className = "", sizes = "100vw", ctx, eager }: { src?: string; alt?: string; className?: string; sizes?: string; ctx: RenderCtx; eager?: boolean }) {
+/**
+ * A picture (with sizes for the repo's art), or a placeholder in the editor when it's empty.
+ * `at` is the dotted path of its field in the content ("image", "cards.2.image"): it marks the
+ * picture so it can be framed (focal point, zoom, pan) per screen size (components/pic-frames.ts).
+ */
+export function Pic({ src, alt, className = "", sizes = "100vw", ctx, eager, at }: { src?: string; alt?: string; className?: string; sizes?: string; ctx: RenderCtx; eager?: boolean; at?: string }) {
   if (!src) return ctx.editing ? <div className={`ab-empty ${className}`}>Choose a picture</div> : null;
-  return <img className={`ab-img ${className}`} {...imageSources(src)} sizes={sizes} alt={alt ?? ""} loading={eager ? "eager" : "lazy"} decoding="async" />;
+  return <img className={`ab-img ${className}`} {...imageSources(src)} sizes={sizes} alt={alt ?? ""} loading={eager ? "eager" : "lazy"} decoding="async" data-pic={at} />;
 }
 
 /** A full-width band with the inner column. */
@@ -75,7 +80,7 @@ export function Tag({ label, value, swatch, style }: { label: string; value: str
     <span className="ab-tag" style={style}>
       <small>{label}</small>
       <b>
-        {swatch ? <i style={{ background: swatch }} /> : null}
+        {swatch ? <i style={{ background: colorValue(swatch) }} /> : null}
         {value}
       </b>
     </span>

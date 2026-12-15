@@ -22,7 +22,7 @@ function nodeOverrides(node: Node, bp: Breakpoint): number {
 function resetNode(node: Node, bp: Breakpoint): Node {
   let next: Node = { ...node, style: resetAt(node.style, bp), ...(node.frame ? { frame: resetAt(node.frame, bp) } : {}) };
   for (const s of nodeSlots(node)) {
-    if (s.frame && overridesAt(s.frame, bp).length) next = withSlotFrame(next, s.path, resetAt(s.frame, bp));
+    if (s.frame && overridesAt(s.frame, bp).length) next = withSlotFrame(next, s.path, resetAt(s.frame, bp), s.key);
     if (s.size && overridesAt(s.size, bp).length) next = withSlotSize(next, s.path, resetAt(s.size, bp));
   }
   return next;

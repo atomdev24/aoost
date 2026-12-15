@@ -1,11 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { updateNode } from "../../model/page-ops";
+import { updateNode, updateSection } from "../../model/page-ops";
 import { resolve, setOnly } from "../../responsive/resolve";
-import { DEFAULT_FRAME_FIT, type FrameFit, type Node } from "../../schema";
+import { DEFAULT_FRAME_FIT, type Breakpoint, type FrameFit, type Node, type Responsive, type Section } from "../../schema";
 import { frameOrigin, getBoard, useBoard } from "../board/store";
 import { currentPage, getState, updatePage, useEditor } from "../store";
 import { dragImage, imageRect, scaleImage, type Rect, type Size } from "./adjust";
 import { naturalSize, slotOf, withSlotFrame } from "./slots";
+import { sectionFrameAt, withSectionFrame } from "./section-frame";
 import { usePhone } from "../touch/device";
 import { pinchOf } from "../touch/gestures";
 import { useAdjusting, stopAdjust, type AdjustTarget } from "./adjust-state";
@@ -22,17 +23,36 @@ function findNode(id: string): Node | null {
 }
 
 /** The frame being adjusted: the block's own, or the content item's. */
-const frameOf = (n: Node, t: AdjustTarget) => (t.path ? slotOf(n, t.path)?.frame : n.frame);
+const frameOf = (n: Node, t: AdjustTarget) => (t.path ? slotOf(n, t.path, t.key)?.frame : n.frame);
+
+function findSection(id: string): Section | null {
+  return currentPage(getState()).sections.find((s) => s.id === id) ?? null;
+}
+
+
+/** The frame in effect for any target at a size. */
+function fitOf(t: AdjustTarget, bp: Breakpoint): FrameFit | null {
+  if (t.section) {
+    const s = findSection(t.id);
+    return s ? sectionFrameAt(s, bp) : null;
+  }
+  const n = findNode(t.id);
+  if (!n) return null;
+  const fr: Responsive<FrameFit> | undefined = frameOf(n, t);
+  return { ...DEFAULT_FRAME_FIT, ...(fr ? resolve(fr, bp) : {}) };
+}
 
 function writeFrame(t: AdjustTarget, fn: (f: FrameFit) => FrameFit) {
   const { bp, pageId } = getState();
+  if (t.section)
+    return updatePage(pageId, (p) => updateSection(p, t.id, (s) => withSectionFrame(s, bp, fn(sectionFrameAt(s, bp)))), "Adjust background");
   updatePage(
     pageId,
     (p) =>
       updateNode(p, t.id, (n) => {
         const r = frameOf(n, t) ?? { base: DEFAULT_FRAME_FIT };
         const next = setOnly(r, bp, fn({ ...DEFAULT_FRAME_FIT, ...resolve(r, bp) }));
-        return t.path ? withSlotFrame(n, t.path, next) : { ...n, frame: next };
+        return t.path ? withSlotFrame(n, t.path, next, t.key) : { ...n, frame: next };
       }),
     "Adjust image",
   );
@@ -43,10 +63,18 @@ function writeFrame(t: AdjustTarget, fn: (f: FrameFit) => FrameFit) {
  * A content picture's frame is its own layout box: measured without its free-mode transform.
  */
 function measure(t: AdjustTarget): { box: Rect; natural: Size; src: string } | null {
+  if (t.section) {
+    const doc = document.querySelector<HTMLIFrameElement>("#preview-frame")?.contentDocument;
+    const bg = doc?.querySelector<HTMLElement>(`[data-section-id="${CSS.escape(t.id)}"] > .s-bg, section.s-${CSS.escape(t.id)} > .s-bg`);
+    const img = bg?.querySelector<HTMLImageElement>("img");
+    if (!bg || !img || !img.naturalWidth) return null;
+    const r = bg.getBoundingClientRect();
+    return { box: { x: r.left, y: r.top, w: r.width, h: r.height }, natural: { w: img.naturalWidth, h: img.naturalHeight }, src: img.currentSrc || img.src };
+  }
   const el = nodeEl(t.id);
   if (!el) return null;
   const n = findNode(t.id);
-  const slot = t.path && n ? slotOf(n, t.path) : null;
+  const slot = t.path && n ? slotOf(n, t.path, t.key) : null;
   if (t.path) {
     const pic = slot ? el.querySelector<HTMLElement>(slot.selector) : null;
     if (!slot || !pic) return null;
@@ -94,17 +122,18 @@ export function AdjustImage() {
   freeRef.current = free;
   const pinching = useRef(false);
   useEffect(() => setFree(false), [id]);
-  const node = id ? findNode(id) : null;
-  const slot = target?.path && node ? slotOf(node, target.path) : null;
-  const current = node && target ? frameOf(node, target) : undefined;
-  const fit: FrameFit = { ...DEFAULT_FRAME_FIT, ...(current ? resolve(current, bp) : {}) };
+  const node = id && !target?.section ? findNode(id) : null;
+  const section = id && target?.section ? findSection(id) : null;
+  const slot = target?.path && node ? slotOf(node, target.path, target.key) : null;
+  const fit: FrameFit = (target ? fitOf(target, bp) : null) ?? DEFAULT_FRAME_FIT;
   // Background pictures (journal covers) can move inside their frame but not scale.
   const canScale = !slot || slot.kind === "img";
 
   // Leave the mode when the block or the picture goes away, or the page or breakpoint changes.
   useEffect(() => {
-    if (target && (!node || (target.path && !slot))) stopAdjust();
-  }, [target, node, slot]);
+    const bgGone = !section || !resolve(section.layout, bp).background?.image;
+    if (target && (target.section ? bgGone : !node || (target.path && !slot))) stopAdjust();
+  }, [target, node, section, slot, bp]);
   useEffect(() => stopAdjust, [page.id, bp]);
 
   // Measure the frame in the live canvas every frame (zoom, pan, scroll and edits all move it).
@@ -119,9 +148,7 @@ export function AdjustImage() {
         const { view: v } = getBoard();
         const o = frameOrigin(getState().bp);
         const box = { x: (o.x + r.x) * v.zoom + v.x, y: (o.y + r.y) * v.zoom + v.y, w: r.w * v.zoom, h: r.h * v.zoom };
-        const n = findNode(target.id);
-        const fr = n ? frameOf(n, target) : undefined;
-        const f = { ...DEFAULT_FRAME_FIT, ...(fr ? resolve(fr, getState().bp) : {}) };
+        const f = fitOf(target, getState().bp) ?? DEFAULT_FRAME_FIT;
         const ir = imageRect(f, { w: r.w, h: r.h }, m.natural);
         const next = { frame: box, image: { x: box.x + ir.x * v.zoom, y: box.y + ir.y * v.zoom, w: ir.w * v.zoom, h: ir.h * v.zoom }, scale: v.zoom };
         setGeo((g) => (g && JSON.stringify(g) === JSON.stringify(next) ? g : next));
@@ -206,7 +233,7 @@ export function AdjustImage() {
     };
   }, [target, canScale, geo !== null]);
 
-  if (!target || !node) return null;
+  if (!target || (target.section ? !section : !node)) return null;
 
   const frameSize = () => {
     const m = measure(target);

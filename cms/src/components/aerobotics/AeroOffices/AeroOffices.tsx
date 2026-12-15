@@ -24,6 +24,7 @@ export const AeroOffices = defineComponent<AeroOfficesContent>({
     style: { maxWidth: "380px" },
   },
   kit: aeroboticsKit,
+  autoFrames: true,
   css: `
 .abo{display:flex;flex-direction:column;gap:14px}
 .abo-kicker{font-size:14px;color:var(--ab-blue)}

@@ -74,3 +74,17 @@ Without step 1 the connector says it can't reach the server; nothing else breaks
   starts counting from then; the first numbers show the next morning (or press Fetch now).
 - If Fetch now says the token wasn't accepted: Clarity → Settings → Data Export → generate a new token,
   then replace the secret in Cloudflare (Workers & Pages → aoost-cms → Settings → Variables and Secrets).
+
+## Give the social media manager the link-in-bio page (Dec 2026)
+The page is at `/links` once it has been published once (CMS → **Links** in the rail → Publish).
+To let the freelancer edit it, and nothing else:
+1. **First make sure you stay an owner:** adding anyone to the team turns on roles, and anyone
+   not on the list becomes a Viewer. Whoever saves the team list stays an owner, but to be safe add
+   `OWNER_EMAILS` = your sign-in email (Cloudflare dashboard → Workers & Pages → aoost-cms →
+   Settings → Variables), or ask Claude to put it in `cms/wrangler.toml`.
+2. **Let them through Cloudflare Access:** Zero Trust → Access → Applications → the editor app →
+   Policies → the allow policy → Include → add their email. They sign in with a one-time code sent
+   to that email (or Google, if that login method is on).
+3. **Give them the role:** editor → ⋯ → Team → add their email as **Link in bio** → Save.
+4. Send them `https://alexoostendurp.com/admin/links`. Any other editor address sends them there.
+Removing them: take them out of Team and out of the Access policy.

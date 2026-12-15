@@ -17,7 +17,30 @@ const QuickEdit = lazy(() => import("./QuickEdit").then((m) => ({ default: m.Qui
  */
 const quick = new URLSearchParams(location.search).has("quick");
 
+/** /admin/links: the link-in-bio editor on its own (no site draft needed, so it starts first). */
+const LinksApp = lazy(() => import("./links/LinksApp").then((m) => ({ default: m.LinksApp })));
+const linksOnly = /^\/admin\/links\/?$/.test(location.pathname);
+/** /admin/cards: the staff cards editor on its own (EDITOR-STAFF-CARDS.md). */
+const CardsApp = lazy(() => import("./cards/CardsApp").then((m) => ({ default: m.CardsApp })));
+const cardsOnly = /^\/admin\/cards\/?$/.test(location.pathname);
+
 export function App() {
+  if (linksOnly)
+    return (
+      <Suspense fallback={<div className="ed-splash">Loading…</div>}>
+        <LinksApp />
+      </Suspense>
+    );
+  if (cardsOnly)
+    return (
+      <Suspense fallback={<div className="ed-splash">Loading…</div>}>
+        <CardsApp />
+      </Suspense>
+    );
+  return <SiteEditor />;
+}
+
+function SiteEditor() {
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -29,6 +52,8 @@ export function App() {
         setOnSaved(noteVersion);
         startSync();
         startProblemLog();
+        // aoostDiag in the console, for Claude and bug reports (EDITOR-DIAGNOSTICS.md); loaded after the editor.
+        void import("./diag/diag").then((m) => m.exposeDiag());
         startSyncNotices(state.sync);
         // Claude asked to see a page: capture the draft preview here and send it back.
         onServerMessage((msg) => {

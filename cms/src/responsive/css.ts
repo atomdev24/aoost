@@ -1,4 +1,4 @@
-import { DESKTOP_MIN, TABLET_MIN, WIDESCREEN_MIN, type Breakpoint, type FrameFit, type Node, type Section, type SectionLayout, type Style, type Theme } from "../schema";
+import { DEFAULT_FRAME_FIT, DESKTOP_MIN, TABLET_MIN, WIDESCREEN_MIN, type Breakpoint, type FrameFit, type Node, type Section, type SectionLayout, type Style, type Theme } from "../schema";
 import { canvasSize, layerBox, type Box } from "./canvas";
 import { resolve } from "./resolve";
 
@@ -270,6 +270,12 @@ export function addSectionCss(sheet: Sheet, section: Section) {
     return c ? { background: colorValue(c) } : {};
   };
   sheet.add(`.s-${section.id}>.s-bg>.s-bg-tint`, tint("mobile"), tint("desktop"), extraDecls(has, tint));
+  // The background picture's frame. The picture fills the section, which clips it (.s-bg hides overflow).
+  const bgFrame = (bp: Breakpoint): Decls => {
+    const f = resolve(section.layout, bp).background?.frame;
+    return f ? frameDecls({ ...DEFAULT_FRAME_FIT, ...f }) : {};
+  };
+  sheet.add(`.s-${section.id}>.s-bg img`, bgFrame("mobile"), bgFrame("desktop"), extraDecls(has, bgFrame));
   for (const node of section.children) addNodeCss(sheet, node, section);
 }
 

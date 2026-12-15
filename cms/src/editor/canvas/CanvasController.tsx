@@ -7,6 +7,7 @@ import { keepsRatio } from "./ratio";
 import { nodeToBoard } from "../board/ref-page";
 import { reanchor } from "./reading-anchor";
 import { nudgeSelection, setLayerBoxes } from "./actions";
+import { groupOf } from "../../model/groups";
 import { axisLock, resize, snapMove, type Guide, type Handle, type Rect } from "./geometry";
 
 const LAYER = '.s[data-kind="canvas"] > .si > .n';
@@ -48,6 +49,15 @@ export function CanvasController() {
         const has = state.selection.includes(id);
         setSelection(has ? state.selection.filter((x) => x !== id) : [...state.selection, id]);
       }
+      // A grouped layer picks its whole group; a press on a member of the group already picked
+      // (without dragging) goes inside and picks just that one.
+      let solo = false;
+      if (!e.shiftKey && node.group && !target.closest("[data-ed-handle]")) {
+        const ids = groupOf(section, id);
+        const whole = state.selection.length === ids.length && ids.every((x) => state.selection.includes(x));
+        if (whole) solo = true;
+        else setSelection(ids);
+      }
       if (node.locked) return;
       // Canvas layers move freely: keep this press away from Puck's list-drag sensor,
       // which would otherwise start dragging the whole section.
@@ -56,7 +66,8 @@ export function CanvasController() {
       const handle = target.closest<HTMLElement>("[data-ed-handle]")?.dataset.edHandle as Handle | undefined;
       const artboard = canvasSize(section, state.bp);
       const scale = si.getBoundingClientRect().width / artboard.width;
-      const moving = handle ? [id] : state.selection.includes(id) ? state.selection.filter((x) => section.children.some((n) => n.id === x && !n.locked)) : [id];
+      const picked = getState().selection;
+      const moving = handle ? [id] : picked.includes(id) ? picked.filter((x) => section.children.some((n) => n.id === x && !n.locked)) : [id];
       const start = new Map<string, Rect>(section.children.filter((n) => moving.includes(n.id)).map((n) => [n.id, layerBox(section, n, state.bp)]));
       const others = section.children.filter((n) => !moving.includes(n.id) && !n.style.base.hidden).map((n) => layerBox(section, n, state.bp));
       const els = new Map<string, HTMLElement>([...start.keys()].map((k) => [k, si.querySelector<HTMLElement>(`[data-node-id="${CSS.escape(k)}"]`)!]));
@@ -131,6 +142,7 @@ export function CanvasController() {
       };
       const onUp = (ev: PointerEvent) => {
         finish();
+        if (!dragging && solo) setTimeout(() => setSelection([id]), 90);
         if (!dragging || !result.size) return;
         // A picture dragged right out of the page goes onto the board as a reference.
         const out = ev.clientX < 0 || ev.clientY < 0 || ev.clientX > doc.documentElement.clientWidth || ev.clientY > doc.documentElement.scrollHeight;

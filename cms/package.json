@@ -11,6 +11,7 @@
     "build:site": "tsx scripts/build-site.ts",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "compare": "node scripts/compare.mjs",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.worker.json",
     "deploy:preview": "npm run playlists:refresh && npm run build && wrangler deploy",
     "playlists:refresh": "tsx scripts/refresh-playlists.ts",
@@ -34,6 +35,7 @@
     "@tiptap/pm": "^3.34.0",
     "@tiptap/react": "^3.34.0",
     "lottie-web": "^5.13.0",
+    "qrcode-generator": "^2.0.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zod": "^4.6.7"

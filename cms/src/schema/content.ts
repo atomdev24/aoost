@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { responsive } from "./responsive";
-import { Color, Length, ResponsiveFrameFit, ResponsiveStyle } from "./style";
+import { Color, FrameFit, Length, ResponsiveFrameFit, ResponsiveStyle } from "./style";
 
 const Id = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/, "ids use letters, digits, _ and -");
 /** A page path: "/" or "/work/digital". One nesting level in v1. */
@@ -35,6 +35,8 @@ export interface Node {
   fit?: number;
   /** In a section with column stacks: which column (0-based) the block is stacked in. */
   col?: number;
+  /** Free-layout layers sharing a group id are picked, moved and ordered together. */
+  group?: string;
   /** On a collection's page design: content settings filled from the item's fields (content key → field id, or "title"). */
   bind?: Record<string, string>;
 }
@@ -50,6 +52,7 @@ export const Node: z.ZodType<Node> = z.object({
   effects: ScrollEffects.optional(),
   fit: z.number().min(0.5).max(1).optional(),
   col: z.number().int().min(0).max(3).optional(),
+  group: Id.optional(),
   bind: z.record(z.string(), z.string()).optional(),
 });
 
@@ -62,6 +65,8 @@ export const SectionBackground = z.object({
   /** Still image shown instead of the video on phones. */
   poster: z.string().optional(),
   overlay: Color.optional(),
+  /** How the picture sits in the section (focal point; Cover / Fit / Free with zoom and pan). Per screen size, like the rest of the background. */
+  frame: FrameFit.optional(),
 });
 
 export const SectionLayout = z.object({

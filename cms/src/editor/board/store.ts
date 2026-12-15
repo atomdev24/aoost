@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react";
 import type { Breakpoint } from "../../schema";
 import { activateBreakpoint } from "./bridge";
 import { getRailState } from "../workspace/rail-store";
-import { clampZoom, fitAll, fitWidth, panelRoom, layoutFrames, loadPageBoard, reveal, savePageBoard, slotRect, stepZoom, zoomAt, type FrameRect, type Rect, type View } from "./viewport";
+import { clampZoom, fitAll, panClear, fitWidth, panelRoom, layoutFrames, loadPageBoard, reveal, savePageBoard, slotRect, stepZoom, zoomAt, type FrameRect, type Rect, type View } from "./viewport";
 
 const DOT_GRID_KEY = "aoost.board.dotGrid";
 const loadDotGridPref = (): boolean => {
@@ -222,6 +222,14 @@ export const fit = () => {
   const v = fitAll([...allRects(), ...extraFitRects()], state.size.w - left - right, state.size.h, topDockRoom());
   setView({ ...v, x: v.x + left });
 };
+/** Zoom so a world rect (the selection) fills the view, clear of open panels and the top dock. */
+export function fitRect(rect: Rect) {
+  if (!state.size.w || rect.w <= 0) return;
+  const { left, right } = coveredEdges();
+  const v = fitAll([rect], state.size.w - left - right, state.size.h, topDockRoom());
+  setView({ ...v, x: v.x + left });
+}
+
 /**
  * The view an automatic Fit chose (opening a page). Notes in the top dock and the version header
  * line can arrive a moment later (they load after the board); while the view is still that one,
@@ -301,6 +309,14 @@ export const setDotGrid = (dotGrid: boolean) => {
 };
 
 export const toggleDotGrid = () => setDotGrid(!state.dotGrid);
+
+/** Slide the board sideways so a world rect (the selection) isn't under a floating panel. */
+export function keepClear(rect: Rect) {
+  const { left, right } = coveredEdges();
+  if (!left && !right) return;
+  const next = panClear(state.view, rect, state.size.w, left, right);
+  if (next !== state.view) setView(next);
+}
 
 /** Bring a world rect (a block in a frame) into view. */
 export function revealRect(rect: Rect) {

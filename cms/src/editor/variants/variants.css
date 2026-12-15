@@ -640,3 +640,14 @@
   border-color: var(--ed-line-strong);
   background: transparent;
 }
+
+/* The version you're editing: a pencil before its name (ui/EditingIcon.tsx). */
+.vr-editing-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.vr-editing-name .ed-pencil {
+  flex: none;
+  color: var(--ed-accent);
+}

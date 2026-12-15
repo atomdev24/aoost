@@ -66,7 +66,7 @@ test.describe("playlists: sleeve and tracklist", () => {
     await page.route(/open\.spotify\.com\/embed\/iframe-api/, (r) => r.fulfill({ contentType: "text/javascript", body: STUB }));
     await page.goto("/preview/");
     await page.locator(".pl-chip").nth(1).click();
-    expect(await page.locator('.pl-rec[data-i="1"] .pl-disc').evaluate((e) => getComputedStyle(e).animationName)).toBe("none");
+    expect(await page.locator('.pl-rec[data-i="1"] .pl-sleeve').evaluate((e) => getComputedStyle(e).animationName)).toBe("none");
   });
 
   for (const [label, width, height] of [["1440", 1440, 900], ["390", 390, 844]] as const) {

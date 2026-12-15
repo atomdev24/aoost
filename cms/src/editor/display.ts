@@ -150,8 +150,9 @@ export function startDisplay() {
 }
 
 /*
- * Panels: floating over the board (default) or docked to the window's sides like Figma's
- * panels, where the board sits between them and nothing covers the frames. Kept per browser.
+ * Panels: docked to the window's sides like Figma's panels (the default since Dec 2026: the board
+ * sits between them and nothing covers the frames), or floating over the board. Kept per browser;
+ * anyone who picked Floating keeps it.
  * Phones keep their own layout either way.
  */
 export type PanelStyle = "floating" | "docked";
@@ -160,12 +161,12 @@ export const PANEL_STYLES: { id: PanelStyle; name: string; hint: string }[] = [
   { id: "docked", name: "Docked to the sides", hint: "Panels sit beside the board, like Figma" },
 ];
 const PANEL_KEY = "aoost.panels";
-export const panelStyleFrom = (v: unknown): PanelStyle => (v === "docked" ? "docked" : "floating");
+export const panelStyleFrom = (v: unknown): PanelStyle => (v === "floating" ? "floating" : "docked");
 let panels: PanelStyle = (() => {
   try {
     return panelStyleFrom(localStorage.getItem(PANEL_KEY));
   } catch {
-    return "floating";
+    return "docked";
   }
 })();
 export const panelStyle = () => panels;

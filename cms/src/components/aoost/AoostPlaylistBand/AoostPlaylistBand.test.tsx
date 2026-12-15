@@ -25,13 +25,26 @@ describe("AoostPlaylistBand", () => {
     expect(html).toContain('<div id="spHost"></div>');
   });
 
-  it("shows the first playlist's sleeve and tracklist, the others hidden", () => {
+  it("shows the first playlist's disc, name and tracklist, the others hidden", () => {
     const html = renderNode("AoostPlaylistBand", d);
     expect(count(html, /class="pl-rec"/g)).toBe(3);
-    expect(html).toContain('<figure class="pl-rec" data-i="0"><div class="pl-sleeve"><img src="/art/cover-disc1.960.webp"');
+    expect(html).toContain('<div class="pl-sleeves" aria-hidden="true"><figure class="pl-rec" data-i="0"><div class="pl-sleeve"><img src="/art/cover-disc1.960.webp"');
     expect(html).toContain('<figure class="pl-rec" data-i="1" hidden="">');
-    expect(html).toContain('<div class="pl-list" data-i="0"><ol');
+    expect(html).not.toContain("pl-disc");
+    expect(html).toContain('<button class="pl-play" type="button" aria-label="Play">');
+    expect(html).toMatch(/<div class="pl-list" data-i="0"><div class="pl-name"><span class="pl-nt">Rock<\/span><span class="pl-nc">\d+ tracks<\/span><\/div><ol/);
     expect(html).toContain('<div class="pl-list" data-i="2" hidden="">');
+  });
+
+  it("has a docked player bar showing the first playlist's first track", () => {
+    const html = renderNode("AoostPlaylistBand", d);
+    const first = tracksFor(d.playlists[0]!);
+    expect(html).toContain('<div class="pl-dock" aria-label="Player">');
+    expect(html).toContain(`<span class="pl-dk-ti">${first[0]!.title}</span>`);
+    expect(html).toContain('<button class="pl-dk-b pl-dk-pp" type="button" aria-label="Play">');
+    expect(html).toContain('role="slider"');
+    expect(html).toContain(`<span class="pl-dk-pl">Rock</span> · <span class="pl-dk-no">01</span> / <span class="pl-dk-n">${String(first.length).padStart(2, "0")}</span>`);
+    expect(html).toContain(`"title":"Rock","n":${first.length}`);
   });
 
   it("renders the tracklist: number, track · artist, duration, the first marked, then + N more", () => {
@@ -73,6 +86,6 @@ describe("AoostPlaylistBand", () => {
   it("skips hidden playlists and ones without a Spotify link", () => {
     const html = renderNode("AoostPlaylistBand", { ...d, playlists: [...d.playlists, { title: "Secret", spotify: "abc", hidden: true }, { title: "Empty", spotify: "" }] });
     expect(count(html, /class="pl-chip"/g)).toBe(3);
-    expect(html).toContain('{"playlists":[{"id":"2FeVxQ6ZPLOAuoejGJj9Fb"},{"id":"3PbXJWUZ4RooUU0aSSdDi0"},{"id":"6KYCNr0X6Zt189pYxHMx1j"}]}');
+    expect(html.match(/"id":"([A-Za-z0-9]+)"/g)).toEqual(['"id":"2FeVxQ6ZPLOAuoejGJj9Fb"', '"id":"3PbXJWUZ4RooUU0aSSdDi0"', '"id":"6KYCNr0X6Zt189pYxHMx1j"']);
   });
 });

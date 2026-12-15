@@ -1,9 +1,11 @@
 import { canvasSize, isMobileDerived, layerBox, type Box } from "../../responsive/canvas";
 import { setAt } from "../../responsive/resolve";
 import type { Breakpoint, Node, Page, Section, Style } from "../../schema";
-import { duplicate, isHidden, locate, nudgeOrder, remove, setHidden } from "../../model/page-ops";
+import { duplicate, isHidden, isHiddenEverywhere, locate, nudgeOrder, remove, setHidden, setHiddenEverywhere } from "../../model/page-ops";
 import { activateBreakpoint, selectBlock } from "../board/bridge";
 import { currentPage, getState, updatePage } from "../store";
+import { ORDER_LABEL, orderIndex, type Order } from "./arrange";
+import { groupLayers, ungroupLayers } from "../../model/groups";
 import { align, distribute, type AlignMode, type Rect } from "./geometry";
 
 export function findCanvas(page: Page, nodeId: string): Section | undefined {
@@ -73,6 +75,57 @@ export function nudgeSelection(dx: number, dy: number) {
   return true;
 }
 
+/**
+ * Change the stacking order of the selected free-layout layers (later children paint on top). With
+ * several selected they keep their order among themselves. One undo step.
+ */
+export function orderSelection(how: Order) {
+  const state = getState();
+  const page = currentPage(state);
+  const first = state.selection[0];
+  const section = first ? findCanvas(page, first) : undefined;
+  if (!section) return false;
+  const picked = section.children.filter((n) => state.selection.includes(n.id));
+  if (!picked.length) return false;
+  let kids = section.children;
+  // Moving up: handle the topmost first so they don't leapfrog each other; moving down, the reverse.
+  const up = how === "forward" || how === "front";
+  const seq = up ? [...picked].reverse() : picked;
+  seq.forEach((n, k) => {
+    const i = kids.indexOf(n);
+    const to = how === "front" ? kids.length - 1 - k : how === "back" ? k : orderIndex(i, kids.length, how);
+    if (to === null || to === i) return;
+    // A neighbour that's also selected blocks a single step (keeps the group's order).
+    if ((how === "forward" || how === "backward") && picked.includes(kids[to]!)) return;
+    const rest = kids.filter((x) => x !== n);
+    kids = [...rest.slice(0, to), n, ...rest.slice(to)];
+  });
+  if (kids === section.children) return false;
+  updatePage(state.pageId, (p) => ({ ...p, sections: p.sections.map((s) => (s.id === section.id ? { ...s, children: kids } : s)) }), ORDER_LABEL[how]);
+  return true;
+}
+
+/** Group the selected free-layout layers (two or more) so they're picked and moved together. */
+export function groupSelection() {
+  const state = getState();
+  const first = state.selection[0];
+  const section = first ? findCanvas(currentPage(state), first) : undefined;
+  if (!section || section.children.filter((n) => state.selection.includes(n.id)).length < 2) return false;
+  const id = `g${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  updatePage(state.pageId, (p) => ({ ...p, sections: p.sections.map((s) => (s.id === section.id ? groupLayers(s, state.selection, id) : s)) }), "Group layers");
+  return true;
+}
+
+/** Take the selected layers' groups apart. */
+export function ungroupSelection() {
+  const state = getState();
+  const first = state.selection[0];
+  const section = first ? findCanvas(currentPage(state), first) : undefined;
+  if (!section || !section.children.some((n) => state.selection.includes(n.id) && n.group)) return false;
+  updatePage(state.pageId, (p) => ({ ...p, sections: p.sections.map((s) => (s.id === section.id ? ungroupLayers(s, state.selection) : s)) }), "Ungroup");
+  return true;
+}
+
 // ------------------------------------------- quick actions for one block (the name tag)
 
 /** Move a block or section one place up (-1) or down (1). One undo step. */
@@ -102,6 +155,15 @@ export function toggleBlockHidden(id: string) {
   if (!at || at.kind === "overlay") return;
   const hidden = isHidden(at.kind === "section" ? at.section : at.node, bp);
   updatePage(page.id, (p) => setHidden(p, id, bp, !hidden), hidden ? "Show layer" : "Hide layer");
+}
+
+/** Take a block or section off the site on every size, or put it back. Undo brings back per-size choices. */
+export function toggleHiddenOnSite(id: string) {
+  const page = currentPage(getState());
+  const at = locate(page, id);
+  if (!at || at.kind === "overlay") return;
+  const off = isHiddenEverywhere(at.kind === "section" ? at.section : at.node);
+  updatePage(page.id, (p) => setHiddenEverywhere(p, id, !off), off ? "Show on the site" : "Hide from the site");
 }
 
 /** Delete a block or section and clear the selection. One undo step. */

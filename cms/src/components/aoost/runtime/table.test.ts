@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clearLayout, pieceTransform, placeOf, layoutTable, overlapping, separate } from "./table.js";
+import { clearLayout, fixtureRoom, pieceTransform, placeOf, layoutTable, overlapping, separate } from "./table.js";
 
 const onTable = (p: { x: number; y: number; w: number; h: number }, W: number, H: number) => p.x + p.w / 2 > 0 && p.x + p.w / 2 < W && p.y + p.h / 2 > 0 && p.y + p.h / 2 < H;
 const anyOverlap = (items: Parameters<typeof overlapping>[0][]) => items.some((a, i) => items.some((b, j) => j > i && overlapping(a, b, 2)));
@@ -66,5 +66,13 @@ describe("projects table", () => {
   it("bigger pieces (scaled up on this screen) are kept apart by their scaled size", () => {
     const { items } = clearLayout(1040, [1.25, 1.25, 1.25, 1.25, 1.25], [1.6, 1, 1, 1, 1]);
     expect(anyOverlap(items)).toBe(false);
+  });
+});
+
+describe("room for fixtures under the table", () => {
+  it("is what the lowest fixture hangs below the table, else nothing", () => {
+    expect(fixtureRoom(1000, [400, 1120.4, 990])).toBe(121);
+    expect(fixtureRoom(1000, [400, 1000])).toBe(0);
+    expect(fixtureRoom(1000, [])).toBe(0);
   });
 });

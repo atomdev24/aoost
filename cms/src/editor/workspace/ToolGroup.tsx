@@ -6,22 +6,28 @@ import { TOOLS, type Tool } from "../board/tools";
 import { currentPage, useEditor } from "../store";
 import { usePalette } from "../commands/palette-store";
 import { useCommentMode } from "../comments/mode";
+import { isDrawTool, useDraw } from "../board/draw-state";
+import { blockName } from "../block-names";
+import { DrawLayer } from "../parts";
 
 /**
  * The segmented tool group in the middle of the top bar. Select is the
- * resting tool; Frame, Section, Text and Image add one block next to the
- * selection and select it; Ask Claude explains how to hand Claude the selection.
+ * resting tool; Frame, Section and Image add one block next to the selection and select it;
+ * Text, Rectangle, Ellipse and Line stay pressed until you draw one on the board; Ask Claude
+ * explains how to hand Claude the selection.
  */
 export function ToolGroup() {
   const [flash, setFlash] = useState<Tool | null>(null);
   const [asking, setAsking] = useState(false);
   const commenting = useCommentMode();
+  const drawing = useDraw();
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setToolListener((tool) => {
       if (tool === "claude") setAsking((a) => !a);
       else if (tool === "comment") setAsking(false);
+      else if (isDrawTool(tool)) setAsking(false);
       else {
         setAsking(false);
         setFlash(tool);
@@ -51,10 +57,10 @@ export function ToolGroup() {
   }, [asking]);
 
   return (
-    <div className="ed-tools-wrap" ref={box}>
+    <div className="ed-tools-wrap" ref={box} onPointerEnter={() => void DrawLayer.prefetch()}>
       <div className="ed-tools" role="toolbar" aria-label="Tools">
         {TOOLS.map((t) => {
-          const pressed = t.id === "claude" ? asking : t.id === "comment" ? commenting : t.id === "select" ? !flash && !asking && !commenting : flash === t.id;
+          const pressed = t.id === "claude" ? asking : t.id === "comment" ? commenting : isDrawTool(t.id) ? drawing === t.id : t.id === "select" ? !flash && !asking && !commenting && !drawing : flash === t.id;
           return (
             <button key={t.id} type="button" className="ed-tool" data-tool={t.id} aria-label={t.label} aria-pressed={pressed} title={t.key ? `${t.label} (${t.key})` : t.label} onClick={() => applyTool(t.id)}>
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -74,7 +80,7 @@ function AskClaude() {
   const selected = useEditor((s) => s.selection[0]);
   const at = selected ? locate(page, selected) : null;
   const asked = usePalette((s) => s.asked);
-  const name = at ? (at.kind === "section" ? (at.section.name ?? "a section") : (at.node.name ?? getComponent(at.node.type)?.label ?? at.node.type)) : null;
+  const name = at ? (at.kind === "section" ? (at.section.name ?? "a section") : (at.node.name ?? blockName(getComponent(at.node.type)?.label ?? at.node.type))) : null;
   return (
     <div className="ed-popover" role="dialog" aria-label="Ask Claude">
       <strong>Ask Claude</strong>

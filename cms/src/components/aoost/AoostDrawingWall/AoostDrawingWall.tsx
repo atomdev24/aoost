@@ -63,10 +63,9 @@ export const AoostDrawingWall = defineComponent<AoostDrawingWallContent>({
   // The site nav (when a page shows it) also styles a class called .menu; undo that inside the wall.
   css:
     css +
-    `\n.ao .ps .menu{top:auto;left:auto;min-width:0;padding:0;display:block;background:none;color:inherit;border:0;border-radius:0;box-shadow:none;white-space:normal;opacity:1;transform:none;transition:none}\n.ao .ps .menu::before{content:none}\n.ao .ao-off-note{margin:0;padding:14px 16px;border:1px dashed var(--rule);color:var(--ink-2);font:400 var(--t-xs)/1.5 var(--mono);letter-spacing:.06em;text-transform:uppercase}\n`,
-  Render: ({ content, ctx }) => (
+    `\n.ao .ps .menu{top:auto;left:auto;min-width:0;padding:0;display:block;background:none;color:inherit;border:0;border-radius:0;box-shadow:none;white-space:normal;opacity:1;transform:none;transition:none}\n.ao .ps .menu::before{content:none}\n`,
+  Render: ({ content }) => (
     <Block name="wall" mat={content.mat} data={content} off={!content.show}>
-      {!content.show && ctx.editing ? <p className="ao-off-note">The wall is switched off (as on the live site). Turn it on in this block's settings to show it.</p> : null}
       <section aria-labelledby="h-wall" hidden={!content.show}>
         <Head id="h-wall" title={content.heading} index={4} />
         <div dangerouslySetInnerHTML={{ __html: wallMarkup }} style={{ display: "contents" }} />

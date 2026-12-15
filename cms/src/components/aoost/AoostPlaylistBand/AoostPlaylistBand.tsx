@@ -53,6 +53,10 @@ export function Tracklist({ playlist, tracks, index, shown }: { playlist: AoostP
   const open = `https://open.spotify.com/playlist/${spotifyId(playlist.spotify)}`;
   return (
     <div className="pl-list" data-i={index} hidden={!shown}>
+      <div className="pl-name">
+        <span className="pl-nt">{playlist.title}</span>
+        {tracks.length ? <span className="pl-nc">{tracks.length} tracks</span> : null}
+      </div>
       {first.length ? (
         <ol className="pl-tracks" aria-label={`${playlist.title} tracks`}>
           {first.map((t, k) => {
@@ -91,7 +95,7 @@ export function Tracklist({ playlist, tracks, index, shown }: { playlist: AoostP
 
 export const AoostPlaylistBand = defineComponent<AoostPlaylistBandContent>({
   type: "AoostPlaylistBand",
-  label: "Playlists: sleeve and tracklist",
+  label: "Playlists: full-bleed disc and tracklist",
   category: "aoost",
   kit: aoostKit,
   band: matBand,
@@ -114,41 +118,72 @@ export const AoostPlaylistBand = defineComponent<AoostPlaylistBandContent>({
   Render: ({ content }) => {
     const list = content.playlists.filter((p) => p.spotify && !p.hidden);
     // The script only needs each playlist's id, in chip order.
-    const data = { playlists: list.map((p) => ({ id: spotifyId(p.spotify) })) };
+    const data = { playlists: list.map((p) => ({ id: spotifyId(p.spotify), title: p.title, n: tracksFor(p).length })) };
+    const first = list[0];
+    const firstTracks = first ? tracksFor(first) : [];
+    const firstTrack = firstTracks[0];
     return (
       <Block name="playlists" mat={content.mat} data={data}>
         <section className="pl focus-sec" id="band" aria-labelledby="h-pl">
+          {/* The selected playlist's cover as one huge disc, running off the edges; swipe it to change playlist. */}
+          <div className="pl-sleeves" aria-hidden="true">
+            {list.map((p, i) => (
+              <figure key={i} className="pl-rec" data-i={i} hidden={i !== 0}>
+                <div className="pl-sleeve" style={p.color ? { background: p.color } : undefined}>
+                  {p.cover ? <img {...imageSources(p.cover)} sizes="(max-width: 759px) 180vw, 60vw" alt="" loading="lazy" decoding="async" /> : null}
+                </div>
+              </figure>
+            ))}
+          </div>
           <div className="pl-in">
-            <Head id="h-pl" title={content.heading} index={3} className="pl-head" />
-            <div className="pl-chips" role="group" aria-label="Playlists">
-              {list.map((p, i) => (
-                <button key={i} className="pl-chip" type="button" data-i={i} aria-pressed={i === 0}>
-                  {p.title}
-                </button>
-              ))}
-            </div>
-            <div className="pl-stage">
-              <div className="pl-sleeves">
+            <div className="pl-top">
+              <Head id="h-pl" title={content.heading} index={3} className="pl-head" />
+              <div className="pl-chips" role="group" aria-label="Playlists">
                 {list.map((p, i) => (
-                  <figure key={i} className="pl-rec" data-i={i} hidden={i !== 0}>
-                    <div className="pl-sleeve" style={p.color ? { background: p.color } : undefined}>
-                      {p.cover ? <img {...imageSources(p.cover)} sizes="(max-width: 767px) 80vw, 420px" alt="" loading="lazy" decoding="async" /> : null}
-                    </div>
-                    <div className="pl-disc" aria-hidden="true">
-                      <span className="pl-lbl">{p.cover ? <img src={imageSources(p.cover).src.replace(/\.960\.webp$/, ".480.webp")} alt="" loading="lazy" decoding="async" /> : null}</span>
-                    </div>
-                  </figure>
+                  <button key={i} className="pl-chip" type="button" data-i={i} aria-pressed={i === 0}>
+                    {p.title}
+                  </button>
                 ))}
               </div>
-              <div className="pl-side">
-                {list.map((p, i) => (
-                  <Tracklist key={i} playlist={p} tracks={tracksFor(p)} index={i} shown={i === 0} />
-                ))}
-                <div className="pl-player">
-                  <div id="spHost" />
+            </div>
+            <div className="pl-side">
+              <button className="pl-play" type="button" aria-label="Play">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path className="pl-ip" d="M4 2l10 6-10 6z" /><path className="pl-ia" d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z" /></svg>
+              </button>
+              {list.map((p, i) => (
+                <Tracklist key={i} playlist={p} tracks={tracksFor(p)} index={i} shown={i === 0} />
+              ))}
+              <div className="pl-player">
+                <div id="spHost" />
+              </div>
+            </div>
+            {/* Tablet and desktop: our own controls in a bar along the bottom; they drive Spotify's player above. */}
+            {first ? (
+              <div className="pl-dock" aria-label="Player">
+                <div className="pl-dk-now">
+                  <span className="pl-dk-art">{first.cover ? <img src={imageSources(first.cover).src.replace(/\.960\.webp$/, ".480.webp")} alt="" loading="lazy" decoding="async" /> : null}</span>
+                  <span className="pl-dk-tx">
+                    <span className="pl-dk-ti">{firstTrack?.title ?? first.title}</span>
+                    <span className="pl-dk-ar">{firstTrack?.artist ?? ""}</span>
+                  </span>
+                </div>
+                <div className="pl-dk-mid">
+                  <div className="pl-dk-btns">
+                    <button className="pl-dk-b pl-dk-prev" type="button" aria-label="Previous track"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h2v12H3zM14 2L6 8l8 6z" /></svg></button>
+                    <button className="pl-dk-b pl-dk-pp" type="button" aria-label="Play"><svg viewBox="0 0 16 16" aria-hidden="true"><path className="pl-ip" d="M4 2l10 6-10 6z" /><path className="pl-ia" d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z" /></svg></button>
+                    <button className="pl-dk-b pl-dk-next" type="button" aria-label="Next track"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2h2v12h-2zM2 2l8 6-8 6z" /></svg></button>
+                  </div>
+                  <div className="pl-dk-prog">
+                    <span className="pl-dk-pos">0:00</span>
+                    <span className="pl-dk-bar" role="slider" tabIndex={0} aria-label="Position in track" aria-valuemin={0} aria-valuemax={100} aria-valuenow={0}><i /></span>
+                    <span className="pl-dk-dur">{firstTrack ? fmtDuration(firstTrack.durationMs) : ""}</span>
+                  </div>
+                </div>
+                <div className="pl-dk-cnt">
+                  <span className="pl-dk-pl">{first.title}</span> · <span className="pl-dk-no">01</span> / <span className="pl-dk-n">{pad(firstTracks.length)}</span>
                 </div>
               </div>
-            </div>
+            ) : null}
           </div>
         </section>
       </Block>

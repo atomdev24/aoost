@@ -55,6 +55,7 @@ export const AeroStories = defineComponent<AeroStoriesContent>({
   },
   fullBleed: true,
   kit: aeroboticsKit,
+  autoFrames: true,
   css,
   Render: ({ content: c, ctx }) => {
     const filters = lines(c.filters);
@@ -88,7 +89,7 @@ export const AeroStories = defineComponent<AeroStoriesContent>({
             <li key={i}>
               <a className="abst-card" href={ctx.editing ? undefined : safeUrl(s.url || "#")}>
                 <span className="abst-media">
-                  <Pic src={s.image} alt="" sizes="(min-width:1100px) 260px, 50vw" ctx={ctx} />
+                  <Pic src={s.image} alt="" sizes="(min-width:1100px) 260px, 50vw" ctx={ctx} at={`stories.${i}.image`} />
                   {s.video ? <span className="abst-play" aria-label="Video" /> : null}
                 </span>
                 <span className="abst-copy">

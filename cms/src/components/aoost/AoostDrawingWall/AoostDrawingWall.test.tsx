@@ -27,7 +27,7 @@ describe("AoostDrawingWall", () => {
     expect(AoostDrawingWallContent.safeParse({ ...d, paint: [{ name: "Bad", color: "red" }] }).success).toBe(false);
     expect(AoostDrawingWallContent.safeParse({ ...d, paint: [] }).success).toBe(false);
   });
-  it("says it is switched off in the editor", () => {
-    expect(renderNode("AoostDrawingWall", d, { editing: true })).toContain("The wall is switched off");
+  it("adds no note in the editor: the canvas hides it, as the site does", () => {
+    expect(renderNode("AoostDrawingWall", d, { editing: true })).not.toContain("switched off");
   });
 });

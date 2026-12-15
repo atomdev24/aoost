@@ -36,18 +36,19 @@ export const AeroShowcase = defineComponent<AeroShowcaseContent>({
   },
   fullBleed: true,
   kit: aeroboticsKit,
+  autoFrames: true,
   css,
   Render: ({ content: c, ctx }) => {
     const video = c.videoUrl.trim() ? safeUrl(c.videoUrl) : "";
     return (
       <div className="ab ab-full ab-on-dark abw">
-        <Pic className="abw-bg" src={c.background} alt="" ctx={ctx} />
+        <Pic className="abw-bg" src={c.background} alt="" ctx={ctx} at="background" />
         <div className="abw-shade" aria-hidden="true" />
         <div className="ab-in abw-in ab-center">
           {c.title ? <h2 className="ab-h2">{c.title}</h2> : null}
           {c.text ? <p className="abw-text">{inline(c.text)}</p> : null}
           <div className="abw-frame">
-            <Pic className="abw-screen" src={c.screen} alt={c.screenAlt} sizes="(min-width:1100px) 1000px, 100vw" ctx={ctx} />
+            <Pic className="abw-screen" src={c.screen} alt={c.screenAlt} sizes="(min-width:1100px) 1000px, 100vw" ctx={ctx} at="screen" />
             {video ? (
               <a className="abw-play" href={ctx.editing ? undefined : video} target="_blank" rel="noopener" aria-label="Play the video">
                 <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">

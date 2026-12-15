@@ -34,6 +34,7 @@ export const AeroText = defineComponent<AeroTextContent>({
   },
   fullBleed: true,
   kit: aeroboticsKit,
+  autoFrames: true,
   css: `
 .abx.ab-sec{padding:48px 0}
 .abx .ab-in{display:flex;flex-direction:column;gap:18px}
@@ -57,7 +58,7 @@ export const AeroText = defineComponent<AeroTextContent>({
             {inline(p)}
           </p>
         ))}
-      {c.image ? <Pic className="abx-img" src={c.image} alt={c.alt} sizes="(min-width:1100px) 1100px, 100vw" ctx={ctx} /> : null}
+      {c.image ? <Pic className="abx-img" src={c.image} alt={c.alt} sizes="(min-width:1100px) 1100px, 100vw" ctx={ctx} at="image" /> : null}
     </Band>
   ),
 });

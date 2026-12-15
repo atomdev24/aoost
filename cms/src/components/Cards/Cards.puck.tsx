@@ -1,5 +1,6 @@
 import type { Fields } from "@puckeditor/core";
 import { mediaField } from "../../editor/fields/media";
+import { colourPickField } from "../../editor/fields/color";
 import type { CardsContent } from "./Cards";
 
 export const fields: Fields<CardsContent> = {
@@ -24,7 +25,7 @@ export const fields: Fields<CardsContent> = {
     getItemSummary: (item, i) => item.title || `Card ${(i ?? 0) + 1}`,
   },
   columns: { type: "number", label: "Cards per row (desktop)", min: 1, max: 4 },
-  accent: { type: "text", label: "Button colour" },
-  ink: { type: "text", label: "Title colour" },
-  surface: { type: "text", label: "Card colour" },
+  accent: colourPickField("Button colour", "Ink") as never,
+  ink: colourPickField("Title colour", "Ink") as never,
+  surface: colourPickField("Card colour", "White") as never,
 };

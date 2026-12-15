@@ -4,7 +4,7 @@ import { pageCss, PageBody } from "../../render/document";
 import type { RefItem } from "../../model/refs";
 import type { Breakpoint, Node, Page, Section } from "../../schema";
 import { currentPage, useEditor } from "../store";
-import { frameBaseCss, SCREEN_HEIGHT, pinViewportUnits, stillMotion } from "./frame-css";
+import { frameBaseCss, isStandardsDoc, SCREEN_HEIGHT, STANDARDS_DOC, pinViewportUnits, stillMotion } from "./frame-css";
 import { sizeRef } from "./refs-store";
 import { frameRects, useBoard } from "./store";
 
@@ -37,7 +37,7 @@ export function ParkedBlock({ item }: { item: RefItem }) {
       d.documentElement.classList.add("js");
       setDoc(d);
     };
-    if (frame.contentDocument?.readyState === "complete") ready();
+    if (isStandardsDoc(frame.contentDocument)) ready();
     frame.addEventListener("load", ready);
     return () => frame.removeEventListener("load", ready);
   }, []);
@@ -74,13 +74,14 @@ export function ParkedBlock({ item }: { item: RefItem }) {
         title={`Parked ${node.type}`}
         tabIndex={-1}
         aria-hidden="true"
+        srcDoc={STANDARDS_DOC}
         style={{ width, height: SCREEN_HEIGHT[bp] * 3, transform: crop ? `translate(${-crop.x}px, ${-crop.y}px)` : undefined, visibility: crop ? "visible" : "hidden" }}
       />
       {doc
         ? createPortal(
             <>
               <style>{css}</style>
-              <style>{frameBaseCss + "html{overflow:hidden}"}</style>
+              <style>{frameBaseCss + "html{overflow:hidden}html,body{background:transparent}"}</style>
               <PageBody site={model.site} page={model.page} />
             </>,
             doc.body,

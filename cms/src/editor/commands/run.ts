@@ -1,4 +1,6 @@
 import { startRichEdit } from "../rich/edit-store";
+import { toggleLinks } from "../links/open";
+import { toggleCards } from "../cards/open";
 import { openDesigns } from "../templates/designs-open";
 import { propose } from "../variants/actions";
 import { resetTips } from "../tips/tips";
@@ -7,16 +9,16 @@ import { openCollections } from "../collections/collections-open";
 import { openProblemLog, openReport } from "../problems";
 import { locate } from "../../model/page-ops";
 import type { Breakpoint } from "../../schema";
-import { activateBreakpoint, selectBlock } from "../board/bridge";
+import { activateBreakpoint, fitSelection, selectBlock } from "../board/bridge";
 import { applyTool } from "../board/keys";
 import { resetBlockOverrides } from "../board/overrides";
 import { fit, frameRects, revealRect, setFrameHidden, toggleDotGrid, zoomStep, zoomTo } from "../board/store";
-import { deleteBlock, duplicateBlock, moveBlock, toggleBlockHidden } from "../canvas/actions";
+import { deleteBlock, duplicateBlock, moveBlock, toggleBlockHidden, toggleHiddenOnSite, groupSelection, orderSelection, ungroupSelection } from "../canvas/actions";
 import { copySelection, copyStyleOfSelection, cutSelection, pasteClipboard, pasteStyleOnSelection } from "../canvas/clipboard-actions";
 import { adjustable, isAdjusting, startAdjust } from "../canvas/adjust-state";
 import { openQuickInsert } from "../insert/QuickInsert";
 import { currentPage, flush, getState, megaItemId, redo, undo, updatePage } from "../store";
-import { openSheet, publish, pushStaging } from "../workspace/publish";
+import { openSheet, pushStaging } from "../workspace/publish";
 import { newVariant } from "../workspace/PageSwitcher";
 import { electCurrentVariant, getStaging, sendToStaging } from "../workspace/staging";
 import { togglePanel } from "../workspace/rail-store";
@@ -102,6 +104,9 @@ export const RUNNERS: Record<ActionId, () => boolean | void> = {
   "tool.select": () => applyTool("select"),
   "tool.frame": () => applyTool("frame"),
   "tool.text": () => applyTool("text"),
+  "tool.rect": () => applyTool("rect"),
+  "tool.ellipse": () => applyTool("ellipse"),
+  "tool.line": () => applyTool("line"),
   "tool.image": () => applyTool("image"),
   "tool.comment": () => applyTool("comment"),
   "tool.section": () => applyTool("section"),
@@ -109,6 +114,7 @@ export const RUNNERS: Record<ActionId, () => boolean | void> = {
   "canvas.zoomOut": () => zoomStep(-1),
   "canvas.zoom100": () => zoomTo(1),
   "canvas.fitAll": () => void fit(),
+  "canvas.fitSelection": () => void fitSelection(),
   "canvas.grid": toggleDotGrid,
   "frame.widescreen": () => showFrame("widescreen"),
   "frame.desktop": () => showFrame("desktop"),
@@ -117,8 +123,15 @@ export const RUNNERS: Record<ActionId, () => boolean | void> = {
   "block.duplicate": withSelection(duplicateBlock),
   "block.delete": withSelection(deleteBlock),
   "block.moveUp": withSelection((id) => moveBlock(id, -1)),
+  "layer.forward": () => void orderSelection("forward"),
+  "layer.backward": () => void orderSelection("backward"),
+  "layer.front": () => void orderSelection("front"),
+  "layer.back": () => void orderSelection("back"),
+  "layer.group": () => void groupSelection(),
+  "layer.ungroup": () => void ungroupSelection(),
   "block.moveDown": withSelection((id) => moveBlock(id, 1)),
   "block.hide": withSelection(toggleBlockHidden),
+  "block.hideOnSite": withSelection(toggleHiddenOnSite),
   "block.edit": () => !isAdjusting() && editSelection(),
   "block.stepOut": stepOut,
   "block.toBoard": withSelection((id) => void nodeToBoard(id)),
@@ -143,12 +156,15 @@ export const RUNNERS: Record<ActionId, () => boolean | void> = {
   "panel.fonts": () => togglePanel("fonts"),
   "panel.global": () => togglePanel("global"),
   "panel.collections": () => openCollections(),
+  "panel.links": () => toggleLinks(),
+  "panel.cards": () => toggleCards(),
   "insert.quick": () => !isAdjusting() && (openQuickInsert(), true),
   "history.undo": undo,
   "history.redo": redo,
   "draft.save": () => void flush(),
   "publish.sheet": openSheet,
-  "publish.now": () => void publish(),
+  // Publishing always goes through the sheet (what changes, the checks), then "Publish … now".
+  "publish.now": openSheet,
   "page.preview": () => void previewPage(),
   "variant.new": () => newVariant(),
   "variant.elect": () => void electCurrentVariant(),

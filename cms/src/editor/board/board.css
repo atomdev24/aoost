@@ -41,8 +41,12 @@
 .bd-frame[data-bp="mobile"] {
   border-radius: 22px;
 }
+/* The frame you're editing: a 2px accent outline and a soft glow, the same on screen at any zoom. */
 .bd-frame-active {
-  box-shadow: 0 0 0 1px var(--ed-accent), 0 16px 48px rgb(var(--ed-shade) / 0.55);
+  box-shadow:
+    0 0 0 calc(2px / var(--bd-zoom, 1)) var(--ed-accent),
+    0 0 0 calc(7px / var(--bd-zoom, 1)) color-mix(in srgb, var(--ed-accent) 24%, transparent),
+    0 16px 48px rgb(var(--ed-shade) / 0.55);
 }
 .bd-frame #puck-preview,
 .bd-frame .bd-live {
@@ -95,6 +99,16 @@
 }
 
 /* Frame labels, in screen space above each frame. The label is the frame's drag handle. */
+/* Held below the top bar while its frame is in view (board/chrome-room.ts): a frosted chip so
+   it reads over the page underneath. */
+.bd-label-wrap.is-stuck {
+  padding: 2px 4px;
+  border-radius: var(--ed-r-chip);
+  background: var(--ed-glass-bg);
+  backdrop-filter: var(--ed-glass-backdrop);
+  -webkit-backdrop-filter: var(--ed-glass-backdrop);
+  box-shadow: var(--ed-glass-shadow);
+}
 .bd-label-wrap {
   position: absolute;
   z-index: 3;
@@ -553,3 +567,116 @@ body.ed-hide-comments .ed-cmt-pin:not(.is-draft):not(.is-open) {
   margin: 4px 6px;
   background: var(--ed-line);
 }
+
+/* The frame you're editing: a pencil before its name (ui/EditingIcon.tsx). */
+.bd-label .ed-pencil {
+  flex: none;
+  margin-right: -4px;
+  color: var(--ed-accent);
+}
+
+/*
+ * Frames you aren't editing step back (Dec 2026): other sizes of the open version a little, other
+ * versions more. Pointing at one brings it back to full and shows its "Edit …" pill (EditPill.tsx).
+ * Opacity only: cheap to draw on big still pictures, even while the board moves.
+ */
+.bd-frame:not(.bd-frame-active) > :not(.bd-edit-pill) {
+  opacity: 0.72;
+  transition: opacity 0.15s ease;
+}
+.bd-frame.vr-frame > :not(.bd-edit-pill) {
+  opacity: 0.55;
+}
+.bd-frame:not(.bd-frame-active):hover > :not(.bd-edit-pill) {
+  opacity: 1;
+}
+.ed-shell.is-moving .bd-frame > :not(.bd-edit-pill) {
+  transition: none;
+}
+
+.bd-edit-pill {
+  position: absolute;
+  z-index: var(--ed-layer-frames);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border: var(--ed-glass-border);
+  border-radius: var(--ed-r-pill);
+  background: var(--ed-glass-bg);
+  -webkit-backdrop-filter: var(--ed-glass-backdrop);
+  backdrop-filter: var(--ed-glass-backdrop);
+  box-shadow: var(--ed-glass-edge), var(--ed-glass-shadow);
+  color: var(--ed-text);
+  font: 600 var(--ed-fs-field)/1 var(--ed-font);
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(calc(1 / var(--bd-zoom, 1)));
+  transition: opacity 0.12s ease;
+}
+.bd-edit-pill .ed-pencil {
+  color: var(--ed-accent);
+}
+.bd-frame:not(.bd-frame-active):hover > .bd-edit-pill,
+.bd-edit-pill:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.bd-edit-pill:hover {
+  background: color-mix(in srgb, var(--ed-accent) 22%, var(--ed-menu-bg));
+}
+.bd-edit-pill:focus-visible {
+  outline: 2px solid var(--ed-accent);
+  outline-offset: 2px;
+}
+/* No pill while the board moves, and none on touch screens (a tap switches there). */
+.ed-shell.is-moving .bd-edit-pill,
+.ed-shell.is-interacting .bd-edit-pill {
+  display: none;
+}
+@media (hover: none) {
+  .bd-edit-pill {
+    display: none;
+  }
+}
+
+/* The arrange bar over two or more picked free-layout layers (ArrangeBar.tsx). */
+.bd-arrange {
+  position: absolute;
+  z-index: calc(var(--ed-layer-frames) + 6);
+  transform: translate(-50%, -100%);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--ed-r-pill);
+  background: var(--ed-glass-bg);
+  backdrop-filter: var(--ed-glass-backdrop);
+  -webkit-backdrop-filter: var(--ed-glass-backdrop);
+  border: var(--ed-glass-border);
+  box-shadow: var(--ed-glass-shadow);
+  color: var(--ed-text);
+  white-space: nowrap;
+}
+.bd-arrange button {
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--ed-r-pill);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.bd-arrange button:hover:not(:disabled) { background: var(--ed-raised); }
+.bd-arrange button:focus-visible { outline: 2px solid var(--ed-accent); outline-offset: 1px; }
+.bd-arrange button:disabled { opacity: 0.35; cursor: default; }
+.bd-arrange-count { padding: 0 6px 0 8px; color: var(--ed-sub); }
+.bd-arrange-rule { width: 1px; height: 16px; margin: 0 3px; background: var(--ed-line, currentColor); opacity: 0.25; }
+.bd-arrange-text { font-weight: 600; }

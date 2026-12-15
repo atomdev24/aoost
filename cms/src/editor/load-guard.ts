@@ -62,7 +62,7 @@ export function startLoadGuard() {
     if (isChunkError(msg)) reloadOnce(msg);
   });
   setTimeout(() => {
-    if (document.querySelector(".ed-island, .qe")) return;
+    if (document.querySelector(".ed-island, .qe, .lk-app")) return;
     const splash = document.querySelector(".ed-splash");
     if (splash) {
       // Still fetching the draft, or already showing its own error: nothing is half-drawn.

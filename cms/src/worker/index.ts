@@ -1,7 +1,7 @@
 import { oauthIdentity, oauthRoute, resourceMetadataUrl } from "./oauth";
 import { expiredResponse } from "./expiry";
 import { authenticate, login, logout } from "./auth";
-import { editorApi, historyPage, livePage, preview, staging } from "./api";
+import { editorApi, historyPage, livePage, preview, roleOf, staging } from "./api";
 import { demoEnv, demoStub, draftStub, type Env } from "./env";
 import { cleanDemoSettings, DEMO_SETTINGS_KEY, resetsTonight } from "../model/demo-settings";
 import { releaseTick } from "./release";
@@ -10,6 +10,7 @@ import { error, html, json } from "./http";
 import { loginPage } from "./login-page";
 import { mcp } from "./mcp";
 import { serveMedia } from "./media";
+import { demoCard } from "./cards";
 
 export { DraftStore } from "./draft-store";
 export { DemoStore } from "./demo-store";
@@ -25,7 +26,7 @@ export default {
       }
     }
     // Public pages and files go straight to the static site (no sign-in work on every visit).
-    if (!/^\/(admin|api|mcp|media|preview|staging|demo|_published\.json|_expires\.json|\.well-known|oauth)(\/|$)/.test(new URL(request.url).pathname)) return (await expiredResponse(request, env)) ?? env.ASSETS.fetch(request);
+    if (!/^\/(admin|api|mcp|media|preview|staging|demo|_published\.json|_links\.json|_cards\.json|_expires\.json|\.well-known|oauth)(\/|$)/.test(new URL(request.url).pathname)) return (await expiredResponse(request, env)) ?? env.ASSETS.fetch(request);
     const url = new URL(request.url);
     const path = url.pathname;
     try {
@@ -53,7 +54,7 @@ async function route(request: Request, env: Env, url: URL, path: string): Promis
   if (path === "/api/health") return json({ ok: true, authMode: env.AUTH_MODE });
   if (path === "/api/login" && request.method === "POST") return login(request, env);
   if (path === "/api/logout" && request.method === "POST") return logout(request);
-  if (path === "/_published.json" || path === "/_expires.json") return new Response("Not found", { status: 404 });
+  if (path === "/_published.json" || path === "/_links.json" || path === "/_cards.json" || path === "/_expires.json") return new Response("Not found", { status: 404 });
 
   if (path.startsWith("/media/")) return serveMedia(request, env, url);
   // A staging share link: public on purpose (like a Framer staging link); the long random token is the key.
@@ -75,7 +76,11 @@ async function route(request: Request, env: Env, url: URL, path: string): Promis
     return editorApi(request, env, url, who);
   }
 
+  // Someone who only looks after the link-in-bio page gets that page's editor, and nothing else.
+  const linksOnly = who?.via === "access" && roleOf(env, who, await draftStub(env).getTeam()) === "links";
+
   if (path === "/mcp" || path === "/mcp/") {
+    if (linksOnly) return error(403, "This sign-in can only change the link-in-bio page.");
     const agent = who ?? (await oauthIdentity(request, env));
     if (!agent)
       return new Response(JSON.stringify({ jsonrpc: "2.0", id: null, error: { code: -32001, message: "Unauthorized. Connect through OAuth, or send the editor password as a bearer token." } }), {
@@ -90,6 +95,7 @@ async function route(request: Request, env: Env, url: URL, path: string): Promis
 
   if (path === "/preview" || path.startsWith("/preview/")) {
     if (!who) return Response.redirect(new URL("/admin/login", url).toString(), 302);
+    if (linksOnly) return Response.redirect(new URL("/admin/links", url).toString(), 302);
     // A past version (the sign-in that covers /preview covers these too).
     if (path.startsWith("/preview/_version/")) return historyPage(env, url);
     if (path === "/preview/_live" || path.startsWith("/preview/_live/")) return livePage(env, url);
@@ -101,6 +107,7 @@ async function route(request: Request, env: Env, url: URL, path: string): Promis
     // The home-screen app's manifest, icons and service worker carry no content, so they load without the editor sign-in.
     if (PWA_FILES.test(path)) return env.ASSETS.fetch(request);
     if (!who) return Response.redirect(new URL("/admin/login", url).toString(), 302);
+    if (linksOnly && !/\.[a-z0-9]+$/i.test(path) && path !== "/admin/links" && path !== "/admin/links/") return Response.redirect(new URL("/admin/links", url).toString(), 302);
     // The editor is a single-page app: every /admin route gets its shell.
     const isAsset = /\.[a-z0-9]+$/i.test(path);
     const res = await env.ASSETS.fetch(isAsset ? request : new Request(new URL("/admin/", url), request));
@@ -146,6 +153,8 @@ async function demo(request: Request, env: Env, url: URL, rest: string): Promise
     return editorApi(new Request(u, request), denv, u, { via: "session", who: "demo" });
   }
   if (rest.startsWith("/api/")) return error(404, "Not in the demo.");
+  // The demo's sample staff cards, public so they can be shared (worker/cards.ts).
+  if (rest.startsWith("/card/")) return (await demoCard(denv, url, rest)) ?? new Response("Not found", { status: 404 });
   if (rest === "/preview" || rest.startsWith("/preview/")) {
     if (rest.startsWith("/preview/_version/")) return html("<!doctype html><meta charset=utf-8><title>Not in the demo</title><p style='font:16px system-ui;padding:40px'>Past versions are off in the demo.</p>", 404);
     const u = at(rest);
