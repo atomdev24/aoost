@@ -1,6 +1,6 @@
 import type { Role } from "../model/roles";
 import type { Identity } from "./auth";
-import type { LinksPub, SeparateKind } from "./draft-store";
+import type { LinksDraft, LinksPub, SeparateKind } from "./draft-store";
 import { draftStub, type Env } from "./env";
 import { error, json, readJson } from "./http";
 import { publishToGitHub } from "./publish";
@@ -69,13 +69,23 @@ export function separateDoc<D>(cfg: SeparateDoc<D>) {
 
   async function state(env: Env) {
     const store = draftStub(env);
-    const [{ draft }, l] = await Promise.all([store.sepGet(cfg.kind), live(env)]);
+    // Read the draft and what was last published from here before live() can clear the latter.
+    const { draft: saved, pub: lastPub } = await store.sepGet(cfg.kind);
+    const l = await live(env);
     const liveDoc = parse(l.text);
+    // A draft with no edits of its own (the copy it started from, or what was published from it)
+    // gives way when the live file has moved on, e.g. a commit made outside the editor.
+    let draft = saved;
+    if (saved && l.text !== null && saved.text !== l.text && unedited(saved, lastPub)) {
+      // Kept, so it stays settled once what was last published from here is forgotten.
+      await store.sepPut(cfg.kind, l.text, saved.version, saved.by, l.text);
+      draft = null;
+    }
     const doc = parse(draft?.text ?? null) ?? liveDoc ?? (await cfg.starter(env));
     const docText = cfg.toFile(doc);
     return {
       doc,
-      version: draft?.version ?? 0,
+      version: draft ? draft.version : (await store.sepGet(cfg.kind)).draft?.version ?? 0,
       live: liveDoc,
       unpublished: l.text === null ? true : docText !== cfg.toFile(liveDoc ?? doc),
       publishedAt: l.pub?.at ?? null,
@@ -83,9 +93,14 @@ export function separateDoc<D>(cfg: SeparateDoc<D>) {
       savedAt: draft?.at ?? null,
       savedBy: draft?.by ?? null,
       liveText: l.text,
+      /** The live copy this draft was made from, when known (older drafts don't say). */
+      draftBase: draft ? draft.base : undefined,
     };
   }
 
+  const unedited = (d: LinksDraft, pub: LinksPub | null) => (d.base !== undefined ? d.text === d.base : !!pub && d.text === pub.text);
+
+  const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
   const name = (who: Identity) => (who.who.includes("@") ? who.who.split("@")[0]!.slice(0, 40) : who.who.slice(0, 40) || "Someone");
 
   async function api(request: Request, env: Env, url: URL, who: Identity, opts: { role: Role; publishLocked: () => Response | null }): Promise<Response> {
@@ -102,7 +117,7 @@ export function separateDoc<D>(cfg: SeparateDoc<D>) {
         if (!body || typeof body.version !== "number") return error(400, "Expected { doc, version } as JSON.");
         const parsed = cfg.validate(body.doc);
         if (!parsed.ok) return error(422, parsed.issues[0]?.message ?? "That doesn't fit.", { issues: parsed.issues });
-        const result = await store.sepPut(cfg.kind, cfg.toFile(parsed.doc), body.version, name(who));
+        const result = await store.sepPut(cfg.kind, cfg.toFile(parsed.doc), body.version, name(who), (await state(env)).liveText);
         if (!result.ok) {
           return error(409, `${result.draft.by} changed ${cfg.what} a moment ago. Their version is loaded; make your change again.`, { doc: parse(result.draft.text), version: result.draft.version });
         }
@@ -112,7 +127,7 @@ export function separateDoc<D>(cfg: SeparateDoc<D>) {
       case `POST ${base}/discard`: {
         const s = await state(env);
         if (!s.live) return error(409, "Nothing is live yet, so there's nothing to go back to.");
-        const result = await store.sepPut(cfg.kind, cfg.toFile(s.live), s.version, name(who));
+        const result = await store.sepPut(cfg.kind, cfg.toFile(s.live), s.version, name(who), s.liveText);
         if (!result.ok) return error(409, `Someone changed ${cfg.what} a moment ago. Reload and try again.`);
         return json({ ok: true, doc: s.live, version: result.version, unpublished: false });
       }
@@ -126,6 +141,11 @@ export function separateDoc<D>(cfg: SeparateDoc<D>) {
         const locked = opts.publishLocked();
         if (locked) return locked;
         const s = await state(env);
+        // The draft was started from a live copy that has since changed elsewhere: publishing it
+        // would quietly undo that change.
+        if (s.draftBase !== undefined && s.draftBase !== s.liveText) {
+          return error(409, `${cap(cfg.what)} changed somewhere else since this draft was started. Use Discard to load the live copy, then make your change again.`);
+        }
         const text = cfg.toFile(s.doc);
         // Only this one file: the rest of the site (and its draft) is left exactly as it is.
         const result = await publishToGitHub(

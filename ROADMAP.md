@@ -78,6 +78,10 @@ Next: rewrite them in small batches; the Thursday night audit lists what's left.
 - `/card/<name>`: a digital business card per person with Save contact (with photo), call,
   WhatsApp, email, QR code and Write to NFC tag (Chrome on Android). Edited from the rail's Cards
   button or /admin/cards; own file and own publish. See EDITOR-STAFF-CARDS.md.
+- The Aerobotics team's 27 cards from the business-card sheet, in ten languages (English, Spanish,
+  Portuguese, French, Italian, German, Polish, Turkish, Arabic right to left, Traditional Chinese
+  for Hong Kong). Past three languages the switch is a menu. Next: photos from Drive (the Gemini
+  signature gem), second phone numbers.
 
 ## Done (15 Dec 2026): link in bio
 - `/links`, edited from the CMS (rail → Links) and at `/admin/links` by a "Link in bio" role that

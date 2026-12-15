@@ -65,6 +65,8 @@ test("the CMS rail opens the Cards sheet, Esc closes it", async ({ page }) => {
   await page.goto("/admin/");
   await page.getByRole("button", { name: "Staff cards" }).click();
   await expect(page.getByRole("dialog", { name: "Staff cards" })).toBeVisible();
+  // Wait for the cards to load (the board behind is still settling before that).
+  await expect(page.getByRole("button", { name: "+ Person" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog", { name: "Staff cards" })).toBeHidden();
 });
@@ -87,4 +89,44 @@ test("the demo has a shareable Aerobotics sample card, with its contact file", a
   const vcf = await request.get("/demo/card/aerobotics.vcf");
   expect(await vcf.text()).toContain("FN:Aerobotics");
   expect((await request.get("/demo/card/nobody")).status()).toBe(404);
+});
+
+test("Write to NFC sticker is in the editor only, never on the public card", async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as unknown as { NDEFReader: unknown }).NDEFReader = class {
+      write() {
+        return Promise.reject(Object.assign(new Error("no"), { name: "NotSupportedError" }));
+      }
+    };
+  });
+  await page.goto("/demo/card/aerobotics");
+  await page.click(".cd-share summary");
+  await expect(page.getByText("NFC")).toHaveCount(0);
+  await signIn(page, password!);
+  await startFresh(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/admin/cards");
+  await page.getByRole("button", { name: "+ Person" }).click();
+  // Not live yet: the button waits for Publish.
+  await expect(page.getByRole("button", { name: "Write to NFC sticker" })).toBeDisabled();
+});
+
+test("the demo card switches between English and Spanish, and remembers it", async ({ page }) => {
+  await page.goto("/demo/card/aerobotics");
+  await expect(page.getByRole("link", { name: /Save contact/ })).toBeVisible();
+  await page.getByRole("button", { name: "ES" }).click();
+  await expect(page.getByRole("link", { name: /Guardar contacto/ })).toBeVisible();
+  await expect(page.getByText("Tecnología líder en previsión de cosecha")).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("link", { name: /Guardar contacto/ })).toBeVisible();
+  await page.goto("/demo/card/aerobotics?lang=en");
+  await expect(page.getByRole("link", { name: /Save contact/ })).toBeVisible();
+});
+
+test("a Spanish phone opens the card in Spanish", async ({ browser }) => {
+  const ctx = await browser.newContext({ locale: "es-ES" });
+  const page = await ctx.newPage();
+  await page.goto("/demo/card/aerobotics");
+  await expect(page.getByRole("link", { name: /Guardar contacto/ })).toBeVisible();
+  await ctx.close();
 });

@@ -8,6 +8,8 @@ import { CARDS_LOOK, type CardsDoc } from "../model/cards";
 export const DEMO_CARDS: CardsDoc = {
   look: { ...CARDS_LOOK },
   company: "Aerobotics",
+  // English and Spanish, with the switch (the visitor's phone language picks the first one shown).
+  languages: ["en", "es"],
   logo: "/art/tpl_aero_logo.svg",
   people: [
     {
@@ -21,6 +23,7 @@ export const DEMO_CARDS: CardsDoc = {
       linkedin: "https://www.linkedin.com/company/aerobotics",
       avatar: "/art/tpl_aero_mark.svg",
       avatarShape: "plain",
+      translations: { es: { role: "Tecnología líder en previsión de cosecha", note: "Información árbol por árbol para productores de fruta, con escaneos de dron y móvil." } },
     },
   ],
 };

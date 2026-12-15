@@ -44,6 +44,8 @@ export const Person = z.object({
   avatarFrame: PictureFrame.optional(),
   /** circle (default) or plain: the picture as it is, no circle, for a company logo. */
   avatarShape: z.enum(["circle", "plain"]).optional(),
+  /** The job title and line in the card's other languages: { es: { role, note } }. */
+  translations: z.record(z.string(), z.object({ role: z.string().max(80).optional(), note: z.string().max(200).optional() })).optional(),
   /** Hidden cards aren't built (their address answers "not found"). */
   hidden: z.boolean().optional(),
 });
@@ -56,9 +58,33 @@ export const CardsDoc = z.object({
   company: z.string().max(80).optional(),
   /** The company logo, small at the bottom of every card. */
   logo: Picture.optional(),
+  /**
+   * The card's languages, main one first (Alex, 15 Dec 2026: a language switch). With more than one,
+   * the card shows a language menu that starts in the visitor's phone language. Default English.
+   */
+  languages: z.array(z.enum(["en", "es", "pt", "fr", "it", "de", "pl", "tr", "ar", "zh", "af"])).min(1).max(11).optional(),
   people: z.array(Person).max(200),
 });
 export type CardsDoc = z.infer<typeof CardsDoc>;
+
+/** Every language a card can be in (Alex, 15 Dec 2026: all the trade-show languages). zh is Traditional Chinese, for Hong Kong. */
+export const CARD_LANGUAGES = ["en", "es", "pt", "fr", "it", "de", "pl", "tr", "ar", "zh", "af"] as const;
+export type CardLanguage = (typeof CARD_LANGUAGES)[number];
+export const LANGUAGE_NAME: Record<CardLanguage, string> = { en: "English", es: "Spanish", pt: "Portuguese", fr: "French", it: "Italian", de: "German", pl: "Polish", tr: "Turkish", ar: "Arabic", zh: "Chinese", af: "Afrikaans" };
+/** Each language's name in itself, for the card's language menu. */
+export const LANGUAGE_OWN_NAME: Record<CardLanguage, string> = { en: "English", es: "Español", pt: "Português", fr: "Français", it: "Italiano", de: "Deutsch", pl: "Polski", tr: "Türkçe", ar: "العربية", zh: "中文", af: "Afrikaans" };
+/** Languages written right to left. */
+export const RTL_LANGUAGES: readonly CardLanguage[] = ["ar"];
+/** The lang attribute for a card language (zh on the cards is Traditional, as in Hong Kong). */
+export const langTag = (l: CardLanguage) => (l === "zh" ? "zh-Hant" : l);
+export const languagesOf = (doc: CardsDoc): CardLanguage[] => (doc.languages?.length ? doc.languages : ["en"]);
+
+/** A person's job title and line in one of the card's languages (the main one, or a translation; blank falls back to the main). */
+export function textIn(doc: CardsDoc, p: Person, lang: CardLanguage): { role?: string; note?: string } {
+  if (lang === languagesOf(doc)[0]) return { role: p.role, note: p.note };
+  const t = p.translations?.[lang];
+  return { role: t?.role || p.role, note: t?.note || p.note };
+}
 
 export type CardsIssue = { path: string; message: string };
 
@@ -67,6 +93,8 @@ export function validateCards(input: unknown): { ok: true; doc: CardsDoc } | { o
   if (!parsed.success) return { ok: false, issues: parsed.error.issues.slice(0, 20).map((i) => ({ path: i.path.join("."), message: i.message })) };
   const ids = new Set<string>();
   const slugs = new Set<string>();
+  const langs = parsed.data.languages ?? [];
+  if (new Set(langs).size !== langs.length) return { ok: false, issues: [{ path: "languages", message: "A language is listed twice." }] };
   for (const p of parsed.data.people) {
     if (ids.has(p.id)) return { ok: false, issues: [{ path: "people", message: `Two cards share the id ${p.id}.` }] };
     if (slugs.has(p.slug)) return { ok: false, issues: [{ path: `people.${p.id}.slug`, message: `Two cards use the address /card/${p.slug}.` }] };

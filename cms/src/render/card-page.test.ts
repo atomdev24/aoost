@@ -15,7 +15,7 @@ describe("card page", () => {
     expect(html).toContain("Alex &lt;O&gt;");
     expect(html).not.toContain("Alex <O>");
     expect(html).toContain('<meta name="robots" content="noindex">');
-    expect(html).toContain("Write to NFC tag");
+    expect(html).not.toContain("NFC tag");
     expect(html).toContain('data-url="https://example.com/card/alex"');
   });
 
@@ -60,5 +60,57 @@ describe("cards under a base path (the demo's samples)", () => {
 
   it("draws a logo as it is (no circle)", () => {
     expect(renderCardPage(doc, { ...alex, avatar: "/art/mark.svg", avatarShape: "plain" })).toContain('class="lb-avatar is-plain"');
+  });
+});
+
+describe("two languages (the switch)", () => {
+  const two: CardsDoc = { ...doc, languages: ["en", "es"], people: [{ ...alex, role: "Head of Sales", translations: { es: { role: "Director de Ventas" } } }] };
+  const p2 = two.people[0]!;
+
+  it("has a switch, both languages' words, and starts in the main one", () => {
+    const html = renderCardPage(two, p2, { origin: "https://example.com" });
+    expect(html).toContain('<html lang="en" data-lang="en">');
+    expect(html).toContain('data-set="es"');
+    expect(html).toContain('<span data-l="es" lang="es">Guardar contacto</span>');
+    expect(html).toContain('<span data-l="es" lang="es">Director de Ventas · Aerobotics</span>');
+    expect(html).toContain('html[data-lang="es"] [data-l]:not([data-l="es"])');
+    expect(html).toContain("navigator.languages");
+  });
+
+  it("falls back to the main job title when a translation is blank", () => {
+    const html = renderCardPage({ ...two, people: [{ ...p2, translations: undefined }] }, { ...p2, translations: undefined });
+    expect(html).toContain('<span data-l="es" lang="es">Head of Sales · Aerobotics</span>');
+  });
+
+  it("the editor's preview can show the second language", () => {
+    expect(renderCardPage(two, p2, { preview: true, lang: "es" })).toContain('<html lang="es" data-lang="es">');
+  });
+
+  it("one language: plain words, no switch", () => {
+    const html = renderCardPage(doc, alex);
+    expect(html).not.toContain(`class="cd-langs"`);
+    expect(html).not.toContain("data-l=");
+  });
+});
+
+describe("many languages (the menu)", () => {
+  const all: CardsDoc = { ...doc, languages: ["en", "es", "pt", "fr", "it", "de", "pl", "tr", "ar", "zh"], people: [{ ...alex, role: "Business Development Manager: Turkey", phone: "+90 541 807 08 30", translations: { tr: { role: "İş Geliştirme Müdürü: Türkiye" }, ar: { role: "مدير تطوير الأعمال: تركيا" } } }] };
+  const p = all.people[0]!;
+
+  it("past three languages, a menu with each language in its own words", () => {
+    const html = renderCardPage(all, p, { origin: "https://example.com" });
+    expect(html).toContain('<select id="cd-lang"');
+    expect(html).toContain('<option value="tr" lang="tr">Türkçe</option>');
+    expect(html).toContain('<option value="zh" lang="zh-Hant">中文</option>');
+    expect(html).not.toContain('data-set="es"');
+    expect(html).toContain('<span data-l="tr" lang="tr">İş Geliştirme Müdürü: Türkiye · Aerobotics</span>');
+    expect(html).toContain('<span data-l="zh" lang="zh-Hant">儲存聯絡人</span>');
+  });
+
+  it("Arabic reads right to left, with numbers still left to right", () => {
+    const html = renderCardPage(all, p, { preview: true, lang: "ar" });
+    expect(html).toContain('<html lang="ar" data-lang="ar" dir="rtl">');
+    expect(html).toContain('<span data-l="ar" lang="ar" dir="rtl">حفظ جهة الاتصال</span>');
+    expect(html).toContain('<bdi dir="ltr">+90 541 807 08 30</bdi>');
   });
 });

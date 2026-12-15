@@ -15,8 +15,11 @@ First of the event tools (EVENTS-AND-MARKETING-TOOLS.md).
   website, the address (`/card/<slug>`, follows the name until edited), hidden.
 - *The page.* render/card-page.ts, one static file per person at `/card/<slug>` drawn with link in
   bio's stylesheet: Save contact (filled), Call, WhatsApp, Email, LinkedIn, Website, then "Share
-  this card": the QR code, the phone's share sheet (or copy the link), and **Write to NFC tag**
-  (Web NFC: Chrome on Android only, so the button only shows there). `noindex`: cards carry phone
+  this card": the QR code and the phone's share sheet (or copy the link).
+- *NFC stickers, editors only* (Alex, 15 Dec: "reserved for myself"). **Write to NFC sticker** is in
+  the signed-in editor's QR card (editor/cards/nfc.ts, Web NFC: Chrome on Android), not on the
+  public card. A phone can't be tapped to another phone from a website (no card emulation in Web
+  NFC), so the way to share by tap is a sticker on the back of the phone case. `noindex`: cards carry phone
   numbers.
 - *Save contact.* `/card/<slug>.vcf` (vCard 3.0, built with the page) works without script. With
   script, the page draws the photo into a 320 px JPEG and adds it to the contact before the
@@ -29,6 +32,20 @@ First of the event tools (EVENTS-AND-MARKETING-TOOLS.md).
   look), and the phone preview. A half-typed phone number, email or address stays in its field
   (marked) and isn't saved until it fits, so the rest keeps saving. Editors and up; there's no
   separate role yet.
+- *Two languages* (Alex picked the switch, 15 Dec 2026). Every card → Main language and Second
+  language (en, es, pt, fr, de, it, af). Each person gets "In <language>" job title and line
+  (blank falls back to the main one). The card shows an EN | ES switch; every word on it (job title,
+  line, buttons) is in the page for each language and CSS shows the chosen one, so switching is
+  instant and works in Instagram's browser. It starts in a language chosen before on that phone,
+  then `?lang=`, then the phone's languages, then the main one. The contact file stays in the
+  main language. Button words: render/card-labels.ts.
+- *Many languages* (Alex, 15 Dec 2026, for Fruit Logistica Berlin and Hong Kong and Fruit
+  Attraction). Every card → Main language, then "Also in" checkboxes: en, es, pt, fr, it, de, pl,
+  tr, ar, zh (Traditional, `zh-Hant`), af. Up to three shows the EN | ES buttons; more shows a
+  native menu with each language in its own words (Türkçe, العربية, 中文). Arabic sets `dir=rtl`;
+  phone numbers and emails sit in `<bdi dir="ltr">`. Per person, the translations fold into one
+  "Translations" section. The team's cards came from the business-card sheet (job title plus
+  region where the sheet's title ended in ":"; its own Turkish title for Volkan kept).
 - *A shareable sample.* The demo editor's cards (demo/cards.ts: the Aerobotics account) are served
   publicly at `/demo/card/<slug>`, from whatever the demo last pretend-published, so a mock can be
   shared without touching the real site. The nightly reset puts it back.
