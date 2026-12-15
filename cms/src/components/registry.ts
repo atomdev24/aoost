@@ -23,26 +23,39 @@ import { Shape } from "./Shape/Shape";
 import { Spacer } from "./Spacer/Spacer";
 import { SpotifyEmbed } from "./SpotifyEmbed/SpotifyEmbed";
 import { Text } from "./Text/Text";
-import { TrueFruitSeason } from "./TrueFruitSeason/TrueFruitSeason";
 import { Video } from "./Video/Video";
-import { AoostHero } from "./aoost/AoostHero/AoostHero";
-import { AoostProjects } from "./aoost/AoostProjects/AoostProjects";
-import { AoostViewer } from "./aoost/AoostViewer/AoostViewer";
-import { AoostJournals } from "./aoost/AoostJournals/AoostJournals";
-import { AoostTools } from "./aoost/AoostTools/AoostTools";
-import { AoostPlaylistBand } from "./aoost/AoostPlaylistBand/AoostPlaylistBand";
-import { AoostDrawingWall } from "./aoost/AoostDrawingWall/AoostDrawingWall";
-import { AoostRodeo } from "./aoost/AoostRodeo/AoostRodeo";
-import { AoostFooter } from "./aoost/AoostFooter/AoostFooter";
-import { AoostAbout } from "./aoost/AoostAbout/AoostAbout";
-import { aeroboticsComponents } from "./aerobotics";
+import { bundledPacks } from "./bundled-packs";
 import type { ComponentDef } from "./types";
 
-/** Every component the renderer and the editor know about. Add new ones here (and in fields.ts). */
+/**
+ * Every component the renderer and the editor know about. Add new ones here (and in fields.ts), or to
+ * a pack (pack-types.ts). The packs are all here on the Worker and in tests; the editor adds the
+ * ones the open site needs as they load (registerComponents, from src/editor/packs.ts).
+ */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const components: ComponentDef<any>[] = [Text, Image, Video, Audio, Button, Shape, Spacer, Divider, GalleryGrid, Embed, PageSnapshot, SpotifyEmbed, Code, Lottie, Model3D, FileDownload, FruitReading, Cards, DiaryList, PlaylistCard, Footer, TrueFruitSeason, HubSpotForm, PostBody, PostList, Global, AoostHero, AoostProjects, AoostViewer, AoostJournals, AoostTools, AoostPlaylistBand, AoostDrawingWall, AoostRodeo, AoostFooter, AoostAbout, ...aeroboticsComponents];
+export const components: ComponentDef<any>[] = [Text, Image, Video, Audio, Button, Shape, Spacer, Divider, GalleryGrid, Embed, PageSnapshot, SpotifyEmbed, Code, Lottie, Model3D, FileDownload, FruitReading, Cards, DiaryList, PlaylistCard, Footer, HubSpotForm, PostBody, PostList, Global, ...bundledPacks];
 
 export const componentMap = new Map(components.map((c) => [c.type, c]));
 for (const c of components) registerContentSchema(c.type, c.schema);
 
 export const getComponent = (type: string) => componentMap.get(type);
+
+const added = new Set<() => void>();
+/** Called after registerComponents adds blocks (the editor rebuilds its block lists then). */
+export function onComponentsAdded(fn: () => void): () => void {
+  added.add(fn);
+  return () => added.delete(fn);
+}
+
+/** Adds a pack's blocks once it has loaded. Blocks already known are skipped. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function registerComponents(defs: ComponentDef<any>[]) {
+  const fresh = defs.filter((d) => !componentMap.has(d.type));
+  if (!fresh.length) return;
+  for (const d of fresh) {
+    components.push(d);
+    componentMap.set(d.type, d);
+    registerContentSchema(d.type, d.schema);
+  }
+  for (const fn of added) fn();
+}

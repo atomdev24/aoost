@@ -8,6 +8,10 @@ import { Modal } from "../ui/kit";
 import * as act from "./actions";
 import { closeCollections, openCollections, useCollectionsOpen } from "./collections-open";
 import { EXAMPLES } from "./examples";
+import { loadPack } from "../packs";
+
+/** The examples are built from the Aerobotics blocks, which the real editor loads only when needed. */
+const withExampleBlocks = (fn: () => void) => void loadPack("aerobotics").then(fn, fn);
 import "./collections.css";
 
 /**
@@ -20,6 +24,8 @@ export function CollectionsView() {
   const collections = useEditor((s) => s.site.cms);
   const active = collections.find((c) => c.id === open?.collectionId) ?? collections[0] ?? null;
   const [adding, setAdding] = useState(false);
+  // The examples use the Aerobotics blocks: fetch them while the view is open (src/editor/packs.ts).
+  useEffect(() => void loadPack("aerobotics").catch(() => undefined), []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -73,7 +79,7 @@ function Empty({ onBlank }: { onBlank: () => void }) {
       <p>A collection is a list of entries, like success stories or events. Each live entry becomes its own page, made from one page design you build on the canvas.</p>
       <div className="ed-cms-starts">
         {EXAMPLES.map((e) => (
-          <button key={e.id} type="button" className="ed-cms-start" onClick={() => openCollections(act.newExample(e.id), null)}>
+          <button key={e.id} type="button" className="ed-cms-start" onClick={() => withExampleBlocks(() => openCollections(act.newExample(e.id), null))}>
             <strong>Start with {e.name}</strong>
             <small>{e.hint}</small>
           </button>
@@ -110,7 +116,7 @@ function NewCollection({ onClose }: { onClose: () => void }) {
         <div className="ed-cms-actions">
           <span className="ed-cms-spacer" />
           {EXAMPLES.map((e) => (
-            <button key={e.id} type="button" className="ed-btn ed-btn-ghost" onClick={() => (openCollections(act.newExample(e.id), null), onClose())}>
+            <button key={e.id} type="button" className="ed-btn ed-btn-ghost" onClick={() => withExampleBlocks(() => (openCollections(act.newExample(e.id), null), onClose()))}>
               Use the {e.name} example
             </button>
           ))}

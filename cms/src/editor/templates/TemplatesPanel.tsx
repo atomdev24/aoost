@@ -3,8 +3,13 @@ import { staticVariant } from "../../render/media";
 import { currentPage, setPage, useEditor } from "../store";
 import { openDesigns } from "./designs-open";
 import { SITE_TEMPLATES } from "./site-templates";
+import { loadAllPacks } from "../packs";
+
 import { designsFor, newPageFrom, removeDesign, tryOnPage } from "./templates";
 import "./templates.css";
+
+// Templates and briefs can use any site's blocks: have them all ready by the time one is picked.
+void loadAllPacks().catch(() => undefined);
 
 /**
  * Templates (the demo's left rail): ready-made page designs. Start a page from

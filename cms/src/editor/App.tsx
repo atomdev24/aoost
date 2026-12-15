@@ -5,7 +5,8 @@ import { Editor } from "./Editor";
 import { capturePreview } from "./screenshot";
 import { noteVersion, onServerMessage, startSync } from "./socket";
 import { startProblemLog } from "./problems";
-import { flush, getState, initStore, setOnSaved } from "./store";
+import { flush, getState, initStore, setOnSaved, subscribe } from "./store";
+import { loadPack, loadPacksFor, sitePacks, warmOtherPacks, watchPacks } from "./packs";
 import { startSyncNotices } from "./workspace/sync";
 
 /** The phone quick editor (?quick) is its own screen: it loads only when asked for. */
@@ -23,6 +24,9 @@ const linksOnly = /^\/admin\/links\/?$/.test(location.pathname);
 /** /admin/cards: the staff cards editor on its own (EDITOR-STAFF-CARDS.md). */
 const CardsApp = lazy(() => import("./cards/CardsApp").then((m) => ({ default: m.CardsApp })));
 const cardsOnly = /^\/admin\/cards\/?$/.test(location.pathname);
+
+// The open site's block pack downloads alongside the draft, not after it (src/editor/packs.ts).
+if (!linksOnly && !cardsOnly) for (const id of sitePacks()) void loadPack(id).catch(() => undefined);
 
 export function App() {
   if (linksOnly)
@@ -46,12 +50,15 @@ function SiteEditor() {
 
   useEffect(() => {
     Promise.all([api.site(), api.state()])
-      .then(([{ site }, state]) => {
+      .then(([{ site }, state]) => loadPacksFor(site).then(() => [site, state] as const))
+      .then(([site, state]) => {
         performance.mark("aoost:draft");
         initStore(site, state.dirty);
         setOnSaved(noteVersion);
         startSync();
         startProblemLog();
+        watchPacks(subscribe, () => getState().site);
+        warmOtherPacks();
         // aoostDiag in the console, for Claude and bug reports (EDITOR-DIAGNOSTICS.md); loaded after the editor.
         void import("./diag/diag").then((m) => m.exposeDiag());
         startSyncNotices(state.sync);

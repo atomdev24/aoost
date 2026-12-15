@@ -1,5 +1,5 @@
 import { showTip } from "../tips/tips";
-import { components, getComponent } from "../../components/registry";
+import { components, getComponent, onComponentsAdded } from "../../components/registry";
 import { addNode, addSection, createNode, createSection, locate, sectionForBlock } from "../../model/page-ops";
 import type { Node, Page, Section, Style } from "../../schema";
 import { blockDefault, blockFromSaved } from "../../model/saved-blocks";
@@ -43,11 +43,13 @@ function place(type: string, category: string): Pick<Entry, "chip" | "group"> {
 /** Each site sees its own pack under Brand: the demo (the Aerobotics site) the Aerobotics blocks, the real editor the aoost ones. */
 const OTHER_PACK = DEMO ? "aoost" : "aerobotics";
 
-/** Every block that can be added (sections first). */
-export const CATALOG: Entry[] = [
+const buildCatalog = (): Entry[] => [
   ...SECTIONS,
   ...components.filter((c) => c.type !== "FruitReading" && c.category !== OTHER_PACK).map((c) => ({ type: c.type, label: short(c.label), hint: c.label, ...place(c.type, c.category) })),
 ];
+/** Every block that can be added (sections first). Refilled when a block pack loads (src/editor/packs.ts). */
+export const CATALOG: Entry[] = buildCatalog();
+onComponentsAdded(() => CATALOG.splice(0, CATALOG.length, ...buildCatalog()));
 
 export const entryFor = (type: string) => CATALOG.find((e) => e.type === type);
 
