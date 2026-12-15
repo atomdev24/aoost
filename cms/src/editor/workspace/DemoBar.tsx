@@ -10,12 +10,21 @@ import { InDock } from "./Dock";
 export function DemoBar() {
   const [open, setOpen] = useState(false);
   const [resetEvery, setResetEvery] = useState("nightly");
+  const [room, setRoom] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
   useEffect(() => {
     fetch("/api/session")
-      .then((r) => r.json() as Promise<{ reset?: string }>)
-      .then((r) => r.reset && setResetEvery(r.reset))
+      .then((r) => r.json() as Promise<{ reset?: string; room?: string }>)
+      .then((r) => {
+        if (r.reset) setResetEvery(r.reset);
+        if (r.room) setRoom(r.room);
+      })
       .catch(() => {});
   }, []);
+  const roomLink = room ? `${location.origin}/demo/?room=${room}` : "";
+  const copyLink = () => {
+    void navigator.clipboard?.writeText(roomLink).then(() => setCopied(true));
+  };
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
   const box = useRef<HTMLDivElement>(null);
@@ -42,7 +51,7 @@ export function DemoBar() {
     try {
       const res = await fetch("/api/editor/demo/reset", { method: "POST", credentials: "same-origin" });
       if (!res.ok) throw new Error();
-      setNote("The demo is back to its sample site.");
+      setNote(room && room !== "shared" ? "Your copy is back to the sample site." : "The demo is back to its sample site.");
     } catch {
       setNote("Couldn't reset the demo. Try again in a moment.");
     } finally {
@@ -72,6 +81,16 @@ export function DemoBar() {
         <div className="ed-demo-card" role="dialog" aria-label="About this demo">
           <h2>This is a demo editor</h2>
           <p>Everything else works on a sample site, so try it freely. Nothing here touches a real website.</p>
+          {room && room !== "shared" ? (
+            <p className="ed-demo-room">
+              This is your own copy: nobody else sees your changes. To edit it together, send this link:{" "}
+              <button type="button" className="ed-linkbtn" onClick={copyLink}>
+                {copied ? "Link copied" : "Copy link"}
+              </button>
+            </p>
+          ) : room === "shared" ? (
+            <p className="ed-demo-room">This is the shared demo: everyone with this link edits the same copy.</p>
+          ) : null}
           <ul className="ed-demo-limits">
             {Object.values(DEMO_LIMITS).map((l) => (
               <li key={l.title}>
