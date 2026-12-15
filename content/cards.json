@@ -1,0 +1,25 @@
+{
+  "look": {
+    "theme": "classic",
+    "mat": "light",
+    "accent": "blue",
+    "font": "nunito-sans",
+    "button": "#2658CB",
+    "background": "#FFFFFF",
+    "corners": "pill"
+  },
+  "company": "Aerobotics",
+  "logo": "/media/2026/aerobotics-logo-trademarked-navy-blue-02-01-1-eioq.png",
+  "people": [
+    {
+      "id": "pkvy83",
+      "slug": "john",
+      "name": "John Smith",
+      "role": "Business Development manager",
+      "phone": "+27835990278",
+      "email": "john.smith@aerobotics.com",
+      "website": "https://www.aerobotics.com",
+      "avatar": "/media/2026/0-john-smith-5iv9.png"
+    }
+  ]
+}
