@@ -15,7 +15,7 @@ const withPage = (site: Site, children: ReturnType<typeof createNode>[], extra: 
 
 describe("health checks", () => {
   it("lists live pages and outside links once each", () => {
-    const site = withPage(demoSite, [createNode("Text", { id: "t", content: { text: "See [a](https://a.example/x) and [a again](https://a.example/x)" } })]);
+    const site = withPage(demoSite(), [createNode("Text", { id: "t", content: { text: "See [a](https://a.example/x) and [a again](https://a.example/x)" } })]);
     const links = { ...starterLinks("x", []), items: [{ id: "i", kind: "link" as const, title: "Shop", url: "https://shop.example" }, { id: "h", kind: "link" as const, title: "Off", url: "https://off.example", hidden: true }] };
     const t = healthTargets(site, links, "2026-12-15");
     expect(t.filter((x) => x.url === "https://a.example/x")).toHaveLength(1);
@@ -25,7 +25,7 @@ describe("health checks", () => {
   });
 
   it("skips campaign pages that ended on purpose", () => {
-    const site = withPage(demoSite, [], { kind: "campaign", unpublishAt: "2026-12-01" });
+    const site = withPage(demoSite(), [], { kind: "campaign", unpublishAt: "2026-12-01" });
     expect(healthTargets(site, null, "2026-12-15").some((x) => x.url === "/chk")).toBe(false);
   });
 
@@ -50,7 +50,7 @@ describe("health checks", () => {
   });
 
   it("finds links to campaign pages that have ended", () => {
-    const site = withPage(demoSite, [], { kind: "campaign", unpublishAt: "2026-12-01" });
+    const site = withPage(demoSite(), [], { kind: "campaign", unpublishAt: "2026-12-01" });
     const links = { ...starterLinks("x", []), items: [{ id: "i", kind: "link" as const, title: "Expo", url: "https://alexoostendurp.com/chk/" }, { id: "j", kind: "link" as const, title: "Expo old", url: "/chk", until: "2026-12-01" }] };
     expect(endedCampaignLinks(site, links, "2026-12-15", "https://alexoostendurp.com")).toEqual([{ from: "Link in bio: “Expo”", to: "/chk" }]);
     expect(endedCampaignLinks(site, links, "2026-11-30", "https://alexoostendurp.com")).toEqual([]);
