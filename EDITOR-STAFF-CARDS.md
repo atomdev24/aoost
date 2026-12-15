@@ -1,0 +1,45 @@
+# Staff cards
+
+**Goal.** A digital business card per person, for when there are no printed cards (Alex, 15 Dec
+2026): open by QR code, NFC tag or link, and save the person to your phone's contacts in one tap.
+First of the event tools (EVENTS-AND-MARKETING-TOOLS.md).
+
+**Choices**
+- *Its own document*, like link in bio: `content/cards.json` (model/cards.ts) with its own draft and
+  publish (worker/separate-doc.ts now serves both; worker/links.ts and worker/cards.ts configure
+  it). A site publish never touches it (`SEPARATE_FILES`).
+- *What it holds.* Every card: company, logo, look (the link-in-bio looks). New cards start clean:
+  white with solid buttons, the Aerobotics theme (Alex: "super clean, no grid"); the cutting mat
+  stays a choice under Style. Each person: photo (framed like link in bio), name, job title, company
+  if different, one line, phone, WhatsApp (on the phone number or another), email, LinkedIn,
+  website, the address (`/card/<slug>`, follows the name until edited), hidden.
+- *The page.* render/card-page.ts, one static file per person at `/card/<slug>` drawn with link in
+  bio's stylesheet: Save contact (filled), Call, WhatsApp, Email, LinkedIn, Website, then "Share
+  this card": the QR code, the phone's share sheet (or copy the link), and **Write to NFC tag**
+  (Web NFC: Chrome on Android only, so the button only shows there). `noindex`: cards carry phone
+  numbers.
+- *Save contact.* `/card/<slug>.vcf` (vCard 3.0, built with the page) works without script. With
+  script, the page draws the photo into a 320 px JPEG and adds it to the contact before the
+  download, so the contact gets the picture (uploads are WebP variants, which contact apps don't
+  read).
+- *QR codes* are drawn at build and in the editor (qrcode-generator, MIT). The editor downloads them
+  as PNG (1200 px, for print) or SVG.
+- *Editing.* One editor (editor/cards/), two doors: the rail's **Cards** button (⌘K "Staff cards")
+  and **/admin/cards**. People list, the person's card, QR code and link, Every card (company, logo,
+  look), and the phone preview. A half-typed phone number, email or address stays in its field
+  (marked) and isn't saved until it fits, so the rest keeps saving. Editors and up; there's no
+  separate role yet.
+- *A shareable sample.* The demo editor's cards (demo/cards.ts: the Aerobotics account) are served
+  publicly at `/demo/card/<slug>`, from whatever the demo last pretend-published, so a mock can be
+  shared without touching the real site. The nightly reset puts it back.
+- *Where the cards live.* On this site (alexoostendurp.com/card/…) until the Aerobotics site moves
+  into the editor; the engine goes with the site pack.
+
+**Checks.** `model/cards.test.ts` (validation, slugs, WhatsApp, vCard escaping and folding),
+`render/card-page.test.ts` (links, escaping, QR, build output, preview); browser
+`tests/staff-cards.spec.ts`: add a person, the address follows the name, a half-typed phone doesn't
+block saving, the preview, saved after reload, 390 px tabs with no sideways scroll, the rail sheet
+and Esc, the API refuses a taken address, publishing refused on a test server.
+
+**Next.** Link the Gemini signature gem to these details; per-event cards from the event page kit;
+click counts once short links exist.

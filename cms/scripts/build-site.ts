@@ -10,6 +10,8 @@ import { fileURLToPath } from "node:url";
 import { buildSite, outputPath } from "../src/render/build";
 import { renderLinksPage } from "../src/render/links-page";
 import { LINKS_FILE, LINKS_PATH, validateLinks } from "../src/model/links";
+import { buildCards } from "../src/render/card-page";
+import { CARDS_FILE, validateCards } from "../src/model/cards";
 import { STATIC_WIDTHS, staticVariant } from "../src/render/media";
 import { siteToFiles } from "../src/schema";
 import { loadSite } from "../src/schema/load-node";
@@ -41,6 +43,24 @@ if (existsSync(linksFile)) {
   writeFileSync(resolve(dist, "_links.json"), text);
   if (files[outputPath(LINKS_PATH)]) console.warn(`build-site: a page already uses ${LINKS_PATH}, so the link-in-bio page isn't built there.`);
   else writeFileSync(resolve(dist, outputPath(LINKS_PATH)), renderLinksPage(parsed.doc, { clarity: site.settings.analytics?.clarity, origin: cname ? `https://${cname}` : undefined, siteName: cname || site.settings.title }));
+}
+
+// Staff cards (/card/<slug> and /card/<slug>.vcf): their own file, published apart (EDITOR-STAFF-CARDS.md).
+const cardsFile = resolve(repo, CARDS_FILE);
+if (existsSync(cardsFile)) {
+  const text = readFileSync(cardsFile, "utf8");
+  const parsed = validateCards(JSON.parse(text));
+  if (!parsed.ok) throw new Error(`${CARDS_FILE} is invalid: ${JSON.stringify(parsed.issues)}`);
+  writeFileSync(resolve(dist, "_cards.json"), text);
+  for (const [path, body] of Object.entries(buildCards(parsed.doc, { clarity: site.settings.analytics?.clarity, origin: cname ? `https://${cname}` : undefined }))) {
+    const out = path.endsWith(".vcf") ? path.slice(1) : outputPath(path);
+    if (files[out]) {
+      console.warn(`build-site: a page already uses ${path}, so that card isn't built.`);
+      continue;
+    }
+    mkdirSync(dirname(resolve(dist, out)), { recursive: true });
+    writeFileSync(resolve(dist, out), body);
+  }
 }
 
 // The published content, for the draft store to start from and compare against (not publicly served).
