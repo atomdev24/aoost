@@ -9,3 +9,7 @@ export function clearLayout(W: number, aspects: number[], scales?: number[], pla
 /** A piece's saved spot on this screen size (CSS variables --px/--py written per size), or null. */
 export function placeOf(style: CSSStyleDeclaration): PiecePlace;
 export function pieceTransform(x: number, y: number, rot: number, s?: number): string;
+/** Extra px needed under the table so every fixture shows in full. */
+export function fixtureRoom(tableBottom: number, fixtureBottoms: number[]): number;
+/** Grows the table's box (a bottom margin on its wrapper) so every fixture shows in full. */
+export function fitFixtures(wrap: Element | null | undefined): void;
