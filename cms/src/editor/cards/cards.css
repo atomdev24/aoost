@@ -115,3 +115,22 @@
   align-items: flex-start;
   gap: 8px;
 }
+.cd-langs-field {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.cd-translation {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--ed-line);
+  border-radius: var(--ed-r-btn);
+}
+.cd-translation legend {
+  padding: 0 4px;
+  color: var(--ed-sub);
+  font-size: var(--ed-fs-label);
+}

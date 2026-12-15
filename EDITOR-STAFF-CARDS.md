@@ -32,6 +32,13 @@ First of the event tools (EVENTS-AND-MARKETING-TOOLS.md).
   look), and the phone preview. A half-typed phone number, email or address stays in its field
   (marked) and isn't saved until it fits, so the rest keeps saving. Editors and up; there's no
   separate role yet.
+- *Two languages* (Alex picked the switch, 15 Dec 2026). Every card → Main language and Second
+  language (en, es, pt, fr, de, it, af). Each person gets "In <language>" job title and line
+  (blank falls back to the main one). The card shows an EN | ES switch; every word on it (job title,
+  line, buttons) is in the page for each language and CSS shows the chosen one, so switching is
+  instant and works in Instagram's browser. It starts in a language chosen before on that phone,
+  then `?lang=`, then the phone's languages, then the main one. The contact file stays in the
+  main language. Button words: render/card-labels.ts.
 - *A shareable sample.* The demo editor's cards (demo/cards.ts: the Aerobotics account) are served
   publicly at `/demo/card/<slug>`, from whatever the demo last pretend-published, so a mock can be
   shared without touching the real site. The nightly reset puts it back.
