@@ -38,6 +38,8 @@ async function fingerprint(files: ContentFiles): Promise<string> {
 const FILE = "file:";
 /** Fingerprint of the deployed build at the moment we last published. */
 const PUB_BASE = "pubBase";
+/** When the site was last published from the editor (for the health check: did its deploy land?). */
+const PUB_AT = "pubAt";
 /** Snapshot of what was last published from here, until the next deploy catches up. */
 const PUB = "pub:";
 const PUBLISHED_URL = "https://assets.local/_published.json";
@@ -575,10 +577,21 @@ export class DraftStore extends DurableObject<Env> {
     await this.ctx.storage.put(Object.fromEntries(Object.entries(files).map(([path, body]) => [PUB + path, body])));
     const built = await this.built().catch(() => null);
     if (built) await this.ctx.storage.put(PUB_BASE, await fingerprint(built));
+    await this.ctx.storage.put(PUB_AT, Date.now());
     // What we just published is now the base: when its deploy lands there is nothing to merge.
     await this.setBase(files);
     this.broadcast({ type: "published", version: this.version });
     await this.note({ by: "", kind: "publish", text: "Published the site" });
+  }
+
+  /**
+   * When the last publish from the editor hasn't reached the live site yet, the time it was made;
+   * otherwise null. The snapshot stays until a deploy contains it (see published()).
+   */
+  async deployWaitingSince(): Promise<number | null> {
+    await this.published().catch(() => null); // drops the snapshot once its deploy has landed
+    const waiting = (await this.ctx.storage.list({ prefix: PUB, limit: 1 })).size > 0;
+    return waiting ? ((await this.ctx.storage.get<number>(PUB_AT)) ?? null) : null;
   }
 
   /** Ask an open editor to capture its preview (fallback for get_preview_screenshot). */

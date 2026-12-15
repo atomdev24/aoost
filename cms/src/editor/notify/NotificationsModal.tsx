@@ -28,6 +28,7 @@ export function NotificationsModal({ onClose }: { onClose: () => void }) {
   const [sub, setSub] = useState<PushSubscription | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [health, setHealth] = useState<string | null>(null);
 
   useEffect(() => {
     api.notifications().then(setData).catch((e: Error) => setNote(e.message));
@@ -116,6 +117,25 @@ export function NotificationsModal({ onClose }: { onClose: () => void }) {
               <span>
                 <b>Email</b>
                 <small>{data.email ? "On: alerts are emailed as set below." : "Not set up yet (BLOCKERS.md, email notifications)."}</small>
+              </span>
+            </div>
+            <div className="ed-ntf-row">
+              <span>
+                <b>Site health</b>
+                <small>{health ?? "Checked every night: pages, links out, deploys, ended campaigns."}</small>
+              </span>
+              <span className="ed-ntf-inline">
+                <Button
+                  disabled={busy}
+                  onClick={() =>
+                    void run(async () => {
+                      const r = await api.runHealth();
+                      setHealth(r.problems.length ? `${r.problems.length} to look at: ${r.problems.slice(0, 3).join(" · ")}${r.problems.length > 3 ? " …" : ""}` : "All fine just now. Outside links are tried in batches, so a full check takes a few runs.");
+                    })
+                  }
+                >
+                  Check now
+                </Button>
               </span>
             </div>
             {data.settings ? (
