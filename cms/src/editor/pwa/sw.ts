@@ -86,3 +86,43 @@ sw.addEventListener("fetch", (e) => {
   }
   e.respondWith(networkFirst(req, rule === "shell" ? SHELL : req));
 });
+
+/*
+ * Notifications from the automations (AUTOMATIONS.md). A push carries nothing: it only wakes this
+ * worker, which reads the newest notice from the inbox and shows it. If the inbox can't be read
+ * (signed out), a plain "something needs a look" still shows.
+ */
+type PushEvt = Event & { waitUntil(p: Promise<unknown>): void };
+type ClickEvt = Event & { notification: { data?: { url?: string }; close(): void }; waitUntil(p: Promise<unknown>): void };
+type Reg = { showNotification(title: string, opts: Record<string, unknown>): Promise<void> };
+type Clients = { matchAll(o: Record<string, unknown>): Promise<{ url: string; focus(): Promise<unknown>; navigate?(u: string): Promise<unknown> }[]>; openWindow(u: string): Promise<unknown> };
+const self_ = globalThis as unknown as { registration: Reg; clients: Clients; addEventListener(t: string, fn: (e: never) => void): void };
+
+self_.addEventListener("push", (e: PushEvt) => {
+  e.waitUntil(
+    fetch("/api/editor/notifications?limit=1", { credentials: "same-origin" })
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null)
+      .then((data: { notices?: { id: string; title: string; body?: string; url?: string }[] } | null) => {
+        const n = data?.notices?.[0];
+        return self_.registration.showNotification(n?.title ?? "aoost", {
+          body: n ? (n.body ?? "") : "Something needs a look. Open the editor.",
+          tag: n?.id ?? "aoost",
+          icon: "/admin/app-icon-192.png",
+          badge: "/admin/app-icon-192.png",
+          data: { url: n?.url ?? "/admin/" },
+        });
+      }),
+  );
+});
+
+self_.addEventListener("notificationclick", (e: ClickEvt) => {
+  e.notification.close();
+  const url = new URL(e.notification.data?.url ?? "/admin/", sw.location.origin).href;
+  e.waitUntil(
+    self_.clients.matchAll({ type: "window", includeUncontrolled: true }).then((wins) => {
+      const open = wins.find((w) => w.url === url);
+      return open ? open.focus() : self_.clients.openWindow(url);
+    }),
+  );
+});

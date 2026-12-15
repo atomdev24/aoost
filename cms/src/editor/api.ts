@@ -57,6 +57,16 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   return data;
 }
 
+/** The automations' inbox and how it reaches people (worker/notify.ts). */
+export type NotificationsReply = {
+  notices: import("../model/notify").Notice[];
+  settings: import("../model/notify").NotifySettings | null;
+  pushKey: string | null;
+  email: boolean;
+  devices: { all: number; mine: number };
+  demo?: boolean;
+};
+
 /** One published version (a commit that changed content/). */
 export type Version = { sha: string; at: string; message: string; who: string | null };
 
@@ -91,6 +101,12 @@ export const api = {
   insights: (days = 30) => call<InsightsReply>(`/api/editor/insights?days=${days}`),
   fetchInsights: () => call<InsightsReply & { error?: string }>("/api/editor/insights/fetch", { method: "POST" }),
   putInsightsProject: (project: string | null) => call<{ project: string | null }>("/api/editor/insights/project", { method: "PUT", body: JSON.stringify({ project }) }),
+  notifications: () => call<NotificationsReply>("/api/editor/notifications"),
+  readNotifications: (ids?: string[]) => call<{ notices: NotificationsReply["notices"] }>("/api/editor/notifications/read", { method: "POST", body: JSON.stringify({ ids }) }),
+  putNotifySettings: (settings: NonNullable<NotificationsReply["settings"]>) => call<{ settings: NonNullable<NotificationsReply["settings"]> }>("/api/editor/notifications/settings", { method: "PUT", body: JSON.stringify(settings) }),
+  testNotification: () => call("/api/editor/notifications/test", { method: "POST" }),
+  pushSubscribe: (sub: PushSubscriptionJSON) => call<{ devices: NotificationsReply["devices"] }>("/api/editor/push/subscription", { method: "PUT", body: JSON.stringify(sub) }),
+  pushUnsubscribe: (endpoint: string) => call<{ devices: NotificationsReply["devices"] }>("/api/editor/push/subscription", { method: "DELETE", body: JSON.stringify({ endpoint }) }),
   resetDemo: () => call<{ ok: boolean }>("/api/editor/demo/reset-now", { method: "POST" }),
   putTeam: (team: Team) => call<{ team: Team }>("/api/editor/team", { method: "PUT", body: JSON.stringify({ team }) }),
   history: () => call<{ versions: Version[]; unavailable?: string }>("/api/editor/history"),

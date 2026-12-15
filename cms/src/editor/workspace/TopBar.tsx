@@ -28,6 +28,7 @@ import { openProblemLog, openReport } from "../problems";
 import { GLASS_STYLES, PANEL_STYLES, setGlassStyle, setPanelStyle, setTheme, THEMES, useGlassStyle, usePanelStyle, useTheme } from "../display";
 // Opened now and then: loads on first use.
 const DemoModal = lazy(() => import("../team/DemoModal").then((m) => ({ default: m.DemoModal })));
+const NotificationsModal = lazy(() => import("../notify/NotificationsModal").then((m) => ({ default: m.NotificationsModal })));
 const InsightsModal = lazy(() => import("../insights/InsightsModal").then((m) => ({ default: m.InsightsModal })));
 
 /** "just now", "2 min ago", "at 14:05". */
@@ -287,6 +288,7 @@ function MoreMenu({ canDiscard, onDiscard, onPreview }: { canDiscard: boolean; o
   const [teamOpen, setTeamOpen] = useState(false);
   const [demoOpen, setDemoOpen] = useState(false);
   const [insightsOpen, setInsightsOpen] = useState(false);
+  const [notifyOpen, setNotifyOpen] = useState(false);
   const glass = useGlassStyle();
   const theme = useTheme();
   const panels = usePanelStyle();
@@ -311,6 +313,7 @@ function MoreMenu({ canDiscard, onDiscard, onPreview }: { canDiscard: boolean; o
       {teamOpen ? createPortal(<TeamModal onClose={() => setTeamOpen(false)} />, document.body) : null}
       {demoOpen ? createPortal(<Suspense fallback={null}><DemoModal onClose={() => setDemoOpen(false)} /></Suspense>, document.body) : null}
       {insightsOpen ? createPortal(<Suspense fallback={null}><InsightsModal onClose={() => setInsightsOpen(false)} /></Suspense>, document.body) : null}
+      {notifyOpen ? createPortal(<Suspense fallback={null}><NotificationsModal onClose={() => setNotifyOpen(false)} /></Suspense>, document.body) : null}
       <button type="button" className="ed-icon ed-more-btn" aria-label="More" aria-haspopup="menu" aria-expanded={open} title="More" onClick={() => setOpen(!open)}>
         …
       </button>
@@ -351,6 +354,18 @@ function MoreMenu({ canDiscard, onDiscard, onPreview }: { canDiscard: boolean; o
               }}
             >
               Visitor insights…
+            </button>
+          </li>
+          <li role="none">
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setOpen(false);
+                setNotifyOpen(true);
+              }}
+            >
+              Notifications…
             </button>
           </li>
           {DEMO ? null : (

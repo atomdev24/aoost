@@ -88,3 +88,16 @@ To let the freelancer edit it, and nothing else:
 3. **Give them the role:** editor → ⋯ → Team → add their email as **Link in bio** → Save.
 4. Send them `https://alexoostendurp.com/admin/links`. Any other editor address sends them there.
 Removing them: take them out of Team and out of the Access policy.
+
+## Phone notifications from the automations (AUTOMATIONS.md)
+- Needs one Worker secret, `VAPID_KEY`, a private key only the server holds. From `cms/` on the Mac, signed in to Cloudflare (`npx wrangler login`): `node scripts/vapid-key.mjs`. It makes the key and stores it as the secret without printing it.
+- Then on the phone: open the installed editor app → ⋯ → Notifications… → Turn on → Allow → Send a test. On an iPhone the editor must be on the Home Screen first (Share → Add to Home Screen).
+- Until then the Notifications sheet says "Not set up on the server yet" and alerts still collect in its list.
+
+## Email notifications from the automations (AUTOMATIONS.md)
+- Alex chose phone and email. Email uses Resend's free tier (3,000 emails a month, 100 a day), which is a new account, so it's yours to make:
+  1. Sign up at https://resend.com with your email.
+  2. Domains → Add domain → `alexoostendurp.com` → add the DNS records it shows in Cloudflare (DNS → Records). This is a DNS change, so only you make it. Wait for "Verified".
+  3. API Keys → Create API key → "Sending access" → copy it.
+  4. From `cms/`: `npx wrangler secret put RESEND_API_KEY` (paste), then Cloudflare dashboard → Workers & Pages → aoost-cms → Settings → Variables and secrets → add text variables `NOTIFY_EMAIL` = where alerts go (comma-separate several) and `NOTIFY_FROM` = `aoost <alerts@alexoostendurp.com>`.
+- Until then the Notifications sheet says email isn't set up and only phones and the inbox get alerts.
