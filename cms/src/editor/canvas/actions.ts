@@ -1,7 +1,7 @@
 import { canvasSize, isMobileDerived, layerBox, type Box } from "../../responsive/canvas";
 import { setAt } from "../../responsive/resolve";
 import type { Breakpoint, Node, Page, Section, Style } from "../../schema";
-import { duplicate, isHidden, locate, nudgeOrder, remove, setHidden } from "../../model/page-ops";
+import { duplicate, isHidden, isHiddenEverywhere, locate, nudgeOrder, remove, setHidden, setHiddenEverywhere } from "../../model/page-ops";
 import { activateBreakpoint, selectBlock } from "../board/bridge";
 import { currentPage, getState, updatePage } from "../store";
 import { ORDER_LABEL, orderIndex, type Order } from "./arrange";
@@ -155,6 +155,15 @@ export function toggleBlockHidden(id: string) {
   if (!at || at.kind === "overlay") return;
   const hidden = isHidden(at.kind === "section" ? at.section : at.node, bp);
   updatePage(page.id, (p) => setHidden(p, id, bp, !hidden), hidden ? "Show layer" : "Hide layer");
+}
+
+/** Take a block or section off the site on every size, or put it back. Undo brings back per-size choices. */
+export function toggleHiddenOnSite(id: string) {
+  const page = currentPage(getState());
+  const at = locate(page, id);
+  if (!at || at.kind === "overlay") return;
+  const off = isHiddenEverywhere(at.kind === "section" ? at.section : at.node);
+  updatePage(page.id, (p) => setHiddenEverywhere(p, id, !off), off ? "Show on the site" : "Hide from the site");
 }
 
 /** Delete a block or section and clear the selection. One undo step. */

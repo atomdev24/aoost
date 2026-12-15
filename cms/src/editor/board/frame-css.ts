@@ -44,12 +44,20 @@ export const frameBaseCss = `html,body,#frame-root{height:auto!important;min-hei
  * that moves (motion-marks.ts); Play above a frame shows it moving. Preview and the live site move.
  * The frame also follows the zoom bar's Show menu (marks.ts).
  */
+/**
+ * Paused where each animation ends, not where it starts: a fade-in held at its first frame (the
+ * playlists record, `pl-in`) stayed invisible on the board. A delay far in the past lands a one-off
+ * animation on its last frame (its fill keeps it there) and a looping one on a fixed moment.
+ */
+export const STILL_MOTION_CSS =
+  "*,*::before,*::after{animation-play-state:paused!important;animation-delay:-600s!important;transition:none!important}.ed-flash,[data-ed-flash]{animation-play-state:running!important;animation-delay:0s!important}";
+
 export function stillMotion(doc: Document): () => void {
   const style = doc.createElement("style");
   style.id = "ed-still-motion";
   // Only the editor's own flash (a block Claude just changed) keeps playing.
   style.textContent =
-    "*,*::before,*::after{animation-play-state:paused!important;transition:none!important}.ed-flash,[data-ed-flash]{animation-play-state:running!important}" + marksCss;
+    STILL_MOTION_CSS + marksCss;
   doc.head.appendChild(style);
   const unmark = markMotion(doc);
   const unfollow = followMarks(doc);

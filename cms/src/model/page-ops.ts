@@ -141,6 +141,29 @@ export function setHidden(page: Page, id: string, bp: Breakpoint, hidden: boolea
   return updateNode(page, at.node.id, (n) => ({ ...n, style: next as Responsive<Style> }));
 }
 
+/** Hide or show on every size at once (so on the site too, until shown again). Clears per-size choices. */
+export function setHiddenEverywhere(page: Page, id: string, hidden: boolean): Page {
+  const at = locate(page, id);
+  if (!at || at.kind === "overlay") return page;
+  const r = (at.kind === "section" ? at.section.layout : at.node.style) as Responsive<{ hidden?: boolean }>;
+  // Mobile is the stored base; the other sizes only store what differs from what they inherit.
+  const { hidden: _base, ...base } = r.base;
+  const next: Responsive<{ hidden?: boolean }> = { base: hidden ? { ...base, hidden: true } : base };
+  for (const bp of ["tablet", "desktop", "widescreen"] as const) {
+    const o = r[bp];
+    if (!o) continue;
+    const { hidden: _o, ...rest } = o;
+    if (Object.keys(rest).length) next[bp] = rest;
+  }
+  if (at.kind === "section") return updateSection(page, id, (s) => ({ ...s, layout: next as Responsive<SectionLayout> }));
+  return updateNode(page, at.node.id, (n) => ({ ...n, style: next as Responsive<Style> }));
+}
+
+/** Hidden on every size: it isn't on the site at all. */
+export function isHiddenEverywhere(item: Section | Node): boolean {
+  return (["mobile", "tablet", "desktop", "widescreen"] as const).every((bp) => isHidden(item, bp));
+}
+
 export function isHidden(item: Section | Node, bp: Breakpoint): boolean {
   const r = ("kind" in item ? item.layout : item.style) as Responsive<{ hidden?: boolean }>;
   return !!resolve(r, bp).hidden;
