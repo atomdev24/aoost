@@ -174,6 +174,7 @@ async function demoRoute(request: Request, env: Env, url: URL): Promise<Response
     }
 
     case "POST /media":
+    case "PUT /media":
     case "DELETE /media":
       return error(403, "Uploads are off in the demo. Pick a placeholder picture, or upload in the real editor at /admin/.");
     case "POST /publish":

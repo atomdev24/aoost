@@ -5,7 +5,11 @@ import { startUpload, updateUpload, UploadCancelled } from "./uploads";
 
 const RASTER = /\.(jpe?g|png|webp|avif)$/i;
 
-/** Resize in the browser to a WebP blob. Returns null if the browser can't. */
+/**
+ * Resize in the browser to a WebP blob. Safari (Mac and iPhone) can't make WebP from a canvas (it
+ * hands back a PNG), so there the jSquash WebP encoder (libwebp in WebAssembly, Apache-2.0) does it,
+ * loaded only then. Returns null if neither can.
+ */
 async function toWebp(bitmap: ImageBitmap, width: number): Promise<Blob | null> {
   const height = Math.round((bitmap.height / bitmap.width) * width);
   const canvas = document.createElement("canvas");
@@ -16,7 +20,56 @@ async function toWebp(bitmap: ImageBitmap, width: number): Promise<Blob | null> 
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(bitmap, 0, 0, width, height);
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", 0.82));
-  return blob && blob.type === "image/webp" ? blob : null;
+  if (blob && blob.type === "image/webp") return blob;
+  try {
+    const { encode } = await import("@jsquash/webp");
+    const bytes = await encode(ctx.getImageData(0, 0, width, height), { quality: 82 });
+    return new Blob([bytes], { type: "image/webp" });
+  } catch {
+    return null;
+  }
+}
+
+/** WebP copies at the site's widths, never wider than the original. */
+async function makeVariants(bitmap: ImageBitmap, cancelled = () => false): Promise<Map<number, Blob>> {
+  const out = new Map<number, Blob>();
+  for (const w of IMAGE_WIDTHS) {
+    if (cancelled()) break;
+    if (w >= bitmap.width) continue;
+    const blob = await toWebp(bitmap, w);
+    if (blob) out.set(w, blob);
+  }
+  return out;
+}
+
+const FILLED = new Set<string>();
+/**
+ * Pictures stored without resized copies (uploaded by Claude through the connector, or before
+ * Safari could make them) get them here, a few at a time when the media library opens, so the
+ * site stops sending visitors the full-size original. Quietly does nothing if it can't.
+ */
+export async function fillMissingSizes(items: MediaItem[], limit = 6): Promise<MediaItem[]> {
+  if (DEMO) return [];
+  const todo = items.filter((i) => i.kind === "image" && RASTER.test(i.key) && !i.variants.length && (i.width ?? Infinity) > IMAGE_WIDTHS[0] && !FILLED.has(i.key)).slice(0, limit);
+  const done: MediaItem[] = [];
+  for (const item of todo) {
+    FILLED.add(item.key);
+    try {
+      const bitmap = await createImageBitmap(await (await fetch(item.url)).blob());
+      const variants = await makeVariants(bitmap);
+      const form = new FormData();
+      form.set("width", String(bitmap.width));
+      form.set("height", String(bitmap.height));
+      bitmap.close();
+      if (!variants.size) continue;
+      for (const [w, blob] of variants) form.set(`v${w}`, blob, `${w}.webp`);
+      const res = await fetch(`/api/editor/media?key=${encodeURIComponent(item.key)}`, { method: "PUT", body: form, credentials: "same-origin" });
+      if (res.ok) done.push(((await res.json()) as { item: MediaItem }).item);
+    } catch {
+      /* the next library open tries the rest */
+    }
+  }
+  return done;
 }
 
 /**
@@ -46,13 +99,8 @@ export async function uploadFile(file: File): Promise<MediaItem> {
       const bitmap = await createImageBitmap(file);
       form.set("width", String(bitmap.width));
       form.set("height", String(bitmap.height));
-      for (const w of IMAGE_WIDTHS) {
-        if (cancelled) break;
-        // Only make variants smaller than the original (never upscale).
-        if (w >= bitmap.width) continue;
-        const blob = await toWebp(bitmap, w);
-        if (blob) form.set(`v${w}`, blob, `${w}.webp`);
-      }
+      // Only smaller than the original (never upscale).
+      for (const [w, blob] of await makeVariants(bitmap, () => cancelled)) form.set(`v${w}`, blob, `${w}.webp`);
       bitmap.close();
     } catch {
       // Unreadable image: upload it as it is.
