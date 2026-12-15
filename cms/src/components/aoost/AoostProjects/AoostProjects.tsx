@@ -1,6 +1,6 @@
 import { imageSources, phoneVariant } from "../../../render/media";
 import { useEffect, useRef, type CSSProperties } from "react";
-import { clearLayout, pieceTransform, placeOf } from "../runtime/table.js";
+import { clearLayout, fitFixtures, pieceTransform, placeOf } from "../runtime/table.js";
 import { z } from "zod";
 import { ResponsiveFrameFit, ResponsiveItemSize } from "../../../schema";
 import { defineComponent } from "../../types";
@@ -43,10 +43,12 @@ function EditingTable({ shown }: { shown: { image?: string; title?: string; stic
           p.style.transform = pieceTransform(it.x, it.y, it.rot, scales[i]);
           p.style.zIndex = String(i + 1);
         });
+        // The table grows to fit its fixtures, as on the site.
+        fitFixtures(table.parentElement);
       });
     };
     arrange();
-    const imgs = [...table.querySelectorAll("img")];
+    const imgs = [...table.querySelectorAll("img"), ...(table.parentElement?.querySelectorAll(":scope > .fixture") ?? [])];
     imgs.forEach((i) => i.addEventListener("load", arrange));
     const ro = new win.ResizeObserver(arrange);
     ro.observe(table);
