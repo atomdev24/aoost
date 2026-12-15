@@ -3,7 +3,7 @@ import { setSources } from './sources.js';
 import { blockData, doodle, fit, PH, placeholderCanvas, reduce, rng, wrap } from './shared.js';
 import { openViewer } from './viewer.js';
 import { centreRange, clamp, rubber, turnedHalf } from './bounds.js';
-import { clearLayout, pieceTransform, placeOf, separate } from './table.js';
+import { clearLayout, fitFixtures, pieceTransform, placeOf, separate } from './table.js';
 
 export function initProjects(){
   const D=blockData('projects');if(!D)return;
@@ -35,7 +35,8 @@ export function initProjects(){
   function layout(animate){const W=table.clientWidth,n=els.length;if(!n)return;
     const L=clearLayout(W,els.map(s=>s.a),els.map(s=>scaleOf(s.el)),els.map(s=>placeOf(getComputedStyle(s.el))));table.style.height=L.H+'px';
     els.forEach((st,i)=>{const it=L.items[i];st.el.style.width=L.pw+'px';st.x=it.x;st.y=it.y;st.rot=it.rot;
-      st.el.style.transition=animate&&!reduce?'transform .6s cubic-bezier(.2,.8,.2,1), box-shadow .2s':'box-shadow .2s';place(st);st.el.style.zIndex=i+1;});}
+      st.el.style.transition=animate&&!reduce?'transform .6s cubic-bezier(.2,.8,.2,1), box-shadow .2s':'box-shadow .2s';place(st);st.el.style.zIndex=i+1;});
+    fitFixtures(table.parentElement);}
   /* put down on (or near) another piece: the others shift until every piece is clear */
   function makeRoom(st){const i=els.indexOf(st),W=table.clientWidth,H=table.clientHeight;
     const res=separate(els.map(s=>({x:s.x,y:s.y,rot:s.rot,w:s.el.offsetWidth,h:s.el.offsetHeight,s:scaleOf(s.el)})),W,H,{pinned:i});
@@ -90,6 +91,9 @@ export function initProjects(){
 
   /* ---------- fixtures: objects on top of everything (the metal clover). Pick one up and move it; it stays on top ---------- */
   const wrapEl=table.parentElement;
+  /* the table's box grows to fit its fixtures (table.js, fitFixtures) once their pictures have a size */
+  wrapEl.querySelectorAll('.fixture').forEach(f=>{if(!f.complete)f.addEventListener('load',()=>fitFixtures(wrapEl),{once:true});});
+  fitFixtures(wrapEl);
   wrapEl.querySelectorAll('.fixture').forEach(f=>{
     let id=null,sx,sy,ocx,ocy,cx,cy;
     const rot=parseFloat(getComputedStyle(f).getPropertyValue('--fr'))||0;
