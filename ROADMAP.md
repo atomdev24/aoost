@@ -49,7 +49,7 @@ Agreed with Alex on 19 Nov 2026 after an end-to-end review of the editor (full n
 Tools we build into the CMS instead of renting. Research, sources and effort in
 `EVENTS-AND-MARKETING-TOOLS.md`.
 
-1. **Staff cards** first: a digital business card per person (QR, NFC, Save contact) for when there
+1. ~~**Staff cards**~~ ✓ built (15 Dec, EDITOR-STAFF-CARDS.md): a digital business card per person (QR, NFC, Save contact) for when there
    are no printed cards.
 2. **Event page kit**: event template with booth, map, demo booking, team cards and counted QR codes.
 3. **Event report**: kept on the list; another team does it today with a Claude artifact.
