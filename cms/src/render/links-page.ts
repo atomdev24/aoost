@@ -1,4 +1,4 @@
-import { capeTownDay, LINKS_PATH, showsOn, SOCIAL_LABEL, type LinkItem, type LinksDoc, type LinksItem } from "../model/links";
+import { capeTownDay, FONT_INFO, frameStyle, LINKS_PATH, textOn, type LinkFont, type PictureFrame, showsOn, SOCIAL_LABEL, type LinkItem, type LinksDoc, type LinksItem } from "../model/links";
 import { imageSources } from "./media";
 
 /**
@@ -35,6 +35,9 @@ const SOCIAL_ICON: Record<string, string> = {
   link: icon(`<path d="M7.5 10.5a3 3 0 0 0 4.2 0l2.3-2.3a3 3 0 0 0-4.2-4.2l-.8.8M10.5 7.5a3 3 0 0 0-4.2 0L4 9.8A3 3 0 0 0 8.2 14l.8-.8"/>`),
 };
 const ARROW = icon(`<path d="M3 9l6-6M4 3h5v5"/>`, 12, "0 0 12 12");
+/** Classic: Linktree's quiet three dots on the right of each button. */
+const DOTS = `<svg width="4" height="14" viewBox="0 0 4 14" fill="currentColor" aria-hidden="true"><circle cx="2" cy="2" r="1.4"/><circle cx="2" cy="7" r="1.4"/><circle cx="2" cy="12" r="1.4"/></svg>`;
+const go = (doc: LinksDoc) => (doc.look.theme === "classic" ? DOTS : ARROW);
 
 const ACCENT: Record<LinksDoc["look"]["accent"], { light: [string, string]; dark: [string, string] }> = {
   // [fill, text on the fill]
@@ -53,9 +56,11 @@ function linkAttrs(item: LinkItem, opts: LinksRenderOptions): string {
 /** The attributes that let the small script show or hide a scheduled link on the visitor's own day. */
 const scheduleAttrs = (item: LinksItem) => (item.kind === "link" ? `${item.from ? ` data-from="${item.from}"` : ""}${item.until ? ` data-until="${item.until}"` : ""}` : "");
 
-function picture(src: string, alt: string, cls: string, sizes: string): string {
+/** A picture in a clipping frame, placed as the editor set it (zoom, the point kept in view, fill or whole). */
+function picture(src: string, alt: string, cls: string, sizes: string, frame?: PictureFrame, lazy = true): string {
   const s = imageSources(src);
-  return `<img class="${cls}" src="${esc(s.src)}"${s.srcSet ? ` srcset="${esc(s.srcSet)}" sizes="${sizes}"` : ""} alt="${esc(alt)}" loading="lazy" decoding="async">`;
+  const style = frameStyle(frame);
+  return `<span class="${cls}"><img src="${esc(s.src)}"${s.srcSet ? ` srcset="${esc(s.srcSet)}" sizes="${sizes}"` : ""} alt="${esc(alt)}"${lazy ? ' loading="lazy"' : ""} decoding="async"${style ? ` style="${style}"` : ""}></span>`;
 }
 
 function renderItem(item: LinksItem, index: number, doc: LinksDoc, opts: LinksRenderOptions, hiddenNow: boolean): string {
@@ -66,15 +71,15 @@ function renderItem(item: LinksItem, index: number, doc: LinksDoc, opts: LinksRe
   if (item.style === "card" && item.image) {
     return (
       `<li class="lb-i"${scheduleAttrs(item)}${hidden}><a class="lb-card${strong}" ${linkAttrs(item, opts)}>` +
-      picture(item.image, item.imageAlt ?? "", "lb-card-img", "(min-width: 520px) 480px, 100vw") +
-      `<span class="lb-card-text"><span class="lb-t">${esc(item.title)}</span>${note}</span><span class="lb-go">${ARROW}</span></a></li>`
+      picture(item.image, item.imageAlt ?? "", "lb-card-img", "(min-width: 520px) 480px, 100vw", item.imageFrame) +
+      `<span class="lb-card-text"><span class="lb-t">${esc(item.title)}</span>${note}</span><span class="lb-go">${go(doc)}</span></a></li>`
     );
   }
-  const thumb = item.image ? picture(item.image, item.imageAlt ?? "", "lb-thumb", "44px") : "";
+  const thumb = item.image ? picture(item.image, item.imageAlt ?? "", "lb-thumb", "44px", item.imageFrame) : "";
   return (
     `<li class="lb-i"${scheduleAttrs(item)}${hidden}><a class="lb-row${strong}${thumb ? " has-thumb" : ""}" ${linkAttrs(item, opts)}>` +
     thumb +
-    `<span class="lb-text"><span class="lb-t">${esc(item.title)}</span>${note}</span><span class="lb-go">${ARROW}</span></a></li>`
+    `<span class="lb-text"><span class="lb-t">${esc(item.title)}</span>${note}</span><span class="lb-go">${go(doc)}</span></a></li>`
   );
 }
 
@@ -83,7 +88,73 @@ const GRID = (bg: string, fine: string, strong: string) =>
     `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="${bg}"/><path d="M20 0V100M0 20H100M40 0V100M0 40H100M60 0V100M0 60H100M80 0V100M0 80H100" stroke="${fine}" stroke-width="1"/><path d="M0 .5H100M.5 0V100" stroke="${strong}" stroke-width="1.4"/></svg>`,
   )}") 0 0/100px 100px`;
 
+/** The page's typeface: chosen, or the theme's own (Lexend on the mat, Nunito Sans on classic). */
+export const fontOf = (doc: LinksDoc): LinkFont => doc.look.font ?? (doc.look.theme === "classic" ? "nunito-sans" : "lexend");
+
 export function linksCss(doc: LinksDoc): string {
+  const font = FONT_INFO[fontOf(doc)].css;
+  const css = doc.look.theme === "classic" ? classicCss(doc) : matCss(doc);
+  return css.replaceAll('"Lexend"', font);
+}
+
+/**
+ * Classic: a plain page of solid, centred buttons, the picture inset on the left, bold centred
+ * section names (Aerobotics' Linktree, Dec 2026). Shares the markup with the mat.
+ */
+function classicCss(doc: LinksDoc): string {
+  const bg = doc.look.background ?? "#FFFFFF";
+  const ink = textOn(bg);
+  const btn = doc.look.button ?? "#2658CB";
+  const onBtn = textOn(btn);
+  const sub = ink === "#FFFFFF" ? "rgba(255,255,255,.7)" : "rgba(20,21,22,.62)";
+  const r = { square: "4px", rounded: "8px", pill: "999px" }[doc.look.corners ?? "rounded"];
+  const inner = { square: "3px", rounded: "5px", pill: "999px" }[doc.look.corners ?? "rounded"];
+  return `
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;background:${bg};color:${ink};font:400 16px/1.35 "Lexend",ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.lb{width:100%;max-width:580px;margin:0 auto;padding:72px 24px 40px;display:flex;flex-direction:column;gap:26px}
+.lb-ruler{display:none}
+.lb-head{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
+.lb-avatar{display:block;overflow:hidden;width:96px;height:96px;border-radius:50%;background:${bg}}
+.lb-avatar.is-plain{border-radius:0;width:72px;height:72px;background:transparent}
+.lb-avatar img{display:block;width:100%;height:100%;object-fit:cover}
+.lb-avatar.is-plain img{object-fit:contain}
+.lb-name{margin:4px 0 0;font:700 20px/1.2 "Lexend",ui-sans-serif,system-ui,sans-serif}
+.lb-bio{margin:0;max-width:40ch;color:${sub};font-size:15px}
+.lb-socials{display:flex;gap:6px;margin:0;padding:0;list-style:none}
+.lb-socials a{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:${ink}}
+.lb-socials a:hover{background:${ink === "#FFFFFF" ? "rgba(255,255,255,.1)" : "rgba(0,0,0,.05)"}}
+.lb-list{display:flex;flex-direction:column;gap:14px;margin:0;padding:0;list-style:none}
+.lb-list [hidden]{display:none}
+.lb-h{padding:14px 0 0}
+.lb-h h2{margin:0;text-align:center;font:700 16px/1.3 "Lexend",ui-sans-serif,system-ui,sans-serif;color:${ink}}
+.lb-row,.lb-card{position:relative;display:flex;align-items:center;background:${btn};color:${onBtn};border-radius:${r};box-shadow:0 4px 10px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.1);transition:transform .2s cubic-bezier(.23,1,.32,1),box-shadow .2s}
+.lb-row{min-height:58px;padding:8px 52px;justify-content:center;text-align:center}
+.lb-row:hover,.lb-card:hover{transform:scale(1.015);box-shadow:0 8px 20px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.1)}
+.lb-row:active,.lb-card:active{transform:scale(.99)}
+.lb-row:focus-visible,.lb-card:focus-visible,.lb-socials a:focus-visible,.lb-foot a:focus-visible{outline:2px solid ${btn};outline-offset:3px}
+.lb-thumb{position:absolute;left:8px;top:50%;transform:translateY(-50%);display:block;overflow:hidden;width:42px;height:42px;border-radius:${inner};background:rgba(0,0,0,.12)}
+.lb-thumb img,.lb-card-img img{display:block;width:100%;height:100%;object-fit:cover}
+.lb-text,.lb-card-text{display:flex;flex-direction:column;gap:2px;align-items:center}
+.lb-t{font-weight:600;font-size:16px;overflow-wrap:anywhere}
+.lb-note{font-size:13px;opacity:.82;overflow-wrap:anywhere}
+.lb-go{position:absolute;right:18px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:20px;height:28px;opacity:.6}
+.lb-card{flex-direction:column;align-items:stretch;padding:12px 12px 0}
+.lb-card-img{display:block;overflow:hidden;width:100%;aspect-ratio:16/9;border-radius:${inner};background:rgba(0,0,0,.12)}
+.lb-card-text{padding:14px 40px 16px;text-align:center}
+.lb-card .lb-go{top:auto;bottom:14px;transform:none}
+.lb-foot{display:flex;justify-content:center;padding-top:16px}
+.lb-foot a{font-size:13px;color:${sub};padding:10px}
+.lb-foot a:hover{color:${ink}}
+.lb-empty{margin:0;text-align:center;color:${sub}}
+@media (prefers-reduced-motion:reduce){.lb-row,.lb-card{transition:none}.lb-row:hover,.lb-card:hover,.lb-row:active,.lb-card:active{transform:none}}
+`;
+}
+
+/** The mat: aoost's paper rows on the cutting mat. */
+function matCss(doc: LinksDoc): string {
   const dark = doc.look.mat === "dark";
   const [fill, onFill] = ACCENT[doc.look.accent][dark ? "dark" : "light"];
   const t = dark
@@ -97,7 +168,11 @@ a{color:inherit;text-decoration:none}
 .lb{width:100%;max-width:480px;margin:0 auto;padding:56px 18px 40px;display:flex;flex-direction:column;gap:28px}
 .lb-ruler{position:fixed;left:0;right:0;top:0;height:14px;pointer-events:none;color:${t.tick};background:repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 10px) 0 0/100% 5px no-repeat,repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 50px) 0 0/100% 10px no-repeat;opacity:.9}
 .lb-head{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
-.lb-avatar{width:88px;height:88px;border-radius:50%;object-fit:cover;background:${t.card};box-shadow:0 0 0 1px ${t.rule},0 0 0 5px ${t.bg},0 0 0 6px ${t.rule}}
+.lb-avatar,.lb-thumb,.lb-card-img{display:block;overflow:hidden;background:${t.card}}
+.lb-avatar img,.lb-thumb img,.lb-card-img img{display:block;width:100%;height:100%;object-fit:cover}
+.lb-avatar{width:88px;height:88px;border-radius:50%;box-shadow:0 0 0 1px ${t.rule},0 0 0 5px ${t.bg},0 0 0 6px ${t.rule}}
+.lb-avatar.is-plain{border-radius:0;box-shadow:none;background:transparent}
+.lb-avatar.is-plain img{object-fit:contain}
 .lb-name{margin:6px 0 0;font:500 22px/1.15 "Lexend",ui-sans-serif,system-ui,sans-serif;letter-spacing:-.02em}
 .lb-bio{margin:0;max-width:34ch;color:${t.sub};font-weight:300;font-size:14px}
 .lb-socials{display:flex;gap:4px;margin:2px 0 0;padding:0;list-style:none}
@@ -114,13 +189,13 @@ a{color:inherit;text-decoration:none}
 .lb-row:hover,.lb-card:hover{border-color:${t.hover}}
 .lb-row:active,.lb-card:active{transform:scale(.985)}
 .lb-row:focus-visible,.lb-card:focus-visible,.lb-socials a:focus-visible,.lb-foot a:focus-visible{outline:2px solid ${fill};outline-offset:3px}
-.lb-thumb{flex:none;width:40px;height:40px;border-radius:9px;object-fit:cover;background:${t.bg}}
+.lb-thumb{flex:none;width:40px;height:40px;border-radius:9px}
 .lb-text,.lb-card-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .lb-t{font-weight:500;font-size:15px;letter-spacing:-.01em;overflow-wrap:anywhere}
 .lb-note{font:400 11.5px/1.35 "JetBrains Mono",ui-monospace,monospace;color:${t.sub};overflow-wrap:anywhere}
 .lb-go{flex:none;display:grid;place-items:center;width:24px;height:24px;color:${t.sub}}
 .lb-card{flex-direction:column;align-items:stretch;gap:0;overflow:hidden}
-.lb-card-img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:${t.bg};border-bottom:1px solid ${t.rule}}
+.lb-card-img{width:100%;aspect-ratio:4/3;border-bottom:1px solid ${t.rule}}
 .lb-card-text{padding:12px 44px 14px 16px}
 .lb-card .lb-go{position:absolute;right:12px;bottom:14px}
 .is-strong{background:${fill};border-color:${fill};color:${onFill}}
@@ -142,6 +217,9 @@ function clarityTag(id: string | undefined): string {
   return `<script>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script","${id}")</script>`;
 }
 
+/** The browser bar's colour: the page's background. */
+export const themeColor = (doc: LinksDoc) => (doc.look.theme === "classic" ? (doc.look.background ?? "#FFFFFF") : doc.look.mat === "dark" ? "#18191A" : "#ECEDE7");
+
 /** The whole page. */
 export function renderLinksPage(doc: LinksDoc, opts: LinksRenderOptions = {}): string {
   const day = opts.day ?? capeTownDay();
@@ -154,7 +232,8 @@ export function renderLinksPage(doc: LinksDoc, opts: LinksRenderOptions = {}): s
   const title = name;
   const origin = (opts.origin ?? "").replace(/\/$/, "");
   const share = doc.profile.avatar && origin && doc.profile.avatar.startsWith("/") ? origin + doc.profile.avatar : doc.profile.avatar;
-  const fonts = "family=Lexend:wght@300;400;500&family=JetBrains+Mono:wght@400;500";
+  const fonts = `family=${FONT_INFO[fontOf(doc)].family.replace(/ /g, "+")}&family=JetBrains+Mono:wght@400;500`;
+  const name0 = doc.profile.handle ? "@" + (doc.profile.name || "").replace(/\s+/g, "") : null;
 
   const list = items
     .map((item) => {
@@ -179,7 +258,7 @@ export function renderLinksPage(doc: LinksDoc, opts: LinksRenderOptions = {}): s
     `<meta property="og:type" content="profile">`,
     origin ? `<meta property="og:url" content="${esc(origin + LINKS_PATH)}">` : "",
     share ? `<meta property="og:image" content="${esc(share)}">` : "",
-    `<meta name="theme-color" content="${doc.look.mat === "dark" ? "#18191A" : "#ECEDE7"}">`,
+    `<meta name="theme-color" content="${themeColor(doc)}">`,
     `<link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">`,
     `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>`,
     `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?${fonts}&display=swap">`,
@@ -190,11 +269,11 @@ export function renderLinksPage(doc: LinksDoc, opts: LinksRenderOptions = {}): s
     .filter(Boolean)
     .join("\n");
 
-  const avatar = doc.profile.avatar ? picture(doc.profile.avatar, "", "lb-avatar", "88px").replace(' loading="lazy"', "") : "";
+  const avatar = doc.profile.avatar ? picture(doc.profile.avatar, "", doc.profile.avatarShape === "plain" ? "lb-avatar is-plain" : "lb-avatar", "96px", doc.profile.avatarFrame, false) : "";
   const body =
     `<div class="lb-ruler" aria-hidden="true"></div>` +
     `<main class="lb">` +
-    `<header class="lb-head">${avatar}<h1 class="lb-name">${esc(name)}</h1>${doc.profile.bio ? `<p class="lb-bio">${esc(doc.profile.bio)}</p>` : ""}${socials}</header>` +
+    `<header class="lb-head">${avatar}<h1 class="lb-name">${esc(name0 ?? name)}</h1>${doc.profile.bio ? `<p class="lb-bio">${esc(doc.profile.bio)}</p>` : ""}${socials}</header>` +
     (list ? `<ul class="lb-list">${list}</ul>` : `<p class="lb-empty">No links yet.</p>`) +
     `<footer class="lb-foot"><a href="/">${esc(opts.siteName ?? "Home")}</a></footer>` +
     `</main>` +

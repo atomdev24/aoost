@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { LINK_ACCENTS, LINKS_PATH, newLinkId, SOCIAL_LABEL, SOCIAL_NETWORKS, type LinksDoc, type LinksSocial } from "../../model/links";
+import { applyPreset, FONT_INFO, LINK_ACCENTS, LINK_FONTS, LINK_PRESETS, LINKS_PATH, newLinkId, presetOf, SOCIAL_LABEL, SOCIAL_NETWORKS, textOn, type LinksDoc, type LinksSocial } from "../../model/links";
 import { DEMO } from "../demo";
 import { ItemList, UrlField } from "./ItemList";
 import { PictureInput } from "./PictureInput";
@@ -31,6 +31,8 @@ export function LinksEditor({ onClose, aside }: { onClose?: () => void; aside?: 
   if (!state) return <div className="lk lk-center">Loading the links…</div>;
   const { doc } = state;
   const change = links.change;
+  const classic = doc.look.theme === "classic";
+  const preset = presetOf(doc);
 
   const add = (kind: "link" | "heading") => {
     const id = newLinkId(doc);
@@ -97,7 +99,14 @@ export function LinksEditor({ onClose, aside }: { onClose?: () => void; aside?: 
         <div className="lk-edit" role="tabpanel" aria-label="Edit">
           <section className="lk-card" aria-labelledby="lk-profile">
             <h2 id="lk-profile">Profile</h2>
-            <PictureInput label="Profile picture" round value={doc.profile.avatar} onChange={(avatar) => change((d) => ({ ...d, profile: { ...d.profile, avatar } }))} />
+            <PictureInput
+              label="Profile picture"
+              shape={doc.profile.avatarShape === "plain" ? "square" : "round"}
+              value={doc.profile.avatar}
+              onChange={(avatar) => change((d) => ({ ...d, profile: { ...d.profile, avatar } }))}
+              frame={doc.profile.avatarFrame}
+              onFrame={(avatarFrame) => change((d) => ({ ...d, profile: { ...d.profile, avatarFrame } }))}
+            />
             <label className="lk-field">
               <span>Name</span>
               <input value={doc.profile.name} maxLength={60} onChange={(e) => change((d) => ({ ...d, profile: { ...d.profile, name: e.target.value } }))} placeholder="aoost" />
@@ -107,6 +116,22 @@ export function LinksEditor({ onClose, aside }: { onClose?: () => void; aside?: 
                 One line <small>optional</small>
               </span>
               <textarea rows={2} value={doc.profile.bio ?? ""} maxLength={200} onChange={(e) => change((d) => ({ ...d, profile: { ...d.profile, bio: e.target.value || undefined } }))} placeholder="Things I make, when I get to them." />
+            </label>
+            <div className="lk-field">
+              <span>Picture shape</span>
+              <Seg
+                label="Picture shape"
+                value={doc.profile.avatarShape ?? "circle"}
+                options={[
+                  ["circle", "Circle"],
+                  ["plain", "As it is (for a logo)"],
+                ]}
+                onPick={(v) => change((d) => ({ ...d, profile: { ...d.profile, avatarShape: v === "plain" ? "plain" : undefined } }))}
+              />
+            </div>
+            <label className="lk-check">
+              <input type="checkbox" checked={!!doc.profile.handle} onChange={(e) => change((d) => ({ ...d, profile: { ...d.profile, handle: e.target.checked || undefined } }))} />
+              <span>Show the name as @{doc.profile.name.replace(/\s+/g, "") || "name"}</span>
             </label>
           </section>
 
@@ -123,7 +148,7 @@ export function LinksEditor({ onClose, aside }: { onClose?: () => void; aside?: 
               </span>
             </div>
             <ItemList doc={doc} change={change} openId={openId} setOpenId={setOpenId} />
-            <label className="lk-check">
+            <label className="lk-check" hidden={classic}>
               <input type="checkbox" checked={!!doc.highlightFirst} onChange={(e) => change((d) => ({ ...d, highlightFirst: e.target.checked || undefined }))} />
               <span>Make the first link stand out</span>
             </label>
@@ -145,23 +170,82 @@ export function LinksEditor({ onClose, aside }: { onClose?: () => void; aside?: 
           <section className="lk-card" aria-labelledby="lk-look">
             <h2 id="lk-look">Look</h2>
             <div className="lk-field">
-              <span>Background</span>
-              <div className="lk-seg" role="radiogroup" aria-label="Background">
-                {(["light", "dark"] as const).map((m) => (
-                  <button key={m} type="button" role="radio" aria-checked={doc.look.mat === m} onClick={() => change((d) => ({ ...d, look: { ...d.look, mat: m } }))}>
-                    {m === "light" ? "Light mat" : "Dark mat"}
+              <span>Themes</span>
+              <div className="lk-themes" role="radiogroup" aria-label="Themes">
+                {LINK_PRESETS.map((p) => (
+                  <button key={p.id} type="button" role="radio" aria-checked={preset === p.id} className="lk-theme" onClick={() => change((d) => applyPreset(d, p.id))}>
+                    <ThemeChip look={p.look} />
+                    <span className="lk-theme-name">{p.name}</span>
+                    <span className="lk-theme-hint">{p.hint}</span>
                   </button>
                 ))}
               </div>
+              {preset ? null : <small className="lk-hint">Your own mix. Pick a theme to start again from it.</small>}
             </div>
             <div className="lk-field">
-              <span>Accent</span>
-              <div className="lk-swatches" role="radiogroup" aria-label="Accent">
-                {LINK_ACCENTS.map((a) => (
-                  <button key={a} type="button" role="radio" aria-checked={doc.look.accent === a} className="lk-swatch" style={{ background: SWATCH[a] }} aria-label={ACCENT_NAME[a]} title={ACCENT_NAME[a]} onClick={() => change((d) => ({ ...d, look: { ...d.look, accent: a } }))} />
-                ))}
-              </div>
+              <span>Style</span>
+              <Seg
+                label="Style"
+                value={classic ? "classic" : "mat"}
+                options={[
+                  ["mat", "Cutting mat"],
+                  ["classic", "Classic buttons"],
+                ]}
+                onPick={(v) => change((d) => ({ ...d, look: { ...d.look, theme: v === "classic" ? "classic" : "mat" } }))}
+              />
             </div>
+            <label className="lk-field">
+              <span>Font</span>
+              <select value={doc.look.font ?? (classic ? "nunito-sans" : "lexend")} onChange={(e) => change((d) => ({ ...d, look: { ...d.look, font: e.target.value as LinksDoc["look"]["font"] } }))}>
+                {LINK_FONTS.map((f) => (
+                  <option key={f} value={f}>
+                    {FONT_INFO[f].name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {classic ? (
+              <>
+                <ColorField label="Buttons" value={doc.look.button ?? "#2658CB"} onChange={(button) => change((d) => ({ ...d, look: { ...d.look, button } }))} />
+                <ColorField label="Background" value={doc.look.background ?? "#FFFFFF"} onChange={(background) => change((d) => ({ ...d, look: { ...d.look, background } }))} />
+                <div className="lk-field">
+                  <span>Corners</span>
+                  <Seg
+                    label="Corners"
+                    value={doc.look.corners ?? "rounded"}
+                    options={[
+                      ["square", "Square"],
+                      ["rounded", "Rounded"],
+                      ["pill", "Pill"],
+                    ]}
+                    onPick={(v) => change((d) => ({ ...d, look: { ...d.look, corners: v as "square" | "rounded" | "pill" } }))}
+                  />
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="lk-field">
+                  <span>Background</span>
+                  <Seg
+                    label="Background"
+                    value={doc.look.mat}
+                    options={[
+                      ["light", "Light mat"],
+                      ["dark", "Dark mat"],
+                    ]}
+                    onPick={(v) => change((d) => ({ ...d, look: { ...d.look, mat: v === "dark" ? "dark" : "light" } }))}
+                  />
+                </div>
+                <div className="lk-field">
+                  <span>Accent</span>
+                  <div className="lk-swatches" role="radiogroup" aria-label="Accent">
+                    {LINK_ACCENTS.map((a) => (
+                      <button key={a} type="button" role="radio" aria-checked={doc.look.accent === a} className="lk-swatch" style={{ background: SWATCH[a] }} aria-label={ACCENT_NAME[a]} title={ACCENT_NAME[a]} onClick={() => change((d) => ({ ...d, look: { ...d.look, accent: a } }))} />
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
           </section>
         </div>
 
@@ -177,6 +261,68 @@ export function LinksEditor({ onClose, aside }: { onClose?: () => void; aside?: 
 /** The page's accent colours (render/links-page.ts), as the swatches show them. */
 const SWATCH: Record<(typeof LINK_ACCENTS)[number], string> = { blue: "#2236F2", neon: "#FF2D95", ink: "linear-gradient(135deg, #141516 50%, #EDEDE8 50%)" };
 const ACCENT_NAME: Record<(typeof LINK_ACCENTS)[number], string> = { blue: "Blue", neon: "Neon pink", ink: "Ink" };
+
+/** A segmented control: one choice of a few, as radio buttons. */
+function Seg({ label, value, options, onPick }: { label: string; value: string; options: [string, string][]; onPick: (v: string) => void }) {
+  return (
+    <div className="lk-seg" role="radiogroup" aria-label={label}>
+      {options.map(([v, text]) => (
+        <button key={v} type="button" role="radio" aria-checked={value === v} onClick={() => onPick(v)}>
+          {text}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const HEX = /^#[0-9a-fA-F]{6}$/;
+
+/** A colour: the system picker, and the hex code to type or paste (from a brand guide). */
+function ColorField({ label, value, onChange }: { label: string; value: string; onChange: (hex: string) => void }) {
+  const [text, setText] = useState(value);
+  const [was, setWas] = useState(value);
+  if (was !== value) {
+    setWas(value);
+    setText(value);
+  }
+  return (
+    <div className="lk-field">
+      <span>{label}</span>
+      <div className="lk-color">
+        <input type="color" value={value.toLowerCase()} aria-label={`${label} colour`} onChange={(e) => onChange(e.target.value.toUpperCase())} />
+        <input
+          value={text}
+          maxLength={7}
+          spellCheck={false}
+          aria-label={`${label} colour code`}
+          aria-invalid={!HEX.test(text)}
+          onChange={(e) => {
+            const t = e.target.value.trim();
+            const v = t.startsWith("#") ? t : `#${t}`;
+            setText(v);
+            if (HEX.test(v)) onChange(v.toUpperCase());
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
+/** A small picture of a theme: its background with one button on it. */
+function ThemeChip({ look }: { look: LinksDoc["look"] }) {
+  const classic = look.theme === "classic";
+  const bg = classic ? (look.background ?? "#FFFFFF") : look.mat === "dark" ? "#18191A" : "#ECEDE7";
+  const btn = classic ? (look.button ?? "#2658CB") : look.mat === "dark" ? "#232426" : "#FBFBF8";
+  const radius = !classic ? 2 : look.corners === "pill" ? 99 : look.corners === "square" ? 0 : 6;
+  const font = FONT_INFO[look.font ?? (classic ? "nunito-sans" : "lexend")].css;
+  return (
+    <span className="lk-theme-chip" style={{ background: bg }} aria-hidden="true">
+      <span style={{ background: btn, borderRadius: radius, color: classic ? textOn(btn) : SWATCH_TEXT[look.accent], fontFamily: `${font}, system-ui, sans-serif` }}>Aa</span>
+      <span style={{ background: btn, borderRadius: radius }} />
+    </span>
+  );
+}
+const SWATCH_TEXT: Record<(typeof LINK_ACCENTS)[number], string> = { blue: "#2236F2", neon: "#FF2D95", ink: "#141516" };
 
 const unusedNetwork = (d: LinksDoc): LinksSocial["network"] => SOCIAL_NETWORKS.find((n) => !d.socials.some((s) => s.network === n)) ?? "link";
 

@@ -1,15 +1,15 @@
 import { useEffect, useRef } from "react";
 import type { LinksDoc } from "../../model/links";
-import { linksCss, renderLinksPage } from "../../render/links-page";
+import { fontOf, linksCss, renderLinksPage, themeColor } from "../../render/links-page";
 
 /**
  * The page as a phone shows it, drawn by the same code as the live page. The first draw writes the
- * whole document; after that only the stylesheet and the body change, so the fonts don't reload and
+ * whole document (and again when the font changes); after that only the stylesheet and the body change, so the fonts don't reload and
  * the preview keeps its scroll while you type.
  */
 export function Preview({ doc, siteName }: { doc: LinksDoc; siteName?: string }) {
   const frame = useRef<HTMLIFrameElement>(null);
-  const drawn = useRef(false);
+  const drawn = useRef<string | null>(null);
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -17,18 +17,20 @@ export function Preview({ doc, siteName }: { doc: LinksDoc; siteName?: string })
       if (!d) return;
       const html = renderLinksPage(doc, { preview: true, siteName });
       const style = d.querySelector("style");
-      if (!drawn.current || !style || !d.body) {
+      // A new font needs the whole document again, for its stylesheet link.
+      const font = fontOf(doc);
+      if (drawn.current !== font || !style || !d.body) {
         d.open();
         d.write(html);
         d.close();
-        drawn.current = true;
+        drawn.current = font;
         return;
       }
       style.textContent = linksCss(doc);
       const body = /<body>([\s\S]*)<\/body>/.exec(html)?.[1] ?? "";
       d.body.innerHTML = body;
       const theme = d.querySelector('meta[name="theme-color"]');
-      theme?.setAttribute("content", doc.look.mat === "dark" ? "#18191A" : "#ECEDE7");
+      theme?.setAttribute("content", themeColor(doc));
     }, 60);
     return () => clearTimeout(t);
   }, [doc, siteName]);
