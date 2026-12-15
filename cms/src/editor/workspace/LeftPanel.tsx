@@ -422,7 +422,7 @@ export function LeftPanel() {
         ) : null}
         <div className="ed-rail-group">
           {TOP_PANELS.map(renderPanelButton)}
-          {DEMO ? null : <LinksButton />}
+          <LinksButton />
         </div>
         {simple ? null : (
           <>

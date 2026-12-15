@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { LINK_ACCENTS, LINKS_PATH, newLinkId, SOCIAL_LABEL, SOCIAL_NETWORKS, type LinksDoc, type LinksSocial } from "../../model/links";
+import { DEMO } from "../demo";
 import { ItemList, UrlField } from "./ItemList";
 import { PictureInput } from "./PictureInput";
 import { Preview } from "./Preview";
@@ -51,10 +52,14 @@ export function LinksEditor({ onClose, aside }: { onClose?: () => void; aside?: 
           ) : null}
           <div>
             <h1>Link in bio</h1>
-            <a className="lk-addr" href={LINKS_PATH} target="_blank" rel="noopener">
-              {location.host}
-              {LINKS_PATH}
-            </a>
+            {DEMO ? (
+              <span className="lk-addr">Demo: publishing here only pretends</span>
+            ) : (
+              <a className="lk-addr" href={LINKS_PATH} target="_blank" rel="noopener">
+                {location.host}
+                {LINKS_PATH}
+              </a>
+            )}
           </div>
         </div>
         <div className="lk-tabs" role="tablist" aria-label="Show">
@@ -161,7 +166,7 @@ export function LinksEditor({ onClose, aside }: { onClose?: () => void; aside?: 
         </div>
 
         <div className="lk-preview" role="tabpanel" aria-label="Preview">
-          <Preview doc={doc} siteName={location.host} />
+          <Preview doc={doc} siteName={DEMO ? "aerobotics.com" : location.host} />
           <p className="lk-hint lk-preview-note">{state.unpublished ? "Preview of your changes. Publish to put them live." : "This is what's live."}</p>
         </div>
       </div>

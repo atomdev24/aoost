@@ -3,6 +3,7 @@ import type { Role } from "../model/roles";
 import type { Identity } from "./auth";
 import type { LinksPub } from "./draft-store";
 import { draftStub, type Env } from "./env";
+import { DEMO_LINKS } from "../demo/links";
 import { error, json, readJson } from "./http";
 import { publishToGitHub } from "./publish";
 
@@ -30,6 +31,11 @@ async function builtText(env: Env): Promise<string | null> {
  */
 export async function liveLinks(env: Env): Promise<{ text: string | null; pub: LinksPub | null }> {
   const draft = draftStub(env);
+  // The demo's "live" page is its sample, or whatever was last pretend-published there.
+  if (env.IS_DEMO) {
+    const { pub } = await draft.linksGet();
+    return { text: pub?.text ?? linksToFile(DEMO_LINKS), pub };
+  }
   const [built, { pub }] = await Promise.all([builtText(env), draft.linksGet()]);
   if (!pub) return { text: built, pub: null };
   if (built === pub.text || built !== pub.base) {
@@ -109,7 +115,12 @@ export async function linksApi(request: Request, env: Env, url: URL, who: Identi
       return json({ ok: true, doc: s.live, version: result.version, unpublished: false });
     }
     case "POST /links/publish": {
-      if (env.IS_DEMO) return error(403, "Publishing is off in the demo.");
+      // The demo pretends: what was published becomes its "live" page, and nothing leaves it.
+      if (env.IS_DEMO) {
+        const s = await state(env);
+        await store.linksSetPub({ text: linksToFile(s.doc), base: s.liveText, at: Date.now(), by: name(who), commit: null });
+        return json({ ok: true, commit: null, changed: [], demo: true });
+      }
       const locked = opts.publishLocked();
       if (locked) return locked;
       const s = await state(env);

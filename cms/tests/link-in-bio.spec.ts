@@ -114,3 +114,20 @@ test("the API refuses a page that doesn't fit, and a save over someone else's", 
   const stale = await request.put("/api/editor/links", { headers: h, data: { doc: START, version: cur.version } });
   expect(stale.status()).toBe(409);
 });
+
+test("the demo editor has it too, with Aerobotics' links, and publishing only pretends", async ({ page }) => {
+  await page.request.post("/demo/api/editor/demo/reset");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/demo/");
+  await page.getByRole("button", { name: "Link in bio" }).click();
+  await expect(page.getByRole("dialog", { name: "Link in bio" })).toBeVisible();
+  await expect(preview(page).getByRole("heading", { name: "Aerobotics" })).toBeVisible();
+  await expect(preview(page).getByRole("link", { name: /Request a demo/ })).toBeVisible();
+  await page.screenshot({ path: "test-results/links-demo.png" });
+  await page.locator(".lk-item-main").filter({ hasText: "Careers" }).click();
+  await page.locator(".lk-item.is-open").getByLabel("Title", { exact: true }).fill("Careers at Aerobotics");
+  await expect(page.locator(".lk-status")).toHaveText(/Saved, not published/, { timeout: 5000 });
+  await page.getByRole("dialog", { name: "Link in bio" }).getByRole("button", { name: "Publish", exact: true }).click();
+  await expect(page.locator(".lk-status")).toHaveText("Live");
+  await page.request.post("/demo/api/editor/demo/reset");
+});

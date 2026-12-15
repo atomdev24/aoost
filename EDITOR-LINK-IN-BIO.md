@@ -38,6 +38,11 @@ rest of the editor.
   previews or the Claude connector). The Worker sends that person from any /admin address to
   /admin/links. They sign in through Cloudflare Access like everyone else (BLOCKERS.md).
 
+- *In the demo editor* (/demo, for showing Aerobotics): the Links button is there too, with
+  Aerobotics' links pointing at the demo's pages (demo/links.ts). Publishing there only pretends
+  (the published copy becomes the demo's "live" page), uploads stay off, and the nightly reset
+  puts it back.
+
 **Checks.** `model/links.test.ts`, `render/links-page.test.ts`, `model/roles.test.ts` (the role),
 `worker/publish.test.ts` (a site publish leaves links.json alone and the other way round);
 browser `tests/link-in-bio.spec.ts`: add a link and see it in the preview, saved after a reload,
