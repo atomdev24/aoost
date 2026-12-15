@@ -6,6 +6,8 @@ import { deleteMedia, demoPicks, downloadMedia, setDemoPick, formatSize, isCance
 import { mediaUsage } from "../media-usage";
 import { useEditor } from "../store";
 import { DEMO } from "../demo";
+import { api } from "../api";
+import type { DriveConfig } from "../drive";
 import { DemoLocked } from "../demo/DemoLock";
 import { openRowsMenu } from "../menu/context-store";
 import { runRow, SEP, type Row } from "../menu/rows";
@@ -80,6 +82,23 @@ export function MediaLibrary({ kind = "any", onPick, compact }: { kind?: MediaKi
       .catch((e: Error) => setError(e.message));
   }, []);
   useEffect(refresh, [refresh]);
+
+  // Photos from Google Drive, when it's set up on the server (AUTOMATIONS.md).
+  const [drive, setDrive] = useState<DriveConfig | null>(null);
+  useEffect(() => {
+    if (!DEMO) void api.driveConfig().then(setDrive).catch(() => undefined);
+  }, []);
+  const fromDrive = async () => {
+    if (!drive) return;
+    setError(null);
+    try {
+      const { pickFromDrive } = await import("../drive");
+      const files = await pickFromDrive(drive, { multiple: !onPick });
+      if (files.length) await upload(files);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Couldn't get the photos from Drive.");
+    }
+  };
 
   const upload = async (files: FileList | File[]) => {
     setError(null);
@@ -241,9 +260,16 @@ export function MediaLibrary({ kind = "any", onPick, compact }: { kind?: MediaKi
             Upload
           </DemoLocked>
         ) : (
-          <button type="button" className="ed-btn ed-btn-accent ed-btn-sm" onClick={() => input.current?.click()}>
-            Upload
-          </button>
+          <>
+            {drive ? (
+              <button type="button" className="ed-btn ed-btn-sm" title="Choose photos from Google Drive" onClick={() => void fromDrive()}>
+                From Drive
+              </button>
+            ) : null}
+            <button type="button" className="ed-btn ed-btn-accent ed-btn-sm" onClick={() => input.current?.click()}>
+              Upload
+            </button>
+          </>
         )}
       </div>
       <div className="ed-chips" role="tablist" aria-label="Media filter">

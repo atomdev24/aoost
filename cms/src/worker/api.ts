@@ -274,6 +274,8 @@ export async function editorApi(request: Request, env: Env, url: URL, who: Ident
     }
     case "POST /health/run":
       return json({ ok: true, ...(await healthTick(env, { newRound: true })) });
+    case "GET /google":
+      return json({ ok: true, drive: !env.IS_DEMO && env.GOOGLE_CLIENT_ID && env.GOOGLE_API_KEY && env.GOOGLE_APP_ID ? { clientId: env.GOOGLE_CLIENT_ID, apiKey: env.GOOGLE_API_KEY, appId: env.GOOGLE_APP_ID } : null });
     case "POST /report/send": {
       // A preview of last week's report, now; the Monday one still comes (each week is sent once).
       const r = await sendWeeklyReport(env, Date.now(), true);

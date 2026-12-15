@@ -29,6 +29,10 @@ export interface Env {
   RESEND_API_KEY?: string;
   NOTIFY_EMAIL?: string;
   NOTIFY_FROM?: string;
+  /** Photos from Google Drive (AUTOMATIONS.md): the OAuth client id, a browser API key (limited to this site) and the Cloud project number. Public values, plain vars. */
+  GOOGLE_CLIENT_ID?: string;
+  GOOGLE_API_KEY?: string;
+  GOOGLE_APP_ID?: string;
   /** "1" lets a password-mode or localhost server publish for real (off by default: those are test servers). */
   ALLOW_LOCAL_PUBLISH?: string;
 }

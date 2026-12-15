@@ -50,7 +50,8 @@ Brief: `AUTOMATIONS.md`. In order: notifications and release alerts (phone + ema
 health checks ✓ built (PR 204);
 translation watch ✓ built (PR 205);
 event featured slot ✓ built (PR 206); click and QR counting, then the weekly
-report ✓ built; photos from Google Drive in Media.
+report ✓ built (PR 207); photos from Google Drive in Media ✓ built (needs the Google
+Cloud steps in BLOCKERS.md).
 
 ## Tests to rewrite
 
