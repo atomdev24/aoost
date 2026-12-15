@@ -3,11 +3,11 @@ import { typeStyleField } from "../../editor/fields/custom";
 import type { TextContent } from "./Text";
 
 export const fields: Fields<TextContent> = {
-  text: { type: "textarea", label: "Words (double-click them on the page to style them)" },
+  text: { type: "textarea", label: "Words (double-click on the page to style)" },
   styleId: typeStyleField(),
   tag: {
     type: "select",
-    label: "Meaning (for search engines and screen readers)",
+    label: "Meaning (for search and screen readers)",
     options: [
       { label: "Paragraph", value: "p" },
       { label: "Heading 1 (page title)", value: "h1" },

@@ -20,6 +20,9 @@ export default defineConfig({
     baseURL: `http://localhost:${port}`,
     trace: "off",
     serviceWorkers: "block",
+    // Every test uses the shared demo (one draft, as before demo copies per visitor): the page and the
+    // separate `request` helper then edit the same copy. demo-rooms.spec.ts checks copies per visitor.
+    storageState: "tests/demo-shared.storage.json",
     ...(process.env.PW_CHROME ? { launchOptions: { executablePath: process.env.PW_CHROME } } : {}),
   },
   webServer: {

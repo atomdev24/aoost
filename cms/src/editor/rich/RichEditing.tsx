@@ -18,7 +18,7 @@ import { updateNode } from "../../model/page-ops";
 import { cleanDoc, docToText, isPlain, richFor, textToDoc } from "../../model/rich";
 import type { Node } from "../../schema";
 import { getState, updatePage, useEditor as useStore } from "../store";
-import { getRichEdit, stopRichEdit } from "./edit-store";
+import { setTypeSink, getRichEdit, stopRichEdit } from "./edit-store";
 import { RICH_SIZE_LABEL, RICH_SIZES, type RichSize } from "../../schema/rich-sizes";
 import "./rich.css";
 
@@ -107,6 +107,15 @@ export function RichEditing({ node }: { node: Node }) {
       timer.current = setTimeout(() => save(node.id, editor, merge), 450);
     },
   });
+
+  // A letter typed while the block was only selected opened it: put that letter in.
+  useEffect(() => {
+    if (!editor) return;
+    const typed = getRichEdit()?.type;
+    if (typed) editor.chain().focus("end").insertContent(typed).run();
+    setTypeSink((text) => editor.chain().focus().insertContent(text).run());
+    return () => setTypeSink(null);
+  }, [editor]);
 
   // Finish: save straight away and leave editing.
   const finish = useRef(() => {});

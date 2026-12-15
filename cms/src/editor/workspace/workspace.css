@@ -1077,13 +1077,18 @@
 }
 
 /* modals */
+/* Dialogs are solid, over a blurred page: the page showing through made their options hard to read (usability test, 15 Dec). */
 .ed-backdrop {
-  background: rgb(var(--ed-shade) / 0.55);
+  background: rgb(var(--ed-shade) / 0.62);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 .ed-modal {
   border: 1px solid var(--ed-line);
   border-radius: 12px;
-  background: var(--ed-panel);
+  background: var(--ed-solid-bg, var(--ed-panel-solid));
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   box-shadow: 0 24px 64px rgb(var(--ed-shade) / 0.6);
   font: 13px/1.4 var(--ed-font);
 }
@@ -1211,10 +1216,13 @@
   font-size: 12px;
   line-height: 1.2;
 }
+/* Labels wrap onto a second line rather than cutting off ("Layer na…"); longer still ends in … */
 .ed-inspector .ed-label > span:first-child {
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
 }
 .ed-inspector .ed-pair {
   display: grid;
@@ -3443,7 +3451,9 @@ body:has(.ed-flyout) .ed-dock {
   .ed-island-right {
     flex: none;
   }
-  /* When room runs out, the status chip gives way first (down to its dot), then the variant's name. */
+  /* When room runs out, the status chip gives way first, then the variant's name. The chip drops
+     whole words ("2 changes" → "2"), never cuts one ("2 chan…" read as broken; usability test,
+     15 Dec): its words wrap onto a hidden second line (.ed-statechip-text in refresh.css). */
   .ed-island-left > * {
     flex: none;
   }
