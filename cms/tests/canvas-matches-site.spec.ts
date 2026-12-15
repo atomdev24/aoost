@@ -62,5 +62,9 @@ test.describe("the canvas matches the published page", () => {
     if (journals.last) expect(Math.round(-journals.bottom)).toBe(Math.round(journals.pad));
     const h = await heights(page);
     expect(h.doc - h.main).toBeLessThanOrEqual(1);
+    // Blocks that take no room on the site take none here: the switched-off wall and the artwork viewer.
+    await expect(frame(page).locator("#home-drawingwall")).toBeHidden();
+    await expect(frame(page).locator("#home-viewer")).toBeHidden();
+    await expect(page.locator(".ed-layer-section.is-hidden", { hasText: "Artwork viewer" })).toHaveCount(1);
   });
 });
