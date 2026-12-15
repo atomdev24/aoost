@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { bearer, editorPassword, signIn } from "./helpers";
 
@@ -49,6 +50,8 @@ test.describe("editor diagnostics", () => {
     const detail = (await log(request)).find((p) => p.kind === "report")!.detail!;
     expect(detail).toMatch(/board moving \(zoom/);
     expect(detail).toMatch(/Now: top bar left: shown/);
+    // What the board's frames looked like (aoostDiag.problems()), so nobody has to ask.
+    expect(detail).toMatch(/^Frames:/m);
     const text = await (await request.get("/api/editor/problems?format=text", { headers: bearer(password!) })).text();
     expect(text).toMatch(/Last 60 s/);
 
@@ -57,6 +60,34 @@ test.describe("editor diagnostics", () => {
     await page.getByRole("menuitem", { name: "Problem log" }).click();
     await expect(page.getByRole("dialog", { name: "Problem log" })).toContainText("Toolbar blinked while zooming");
     await request.delete("/api/editor/problems", { headers: bearer(password!) });
+  });
+
+  test("aoostDiag measures the frames, and the … menu saves a diagnostic report with them", async ({ page }) => {
+    await signIn(page, password!);
+    await page.goto("/admin/?page=home");
+    await page.waitForSelector(".bd-frame-active iframe");
+    await page.waitForFunction(() => "aoostDiag" in window);
+    const frames = await page.evaluate(() => (window as unknown as { aoostDiag: { frames(): { bp: string; mode: string; frameHeight: number; pageHeight: number }[] } }).aoostDiag.frames());
+    expect(frames.length).toBeGreaterThan(0);
+    for (const f of frames) {
+      expect(f.frameHeight).toBeGreaterThan(0);
+      expect(f.pageHeight).toBeGreaterThan(0);
+    }
+    expect(Array.isArray(await page.evaluate(() => (window as unknown as { aoostDiag: { problems(): string[] } }).aoostDiag.problems()))).toBe(true);
+    const picture = await page.evaluate(() => (window as unknown as { aoostDiag: { picture(bp: string): Promise<string | null> } }).aoostDiag.picture("desktop"));
+    expect(picture).toMatch(/^data:image\/png;base64,/);
+
+    await page.getByRole("button", { name: "More", exact: true }).click();
+    const download = page.waitForEvent("download");
+    await page.getByRole("menuitem", { name: "Save a diagnostic report" }).click();
+    const file = await download;
+    expect(file.suggestedFilename()).toMatch(/^aoost-diagnostic-home-.*\.json$/);
+    const report = JSON.parse(readFileSync(await file.path(), "utf8"));
+    expect(report.kind).toBe("aoost-diagnostic-report");
+    expect(report.page.id).toBe("home");
+    expect(report.frames.length).toBe(frames.length);
+    expect(report.context.page).toBe("home");
+    expect(Array.isArray(report.problems)).toBe(true);
   });
 
   // Superseded by glass-style.spec.ts: since 27 Nov the toolbars start as liquid glass, with a choice in the "…" menu.

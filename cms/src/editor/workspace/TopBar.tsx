@@ -440,6 +440,19 @@ function MoreMenu({ canDiscard, onDiscard, onPreview }: { canDiscard: boolean; o
               Problem log
             </button>
           </li>
+          <li role="none">
+            <button
+              type="button"
+              role="menuitem"
+              title="Download a file with how the frames are laid out, what looks wrong and small pictures of them, to share with Claude"
+              onClick={() => {
+                setOpen(false);
+                void import("../diag/report").then((m) => m.saveDiagnosticReport());
+              }}
+            >
+              Save a diagnostic report
+            </button>
+          </li>
         </ul>
       ) : null}
     </div>

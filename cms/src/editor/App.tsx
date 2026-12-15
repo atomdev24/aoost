@@ -52,6 +52,8 @@ function SiteEditor() {
         setOnSaved(noteVersion);
         startSync();
         startProblemLog();
+        // aoostDiag in the console, for Claude and bug reports (EDITOR-DIAGNOSTICS.md); loaded after the editor.
+        void import("./diag/diag").then((m) => m.exposeDiag());
         startSyncNotices(state.sync);
         // Claude asked to see a page: capture the draft preview here and send it back.
         onServerMessage((msg) => {
