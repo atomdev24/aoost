@@ -105,7 +105,7 @@ export function NotificationsModal({ onClose }: { onClose: () => void }) {
               <span className="ed-ntf-inline">
                 {sub ? (
                   <>
-                    <Button onClick={() => void run(() => api.testNotification().then(() => undefined))} disabled={busy}>Send a test</Button>
+                    <Button onClick={() => void run(async () => setNote(`Sent. ${(await api.testNotification()).report.join(" · ")}`))} disabled={busy}>Send a test</Button>
                     <Button onClick={() => void turnOff()} disabled={busy}>Turn off</Button>
                   </>
                 ) : (

@@ -66,6 +66,13 @@ export function cleanSettings(input: unknown): NotifySettings {
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
+/** One line of a notice in an email: indented lines ("  /about  12") become a quiet row with the number at the end. */
+function line(l: string): string {
+  const row = /^\s{2,}(.+?)\s{2,}(\S+)$/.exec(l);
+  if (row) return `<div style="display:flex;justify-content:space-between;max-width:320px;padding:2px 0 2px 16px;color:#555"><span>${esc(row[1]!)}</span><span style="font-variant-numeric:tabular-nums">${esc(row[2]!)}</span></div>`;
+  return l.trim() ? `<div style="margin-top:8px">${esc(l)}</div>` : "";
+}
+
 /** A plain email for a notice: a heading, the words and a link, nothing that needs images. */
 export function noticeEmail(n: Pick<Notice, "title" | "body" | "url">, origin: string): { subject: string; html: string; text: string } {
   const link = n.url ? (n.url.startsWith("http") ? n.url : origin + n.url) : origin + "/admin/";
@@ -73,6 +80,6 @@ export function noticeEmail(n: Pick<Notice, "title" | "body" | "url">, origin: s
   return {
     subject: n.title,
     text: `${n.title}\n\n${body}\n\n${link}`.trim(),
-    html: `<div style="font:15px/1.5 -apple-system,Segoe UI,sans-serif;color:#141516;max-width:560px"><p style="font-weight:600;font-size:17px;margin:0 0 8px">${esc(n.title)}</p>${body ? `<p style="margin:0 0 16px;white-space:pre-line">${esc(body)}</p>` : ""}<p style="margin:0"><a href="${esc(link)}" style="color:#2236F2">Open</a></p></div>`,
+    html: `<div style="font:15px/1.5 -apple-system,Segoe UI,sans-serif;color:#141516;max-width:560px"><p style="font-weight:600;font-size:17px;margin:0 0 8px">${esc(n.title)}</p>${body ? `<div style="margin:0 0 16px">${body.split("\n").map(line).join("")}</div>` : ""}<p style="margin:0"><a href="${esc(link)}" style="color:#2236F2">Open</a></p></div>`,
   };
 }
