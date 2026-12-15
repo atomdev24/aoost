@@ -8,8 +8,9 @@ First of the event tools (EVENTS-AND-MARKETING-TOOLS.md).
 - *Its own document*, like link in bio: `content/cards.json` (model/cards.ts) with its own draft and
   publish (worker/separate-doc.ts now serves both; worker/links.ts and worker/cards.ts configure
   it). A site publish never touches it (`SEPARATE_FILES`).
-- *What it holds.* Every card: company, logo, look (the link-in-bio looks: cutting mat or classic
-  buttons, the same themes). Each person: photo (framed like link in bio), name, job title, company
+- *What it holds.* Every card: company, logo, look (the link-in-bio looks). New cards start clean:
+  white with solid buttons, the Aerobotics theme (Alex: "super clean, no grid"); the cutting mat
+  stays a choice under Style. Each person: photo (framed like link in bio), name, job title, company
   if different, one line, phone, WhatsApp (on the phone number or another), email, LinkedIn,
   website, the address (`/card/<slug>`, follows the name until edited), hidden.
 - *The page.* render/card-page.ts, one static file per person at `/card/<slug>` drawn with link in
@@ -28,6 +29,9 @@ First of the event tools (EVENTS-AND-MARKETING-TOOLS.md).
   look), and the phone preview. A half-typed phone number, email or address stays in its field
   (marked) and isn't saved until it fits, so the rest keeps saving. Editors and up; there's no
   separate role yet.
+- *A shareable sample.* The demo editor's cards (demo/cards.ts: the Aerobotics account) are served
+  publicly at `/demo/card/<slug>`, from whatever the demo last pretend-published, so a mock can be
+  shared without touching the real site. The nightly reset puts it back.
 - *Where the cards live.* On this site (alexoostendurp.com/card/…) until the Aerobotics site moves
   into the editor; the engine goes with the site pack.
 
