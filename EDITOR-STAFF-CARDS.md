@@ -39,6 +39,13 @@ First of the event tools (EVENTS-AND-MARKETING-TOOLS.md).
   instant and works in Instagram's browser. It starts in a language chosen before on that phone,
   then `?lang=`, then the phone's languages, then the main one. The contact file stays in the
   main language. Button words: render/card-labels.ts.
+- *Many languages* (Alex, 15 Dec 2026, for Fruit Logistica Berlin and Hong Kong and Fruit
+  Attraction). Every card → Main language, then "Also in" checkboxes: en, es, pt, fr, it, de, pl,
+  tr, ar, zh (Traditional, `zh-Hant`), af. Up to three shows the EN | ES buttons; more shows a
+  native menu with each language in its own words (Türkçe, العربية, 中文). Arabic sets `dir=rtl`;
+  phone numbers and emails sit in `<bdi dir="ltr">`. Per person, the translations fold into one
+  "Translations" section. The team's cards came from the business-card sheet (job title plus
+  region where the sheet's title ended in ":"; its own Turkish title for Volkan kept).
 - *A shareable sample.* The demo editor's cards (demo/cards.ts: the Aerobotics account) are served
   publicly at `/demo/card/<slug>`, from whatever the demo last pretend-published, so a mock can be
   shared without touching the real site. The nightly reset puts it back.

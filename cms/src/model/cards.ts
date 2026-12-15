@@ -60,16 +60,23 @@ export const CardsDoc = z.object({
   logo: Picture.optional(),
   /**
    * The card's languages, main one first (Alex, 15 Dec 2026: a language switch). With more than one,
-   * the card shows an EN | ES switch that starts in the visitor's phone language. Default English.
+   * the card shows a language menu that starts in the visitor's phone language. Default English.
    */
-  languages: z.array(z.enum(["en", "es", "pt", "fr", "de", "it", "af"])).min(1).max(3).optional(),
+  languages: z.array(z.enum(["en", "es", "pt", "fr", "it", "de", "pl", "tr", "ar", "zh", "af"])).min(1).max(11).optional(),
   people: z.array(Person).max(200),
 });
 export type CardsDoc = z.infer<typeof CardsDoc>;
 
-export const CARD_LANGUAGES = ["en", "es", "pt", "fr", "de", "it", "af"] as const;
+/** Every language a card can be in (Alex, 15 Dec 2026: all the trade-show languages). zh is Traditional Chinese, for Hong Kong. */
+export const CARD_LANGUAGES = ["en", "es", "pt", "fr", "it", "de", "pl", "tr", "ar", "zh", "af"] as const;
 export type CardLanguage = (typeof CARD_LANGUAGES)[number];
-export const LANGUAGE_NAME: Record<CardLanguage, string> = { en: "English", es: "Spanish", pt: "Portuguese", fr: "French", de: "German", it: "Italian", af: "Afrikaans" };
+export const LANGUAGE_NAME: Record<CardLanguage, string> = { en: "English", es: "Spanish", pt: "Portuguese", fr: "French", it: "Italian", de: "German", pl: "Polish", tr: "Turkish", ar: "Arabic", zh: "Chinese", af: "Afrikaans" };
+/** Each language's name in itself, for the card's language menu. */
+export const LANGUAGE_OWN_NAME: Record<CardLanguage, string> = { en: "English", es: "Español", pt: "Português", fr: "Français", it: "Italiano", de: "Deutsch", pl: "Polski", tr: "Türkçe", ar: "العربية", zh: "中文", af: "Afrikaans" };
+/** Languages written right to left. */
+export const RTL_LANGUAGES: readonly CardLanguage[] = ["ar"];
+/** The lang attribute for a card language (zh on the cards is Traditional, as in Hong Kong). */
+export const langTag = (l: CardLanguage) => (l === "zh" ? "zh-Hant" : l);
 export const languagesOf = (doc: CardsDoc): CardLanguage[] => (doc.languages?.length ? doc.languages : ["en"]);
 
 /** A person's job title and line in one of the card's languages (the main one, or a translation; blank falls back to the main). */

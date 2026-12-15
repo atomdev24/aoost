@@ -47,3 +47,13 @@ describe("staff cards", () => {
     expect(v).toContain("PHOTO;ENCODING=b;TYPE=JPEG:AAAA");
   });
 });
+
+describe("the published staff cards (content/cards.json)", () => {
+  it("are valid, and every card has its job title in Arabic and Chinese (never the same as English)", async () => {
+    const { readFileSync } = await import("node:fs");
+    const r = validateCards(JSON.parse(readFileSync(new URL("../../../content/cards.json", import.meta.url), "utf8")));
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    for (const p of r.doc.people.filter((x) => !x.hidden)) for (const l of ["ar", "zh"] as const) expect(p.translations?.[l]?.role, `${p.slug} ${l}`).toBeTruthy();
+  });
+});

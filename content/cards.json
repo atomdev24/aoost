@@ -10,6 +10,18 @@
   },
   "company": "Aerobotics",
   "logo": "/media/2026/aerobotics-logo-trademarked-navy-blue-02-01-1-eioq.png",
+  "languages": [
+    "en",
+    "es",
+    "pt",
+    "fr",
+    "it",
+    "de",
+    "pl",
+    "tr",
+    "ar",
+    "zh"
+  ],
   "people": [
     {
       "id": "pkvy83",
@@ -19,7 +31,985 @@
       "phone": "+27835990278",
       "email": "john.smith@aerobotics.com",
       "website": "https://www.aerobotics.com",
-      "avatar": "/media/2026/0-john-smith-5iv9.png"
+      "avatar": "/media/2026/0-john-smith-5iv9.png",
+      "hidden": true
+    },
+    {
+      "id": "p-james-paterson",
+      "slug": "james-paterson",
+      "name": "James Paterson",
+      "role": "CEO",
+      "phone": "+27 83 470 0033",
+      "email": "james@aerobotics.com",
+      "website": "https://www.aerobotics.com",
+      "translations": {
+        "ar": {
+          "role": "الرئيس التنفيذي"
+        },
+        "zh": {
+          "role": "行政總裁"
+        }
+      }
+    },
+    {
+      "id": "p-benji-meltzer",
+      "slug": "benji-meltzer",
+      "name": "Benji Meltzer",
+      "role": "Co-founder & CTO",
+      "phone": "+27 72 404 2272",
+      "email": "benji@aerobotics.com",
+      "website": "https://www.aerobotics.com",
+      "translations": {
+        "es": {
+          "role": "Cofundador y CTO"
+        },
+        "pt": {
+          "role": "Cofundador e CTO"
+        },
+        "fr": {
+          "role": "Cofondateur et CTO"
+        },
+        "it": {
+          "role": "Co-fondatore e CTO"
+        },
+        "de": {
+          "role": "Mitgründer & CTO"
+        },
+        "pl": {
+          "role": "Współzałożyciel i CTO"
+        },
+        "tr": {
+          "role": "Kurucu Ortak ve CTO"
+        },
+        "ar": {
+          "role": "الشريك المؤسس والرئيس التقني"
+        },
+        "zh": {
+          "role": "聯合創辦人兼技術總監"
+        }
+      }
+    },
+    {
+      "id": "p-dean-taylor",
+      "slug": "dean-taylor",
+      "name": "Dean Taylor",
+      "role": "CFO & COO",
+      "phone": "+27 72 707 3468",
+      "email": "dean@aerobotics.com",
+      "website": "https://www.aerobotics.com",
+      "translations": {
+        "es": {
+          "role": "CFO y COO"
+        },
+        "pt": {
+          "role": "CFO e COO"
+        },
+        "fr": {
+          "role": "CFO et COO"
+        },
+        "it": {
+          "role": "CFO e COO"
+        },
+        "pl": {
+          "role": "CFO i COO"
+        },
+        "tr": {
+          "role": "CFO ve COO"
+        },
+        "ar": {
+          "role": "المدير المالي ومدير العمليات"
+        },
+        "zh": {
+          "role": "財務總監兼營運總監"
+        }
+      }
+    },
+    {
+      "id": "p-ross-foreman",
+      "slug": "ross-foreman",
+      "name": "Ross Foreman",
+      "role": "Chief Growth Officer",
+      "phone": "+27 74 719 3407",
+      "email": "ross.foreman@aerobotics.com",
+      "website": "https://www.aerobotics.com",
+      "translations": {
+        "es": {
+          "role": "Director de Crecimiento"
+        },
+        "pt": {
+          "role": "Diretor de Crescimento"
+        },
+        "fr": {
+          "role": "Directeur de la croissance"
+        },
+        "it": {
+          "role": "Direttore della Crescita"
+        },
+        "pl": {
+          "role": "Dyrektor ds. Wzrostu"
+        },
+        "tr": {
+          "role": "Büyüme Direktörü"
+        },
+        "ar": {
+          "role": "رئيس قسم النمو"
+        },
+        "zh": {
+          "role": "首席增長官"
+        }
+      }
+    },
+    {
+      "id": "p-jc-van-der-walt",
+      "slug": "jc-van-der-walt",
+      "name": "JC van der Walt",
+      "role": "Head of Customer Success",
+      "phone": "+27 83 252 6462",
+      "email": "jc@aerobotics.com",
+      "website": "https://www.aerobotics.com",
+      "translations": {
+        "es": {
+          "role": "Director de Éxito del Cliente"
+        },
+        "pt": {
+          "role": "Diretor de Sucesso do Cliente"
+        },
+        "fr": {
+          "role": "Directeur de la réussite client"
+        },
+        "it": {
+          "role": "Direttore Customer Success"
+        },
+        "pl": {
+          "role": "Dyrektor ds. Sukcesu Klienta"
+        },
+        "tr": {
+          "role": "Müşteri Başarısı Direktörü"
+        },
+        "ar": {
+          "role": "رئيس قسم نجاح العملاء"
+        },
+        "zh": {
+          "role": "客戶成功主管"
+        }
+      }
+    },
+    {
+      "id": "p-victor-van-den-berg",
+      "slug": "victor-van-den-berg",
+      "name": "Victor van den Berg",
+      "role": "Chief Commercial Officer",
+      "phone": "+27 76 625 9273",
+      "email": "vic@aerobotics.com",
+      "website": "https://www.aerobotics.com",
+      "translations": {
+        "es": {
+          "role": "Director Comercial"
+        },
+        "pt": {
+          "role": "Diretor Comercial"
+        },
+        "fr": {
+          "role": "Directeur commercial"
+        },
+        "it": {
+          "role": "Direttore Commerciale"
+        },
+        "pl": {
+          "role": "Dyrektor Handlowy"
+        },
+        "tr": {
+          "role": "Ticari Direktör"
+        },
+        "ar": {
+          "role": "الرئيس التجاري"
+        },
+        "zh": {
+          "role": "首席商務官"
+        }
+      }
+    },
+    {
+      "id": "p-bernardo-costa",
+      "slug": "bernardo-costa",
+      "name": "Bernardo Costa",
+      "role": "Head of Global Partnerships",
+      "phone": "+44 7391 602660",
+      "email": "bernardo@aerobotics.com",
+      "website": "https://www.aerobotics.com",
+      "translations": {
+        "es": {
+          "role": "Director de Alianzas Globales"
+        },
+        "pt": {
+          "role": "Diretor de Parcerias Globais"
+        },
+        "fr": {
+          "role": "Directeur des partenariats internationaux"
+        },
+        "it": {
+          "role": "Direttore delle Partnership Globali"
+        },
+        "pl": {
+          "role": "Dyrektor ds. Partnerstw Globalnych"
+        },
+        "tr": {
+          "role": "Küresel Ortaklıklar Direktörü"
+        },
+        "ar": {
+          "role": "رئيس قسم الشراكات العالمية"
+        },
+        "zh": {
+          "role": "全球合作夥伴主管"
+        }
+      }
+    },
+    {
+      "id": "p-juan-gonzalez-perez",
+      "slug": "juan-gonzalez-perez",
+      "name": "Juan González Pérez",
+      "role": "Business Development Manager: Spain & Portugal",
+      "phone": "+34 694 42 03 53",
+      "email": "juan@aerobotics.com",
+      "website": "https://www.aerobotics.com",
+      "translations": {
+        "es": {
+          "role": "Gerente de Desarrollo de Negocios: España y Portugal"
+        },
+        "pt": {
+          "role": "Gestor de Desenvolvimento de Negócio: Espanha e Portugal"
+        },
+        "fr": {
+          "role": "Responsable du développement commercial : Espagne et Portugal"
+        },
+        "it": {
+          "role": "Responsabile Sviluppo Commerciale: Spagna e Portogallo"
+        },
+        "de": {
+          "role": "Business Development Manager: Spanien & Portugal"
+        },
+        "pl": {
+          "role": "Menedżer ds. Rozwoju Biznesu: Hiszpania i Portugalia"
+        },
+        "tr": {
+          "role": "İş Geliştirme Müdürü: İspanya ve Portekiz"
+        },
+        "ar": {
+          "role": "مدير تطوير الأعمال: إسبانيا والبرتغال"
+        },
+        "zh": {
+          "role": "業務發展經理：西班牙及葡萄牙"
+        }
+      }
+    },
+    {
+      "id": "p-claudia-morell",
+      "slug": "claudia-morell",
+      "name": "Claudia Morell",
+      "role": "Customer Success Manager: Spain",
+      "email": "claudia.morell@aerobotics.com",
+      "website": "https://www.aerobotics.com",
+      "translations": {
+        "es": {
+          "role": "Gerente de Éxito del Cliente: España"
+        },
+        "pt": {
+          "role": "Gestora de Sucesso do Cliente: Espanha"
+        },
+        "fr": {
+          "role": "Responsable de la réussite client : Espagne"
+        },
+        "it": {
+          "role": "Customer Success Manager: Spagna"
+        },
+        "de": {
+          "role": "Customer Success Manager: Spanien"
+        },
+        "pl": {
+          "role": "Menedżer ds. Sukcesu Klienta: Hiszpania"
+        },
+        "tr": {
+          "role": "Müşteri Başarı Müdürü: İspanya"
+        },
+        "ar": {
+          "role": "مدير نجاح العملاء: إسبانيا"
+        },
+        "zh": {
+          "role": "客戶成功經理：西班牙"
+        }
+      }
+    },
+    {
+      "id": "p-benjamin-sharpe",
+      "slug": "benjamin-sharpe",
+      "name": "Benjamin Sharpe",
+      "role": "General Manager: Asia Pacific",
+      "phone": "+61 422 240 416",
+      "email": "benjamin.sharpe@aerobotics.com",
+      "website": "https://www.aerobotics.com",
+      "translations": {
+        "es": {
+          "role": "Director General: Asia-Pacífico"
+        },
+        "pt": {
+          "role": "Diretor-Geral: Ásia-Pacífico"
+        },
+        "fr": {
+          "role": "Directeur général : Asie-Pacifique"
+        },
+        "it": {
+          "role": "Direttore Generale: Asia-Pacifico"
+        },
+        "de": {
+          "role": "General Manager: Asien-Pazifik"
+        },
+        "pl": {
+          "role": "Dyrektor Generalny: Azja i Pacyfik"
+        },
+        "tr": {
+          "role": "Genel Müdür: Asya-Pasifik"
+        },
+        "ar": {
+          "role": "المدير العام: آسيا والمحيط الهادئ"
+        },
+        "zh": {
+          "role": "總經理：亞太區"
+        }
+      }
+    },
+    {
+      "id": "p-mateo-gimenez",
+      "slug": "mateo-gimenez",
+      "name": "Mateo Gimenez",
+      "role": "Business Development Manager",
+      "phone": "+61 439 266 291",
+      "showWhatsapp": true,
+      "email": "mateog@aerobotics.com",
+      "website": "https://www.aerobotics.com",
+      "translations": {
+        "es": {
+          "role": "Gerente de Desarrollo de Negocios"
+        },
+        "pt": {
+          "role": "Gestor de Desenvolvimento de Negócio"
+        },
+        "fr": {
+          "role": "Responsable du développement commercial"
+        },
+        "it": {
+          "role": "Responsabile Sviluppo Commerciale"
+        },
+        "pl": {
+          "role": "Menedżer ds. Rozwoju Biznesu"
+        },
+        "tr": {
+          "role": "İş Geliştirme Müdürü"
+        },
+        "ar": {
+          "role": "مدير تطوير الأعمال"
+        },
+        "zh": {
+          "role": "業務發展經理"
+        }
+      }
+    },
+    {
+      "id": "p-lucas-schutte",
+      "slug": "lucas-schutte",
+      "name": "Lucas Schutte",
+      "role": "General Manager: SADC",
+      "phone": "+27 72 313 6008",
+      "email": "lucas.schutte@aerobotics.com",
+      "website": "https://www.aerobotics.com",
+      "translations": {
+        "es": {
+          "role": "Director General: SADC"
+        },
+        "pt": {
+          "role": "Diretor-Geral: SADC"
+        },
+        "fr": {
+          "role": "Directeur général : SADC"
+        },
+        "it": {
+          "role": "Direttore Generale: SADC"
+        },
+        "pl": {
+          "role": "Dyrektor Generalny: SADC"
+        },
+        "tr": {
+          "role": "Genel Müdür: SADC"
+        },
+        "ar": {
+          "role": "المدير العام: منطقة سادك"
+        },
+        "zh": {
+          "role": "總經理：南部非洲"
+        }
+      }
+    },
+    {
+      "id": "p-rianza-meyer",
+      "slug": "rianza-meyer",
+      "name": "Rianza Meyer",
+      "role": "Customer Success Manager: South Africa",
+      "phone": "+27 84 210 8479",
+      "email": "rianza.meyer@aerobotics.com",
+      "website": "https://www.aerobotics.com",
+      "translations": {
+        "es": {
+          "role": "Gerente de Éxito del Cliente: Sudáfrica"
+        },
+        "pt": {
+          "role": "Gestora de Sucesso do Cliente: África do Sul"
+        },
+        "fr": {
+          "role": "Responsable de la réussite client : Afrique du Sud"
+        },
+        "it": {
+          "role": "Customer Success Manager: Sudafrica"
+        },
+        "de": {
+          "role": "Customer Success Manager: Südafrika"
+        },
+        "pl": {
+          "role": "Menedżer ds. Sukcesu Klienta: Afryka Południowa"
+        },
+        "tr": {
+          "role": "Müşteri Başarı Müdürü: Güney Afrika"
+        },
+        "ar": {
+          "role": "مدير نجاح العملاء: جنوب أفريقيا"
+        },
+        "zh": {
+          "role": "客戶成功經理：南非"
+        }
+      }
+    },
+    {
+      "id": "p-anas-choukri",
+      "slug": "anas-choukri",
+      "name": "Anas Choukri",
+      "role": "Business Development Manager: Morocco",
+      "phone": "+212 6 58 17 42 99",
+      "email": "anas.choukri@aerobotics.com",
+      "website": "https://www.aerobotics.com",
+      "translations": {
+        "es": {
+          "role": "Gerente de Desarrollo de Negocios: Marruecos"
+        },
+        "pt": {
+          "role": "Gestor de Desenvolvimento de Negócio: Marrocos"
+        },
+        "fr": {
+          "role": "Responsable du développement commercial : Maroc"
+        },
+        "it": {
+          "role": "Responsabile Sviluppo Commerciale: Marocco"
+        },
+        "de": {
+          "role": "Business Development Manager: Marokko"
+        },
+        "pl": {
+          "role": "Menedżer ds. Rozwoju Biznesu: Maroko"
+        },
+        "tr": {
+          "role": "İş Geliştirme Müdürü: Fas"
+        },
+        "ar": {
+          "role": "مدير تطوير الأعمال: المغرب"
+        },
+        "zh": {
+          "role": "業務發展經理：摩洛哥"
+        }
+      }
+    },
+    {
+      "id": "p-vicente-traviesa-olivari",
+      "slug": "vicente-traviesa-olivari",
+      "name": "Vicente Traviesa Olivari",
+      "role": "Business Development Manager: LATAM",
+      "phone": "+56 9 9999 5111",
+      "email": "vicente@aerobotics.com",
+      "website": "https://www.aerobotics.com",
+      "translations": {
+        "es": {
+          "role": "Gerente de Desarrollo de Negocios: Latinoamérica"
+        },
+        "pt": {
+          "role": "Gestor de Desenvolvimento de Negócio: América Latina"
+        },
+        "fr": {
+          "role": "Responsable du développement commercial : Amérique latine"
+        },
+        "it": {
+          "role": "Responsabile Sviluppo Commerciale: America Latina"
+        },
+        "de": {
+          "role": "Business Development Manager: Lateinamerika"
+        },
+        "pl": {
+          "role": "Menedżer ds. Rozwoju Biznesu: Ameryka Łacińska"
+        },
+        "tr": {
+          "role": "İş Geliştirme Müdürü: Latin Amerika"
+        },
+        "ar": {
+          "role": "مدير تطوير الأعمال: أمريكا اللاتينية"
+        },
+        "zh": {
+          "role": "業務發展經理：拉丁美洲"
+        }
+      }
+    },
+    {
+      "id": "p-benjamin-castro",
+      "slug": "benjamin-castro",
+      "name": "Benjamín Castro",
+      "role": "Customer Success Manager: South America",
+      "phone": "+56 9 6469 0017",
+      "email": "benjamin.castro@aerobotics.com",
+      "website": "https://www.aerobotics.com",
+      "translations": {
+        "es": {
+          "role": "Gerente de Éxito del Cliente: Sudamérica"
+        },
+        "pt": {
+          "role": "Gestor de Sucesso do Cliente: América do Sul"
+        },
+        "fr": {
+          "role": "Responsable de la réussite client : Amérique du Sud"
+        },
+        "it": {
+          "role": "Customer Success Manager: Sud America"
+        },
+        "de": {
+          "role": "Customer Success Manager: Südamerika"
+        },
+        "pl": {
+          "role": "Menedżer ds. Sukcesu Klienta: Ameryka Południowa"
+        },
+        "tr": {
+          "role": "Müşteri Başarı Müdürü: Güney Amerika"
+        },
+        "ar": {
+          "role": "مدير نجاح العملاء: أمريكا الجنوبية"
+        },
+        "zh": {
+          "role": "客戶成功經理：南美洲"
+        }
+      }
+    },
+    {
+      "id": "p-volkan-akdemir",
+      "slug": "volkan-akdemir",
+      "name": "Volkan Akdemir",
+      "role": "Business Development Manager: Turkey",
+      "phone": "+90 541 807 08 30",
+      "email": "volkan@aerobotics.com",
+      "website": "https://www.aerobotics.com",
+      "translations": {
+        "es": {
+          "role": "Gerente de Desarrollo de Negocios: Turquía"
+        },
+        "pt": {
+          "role": "Gestor de Desenvolvimento de Negócio: Turquia"
+        },
+        "fr": {
+          "role": "Responsable du développement commercial : Turquie"
+        },
+        "it": {
+          "role": "Responsabile Sviluppo Commerciale: Turchia"
+        },
+        "de": {
+          "role": "Business Development Manager: Türkei"
+        },
+        "pl": {
+          "role": "Menedżer ds. Rozwoju Biznesu: Turcja"
+        },
+        "tr": {
+          "role": "İş Geliştirme Müdürü: Türkiye"
+        },
+        "ar": {
+          "role": "مدير تطوير الأعمال: تركيا"
+        },
+        "zh": {
+          "role": "業務發展經理：土耳其"
+        }
+      }
+    },
+    {
+      "id": "p-chris-lawson",
+      "slug": "chris-lawson",
+      "name": "Chris Lawson",
+      "role": "GM of Customer Success: US",
+      "phone": "+1 209-471-0662",
+      "email": "chris@aerobotics.com",
+      "website": "https://www.aerobotics.com",
+      "translations": {
+        "es": {
+          "role": "Director General de Éxito del Cliente: EE. UU."
+        },
+        "pt": {
+          "role": "Diretor-Geral de Sucesso do Cliente: EUA"
+        },
+        "fr": {
+          "role": "Directeur général de la réussite client : États-Unis"
+        },
+        "it": {
+          "role": "Direttore Generale Customer Success: Stati Uniti"
+        },
+        "de": {
+          "role": "General Manager Customer Success: USA"
+        },
+        "pl": {
+          "role": "Dyrektor Generalny ds. Sukcesu Klienta: USA"
+        },
+        "tr": {
+          "role": "Müşteri Başarısı Genel Müdürü: ABD"
+        },
+        "ar": {
+          "role": "المدير العام لنجاح العملاء: الولايات المتحدة"
+        },
+        "zh": {
+          "role": "客戶成功總經理：美國"
+        }
+      }
+    },
+    {
+      "id": "p-javier-lopez",
+      "slug": "javier-lopez",
+      "name": "Javier Lopez",
+      "role": "Business Development Director: Pacific Northwest",
+      "phone": "+1 509-831-0038",
+      "email": "javier@aerobotics.com",
+      "website": "https://www.aerobotics.com",
+      "translations": {
+        "es": {
+          "role": "Director de Desarrollo de Negocios: Noroeste del Pacífico (EE. UU.)"
+        },
+        "pt": {
+          "role": "Diretor de Desenvolvimento de Negócio: Noroeste do Pacífico (EUA)"
+        },
+        "fr": {
+          "role": "Directeur du développement commercial : Nord-Ouest Pacifique (États-Unis)"
+        },
+        "it": {
+          "role": "Direttore Sviluppo Commerciale: Pacifico nord-occidentale (USA)"
+        },
+        "de": {
+          "role": "Business Development Director: Pazifischer Nordwesten (USA)"
+        },
+        "pl": {
+          "role": "Dyrektor ds. Rozwoju Biznesu: Północno-zachodnie USA"
+        },
+        "tr": {
+          "role": "İş Geliştirme Direktörü: Pasifik Kuzeybatı (ABD)"
+        },
+        "ar": {
+          "role": "مدير إدارة تطوير الأعمال: شمال غرب المحيط الهادئ (الولايات المتحدة)"
+        },
+        "zh": {
+          "role": "業務發展總監：美國太平洋西北地區"
+        }
+      }
+    },
+    {
+      "id": "p-gilbert-rodriguez",
+      "slug": "gilbert-rodriguez",
+      "name": "Gilbert Rodriguez",
+      "role": "Business Development Director: California",
+      "phone": "+1 209-777-6906",
+      "email": "gilbert@aerobotics.com",
+      "website": "https://www.aerobotics.com",
+      "translations": {
+        "es": {
+          "role": "Director de Desarrollo de Negocios: California"
+        },
+        "pt": {
+          "role": "Diretor de Desenvolvimento de Negócio: Califórnia"
+        },
+        "fr": {
+          "role": "Directeur du développement commercial : Californie"
+        },
+        "it": {
+          "role": "Direttore Sviluppo Commerciale: California"
+        },
+        "de": {
+          "role": "Business Development Director: Kalifornien"
+        },
+        "pl": {
+          "role": "Dyrektor ds. Rozwoju Biznesu: Kalifornia"
+        },
+        "tr": {
+          "role": "İş Geliştirme Direktörü: Kaliforniya"
+        },
+        "ar": {
+          "role": "مدير إدارة تطوير الأعمال: كاليفورنيا"
+        },
+        "zh": {
+          "role": "業務發展總監：加州"
+        }
+      }
+    },
+    {
+      "id": "p-karim-masoud",
+      "slug": "karim-masoud",
+      "name": "Karim Masoud",
+      "role": "Business Development Manager: Egypt",
+      "phone": "+20 10 12292144",
+      "email": "karim.masoud@aerobotics.com",
+      "website": "https://www.aerobotics.com",
+      "translations": {
+        "es": {
+          "role": "Gerente de Desarrollo de Negocios: Egipto"
+        },
+        "pt": {
+          "role": "Gestor de Desenvolvimento de Negócio: Egito"
+        },
+        "fr": {
+          "role": "Responsable du développement commercial : Égypte"
+        },
+        "it": {
+          "role": "Responsabile Sviluppo Commerciale: Egitto"
+        },
+        "de": {
+          "role": "Business Development Manager: Ägypten"
+        },
+        "pl": {
+          "role": "Menedżer ds. Rozwoju Biznesu: Egipt"
+        },
+        "tr": {
+          "role": "İş Geliştirme Müdürü: Mısır"
+        },
+        "ar": {
+          "role": "مدير تطوير الأعمال: مصر"
+        },
+        "zh": {
+          "role": "業務發展經理：埃及"
+        }
+      }
+    },
+    {
+      "id": "p-sean-olivari",
+      "slug": "sean-olivari",
+      "name": "Sean Olivari",
+      "role": "General Manager: Southern and Southwestern USA",
+      "phone": "+1 928-444-0969",
+      "email": "seanolivari@gmail.com",
+      "website": "https://www.aerobotics.com",
+      "translations": {
+        "es": {
+          "role": "Director General: Sur y suroeste de EE. UU."
+        },
+        "pt": {
+          "role": "Diretor-Geral: Sul e Sudoeste dos EUA"
+        },
+        "fr": {
+          "role": "Directeur général : Sud et Sud-Ouest des États-Unis"
+        },
+        "it": {
+          "role": "Direttore Generale: Sud e Sud-Ovest degli USA"
+        },
+        "de": {
+          "role": "General Manager: Süden und Südwesten der USA"
+        },
+        "pl": {
+          "role": "Dyrektor Generalny: Południe i południowy zachód USA"
+        },
+        "tr": {
+          "role": "Genel Müdür: ABD Güney ve Güneybatı"
+        },
+        "ar": {
+          "role": "المدير العام: جنوب وجنوب غرب الولايات المتحدة"
+        },
+        "zh": {
+          "role": "總經理：美國南部及西南部"
+        }
+      }
+    },
+    {
+      "id": "p-alexander-oostendurp",
+      "slug": "alexander-oostendurp",
+      "name": "Alexander Oostendurp",
+      "role": "Junior Marketing Associate",
+      "phone": "+27 75 062 6962",
+      "email": "alex.oostendurp@aerobotics.com",
+      "website": "https://www.aerobotics.com",
+      "translations": {
+        "es": {
+          "role": "Asociado de Marketing Junior"
+        },
+        "pt": {
+          "role": "Associado Júnior de Marketing"
+        },
+        "fr": {
+          "role": "Chargé de marketing junior"
+        },
+        "it": {
+          "role": "Addetto Marketing Junior"
+        },
+        "pl": {
+          "role": "Młodszy Specjalista ds. Marketingu"
+        },
+        "tr": {
+          "role": "Junior Pazarlama Uzmanı"
+        },
+        "ar": {
+          "role": "أخصائي تسويق مبتدئ"
+        },
+        "zh": {
+          "role": "初級市場推廣專員"
+        }
+      }
+    },
+    {
+      "id": "p-liaan-j-v-vuuren",
+      "slug": "liaan-van-vuuren",
+      "name": "Liaan J.v.Vuuren",
+      "role": "Global Head Agronomist",
+      "phone": "+27 84 448 1643",
+      "email": "liaan@aerobotics.com",
+      "website": "https://www.aerobotics.com",
+      "translations": {
+        "es": {
+          "role": "Agrónomo Jefe Global"
+        },
+        "pt": {
+          "role": "Agrónomo-Chefe Global"
+        },
+        "fr": {
+          "role": "Responsable mondial de l'agronomie"
+        },
+        "it": {
+          "role": "Capo Agronomo Globale"
+        },
+        "pl": {
+          "role": "Globalny Główny Agronom"
+        },
+        "tr": {
+          "role": "Küresel Baş Agronom"
+        },
+        "ar": {
+          "role": "كبير المهندسين الزراعيين عالميًا"
+        },
+        "zh": {
+          "role": "全球首席農藝師"
+        }
+      }
+    },
+    {
+      "id": "p-xavier-moley",
+      "slug": "xavier-moley",
+      "name": "Xavier Moley",
+      "role": "Business Developer: LATAM",
+      "phone": "+51 939 782 984",
+      "showWhatsapp": true,
+      "email": "xavier.moley@aerobotics.com",
+      "website": "https://www.aerobotics.com",
+      "translations": {
+        "es": {
+          "role": "Ejecutivo de Desarrollo de Negocios: Latinoamérica"
+        },
+        "pt": {
+          "role": "Executivo de Desenvolvimento de Negócio: América Latina"
+        },
+        "fr": {
+          "role": "Chargé de développement commercial : Amérique latine"
+        },
+        "it": {
+          "role": "Business Developer: America Latina"
+        },
+        "de": {
+          "role": "Business Developer: Lateinamerika"
+        },
+        "pl": {
+          "role": "Specjalista ds. Rozwoju Biznesu: Ameryka Łacińska"
+        },
+        "tr": {
+          "role": "İş Geliştirme Uzmanı: Latin Amerika"
+        },
+        "ar": {
+          "role": "مسؤول تطوير الأعمال: أمريكا اللاتينية"
+        },
+        "zh": {
+          "role": "業務拓展專員：拉丁美洲"
+        }
+      }
+    },
+    {
+      "id": "p-giacomo-tolomelli",
+      "slug": "giacomo-tolomelli",
+      "name": "Giacomo Tolomelli",
+      "role": "Business Development Manager: Italy",
+      "phone": "+39 347 926 5709",
+      "email": "giacomo@aerobotics.com",
+      "website": "https://www.aerobotics.com",
+      "translations": {
+        "es": {
+          "role": "Gerente de Desarrollo de Negocios: Italia"
+        },
+        "pt": {
+          "role": "Gestor de Desenvolvimento de Negócio: Itália"
+        },
+        "fr": {
+          "role": "Responsable du développement commercial : Italie"
+        },
+        "it": {
+          "role": "Responsabile Sviluppo Commerciale: Italia"
+        },
+        "de": {
+          "role": "Business Development Manager: Italien"
+        },
+        "pl": {
+          "role": "Menedżer ds. Rozwoju Biznesu: Włochy"
+        },
+        "tr": {
+          "role": "İş Geliştirme Müdürü: İtalya"
+        },
+        "ar": {
+          "role": "مدير تطوير الأعمال: إيطاليا"
+        },
+        "zh": {
+          "role": "業務發展經理：意大利"
+        }
+      }
+    },
+    {
+      "id": "p-brett-agiotis",
+      "slug": "brett-agiotis",
+      "name": "Brett Agiotis",
+      "role": "Customer Growth Manager",
+      "phone": "+27 62 115 8916",
+      "showWhatsapp": true,
+      "email": "brett@aerobotics.com",
+      "website": "https://www.aerobotics.com",
+      "translations": {
+        "es": {
+          "role": "Gerente de Crecimiento de Clientes"
+        },
+        "pt": {
+          "role": "Gestor de Crescimento de Clientes"
+        },
+        "fr": {
+          "role": "Responsable de la croissance client"
+        },
+        "it": {
+          "role": "Responsabile Crescita Clienti"
+        },
+        "pl": {
+          "role": "Menedżer ds. Rozwoju Klientów"
+        },
+        "tr": {
+          "role": "Müşteri Büyüme Müdürü"
+        },
+        "ar": {
+          "role": "مدير نمو العملاء"
+        },
+        "zh": {
+          "role": "客戶增長經理"
+        }
+      }
     }
   ]
 }

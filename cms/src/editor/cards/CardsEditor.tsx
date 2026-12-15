@@ -163,7 +163,18 @@ export function CardsEditor({ onClose, aside }: { onClose?: () => void; aside?: 
         </div>
 
         <div className="lk-preview" role="tabpanel" aria-label="Preview">
-          {languagesOf(doc).length > 1 ? (
+          {languagesOf(doc).length > 3 ? (
+            <label className="lk-field cd-preview-lang">
+              <span>Preview language</span>
+              <select value={previewLang && languagesOf(doc).includes(previewLang) ? previewLang : languagesOf(doc)[0]!} onChange={(e) => setPreviewLang(e.target.value as CardLanguage)}>
+                {languagesOf(doc).map((l) => (
+                  <option key={l} value={l}>
+                    {LANGUAGE_NAME[l]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : languagesOf(doc).length > 1 ? (
             <Seg label="Preview language" value={previewLang && languagesOf(doc).includes(previewLang) ? previewLang : languagesOf(doc)[0]!} options={languagesOf(doc).map((l) => [l, LANGUAGE_NAME[l]])} onPick={(v) => setPreviewLang(v as CardLanguage)} />
           ) : null}
           <CardPreview doc={doc} person={person} lang={previewLang ?? undefined} />
@@ -215,15 +226,22 @@ function PersonCard({ doc, person: p, onChange, onRemove }: { doc: CardsDoc; per
       <Text label="Job title" value={p.role} max={80} placeholder="Head of Design" onChange={(role) => set("role", role)} />
       <Text label="Company" hint={doc.company ? `if not ${doc.company}` : undefined} value={p.company} max={80} onChange={(company) => set("company", company)} />
       <Text label="One line" value={p.note} max={200} multiline onChange={(note) => set("note", note)} />
-      {languagesOf(doc)
-        .slice(1)
-        .map((l) => (
-          <fieldset key={l} className="cd-translation">
-            <legend>In {LANGUAGE_NAME[l]}</legend>
-            <Text label="Job title" hint="blank: the main one shows" value={p.translations?.[l]?.role} max={80} placeholder={p.role} onChange={(role) => onChange((x) => withTranslation(x, l, { role }))} />
-            <Text label="One line" value={p.translations?.[l]?.note} max={200} multiline placeholder={p.note} onChange={(note) => onChange((x) => withTranslation(x, l, { note }))} />
-          </fieldset>
-        ))}
+      {languagesOf(doc).length > 1 ? (
+        <details className="cd-translations">
+          <summary>
+            Translations <small>{translated(doc, p)} of {languagesOf(doc).length - 1} languages</small>
+          </summary>
+          {languagesOf(doc)
+            .slice(1)
+            .map((l) => (
+              <fieldset key={l} className="cd-translation">
+                <legend>In {LANGUAGE_NAME[l]}</legend>
+                <Text label="Job title" hint="blank: the main one shows" value={p.translations?.[l]?.role} max={80} placeholder={p.role} onChange={(role) => onChange((x) => withTranslation(x, l, { role }))} />
+                <Text label="One line" value={p.translations?.[l]?.note} max={200} multiline placeholder={p.note} onChange={(note) => onChange((x) => withTranslation(x, l, { note }))} />
+              </fieldset>
+            ))}
+        </details>
+      ) : null}
       <Text label="Phone" value={p.phone} max={40} type="tel" placeholder="+27 82 123 4567" check={PHONE} problem="Write it with the country code, like +27 82 123 4567" onChange={(phone) => set("phone", phone)} />
       <label className="lk-check">
         <input type="checkbox" checked={!!p.showWhatsapp || !!p.whatsapp} onChange={(e) => onChange((x) => ({ ...x, showWhatsapp: e.target.checked || undefined, whatsapp: e.target.checked ? x.whatsapp : undefined }))} />
@@ -268,15 +286,23 @@ function withTranslation(p: Person, lang: CardLanguage, patch: { role?: string; 
   return { ...p, translations: Object.keys(t).length ? t : undefined };
 }
 
-/** The card's main language and an optional second one (the card's language switch). */
+/** How many of the card's other languages have this person's job title or line translated. */
+const translated = (doc: CardsDoc, p: Person) => languagesOf(doc).slice(1).filter((l) => p.translations?.[l]?.role || p.translations?.[l]?.note).length;
+
+/** The card's main language and the others visitors can switch to (a switch, or a menu past three). */
 function Languages({ doc, onChange }: { doc: CardsDoc; onChange: (l: CardLanguage[] | undefined) => void }) {
-  const [main, second] = languagesOf(doc);
-  const set = (m: CardLanguage, s2: CardLanguage | "") => onChange(m === "en" && !s2 ? undefined : s2 && s2 !== m ? [m, s2] : [m]);
+  const langs = languagesOf(doc);
+  const main = langs[0]!;
+  const set = (m: CardLanguage, others: CardLanguage[]) => {
+    // Keep the order of CARD_LANGUAGES after the main one, so the menu reads the same on every card.
+    const rest = CARD_LANGUAGES.filter((l) => l !== m && others.includes(l));
+    onChange(m === "en" && !rest.length ? undefined : [m, ...rest]);
+  };
   return (
     <div className="cd-langs-field">
       <label className="lk-field">
         <span>Main language</span>
-        <select value={main} onChange={(e) => set(e.target.value as CardLanguage, second ?? "")}>
+        <select value={main} onChange={(e) => set(e.target.value as CardLanguage, langs.slice(1))}>
           {CARD_LANGUAGES.map((l) => (
             <option key={l} value={l}>
               {LANGUAGE_NAME[l]}
@@ -284,19 +310,17 @@ function Languages({ doc, onChange }: { doc: CardsDoc; onChange: (l: CardLanguag
           ))}
         </select>
       </label>
-      <label className="lk-field">
-        <span>
-          Second language <small>adds a switch</small>
-        </span>
-        <select value={second ?? ""} onChange={(e) => set(main!, e.target.value as CardLanguage | "")}>
-          <option value="">None</option>
-          {CARD_LANGUAGES.filter((l) => l !== main).map((l) => (
-            <option key={l} value={l}>
-              {LANGUAGE_NAME[l]}
-            </option>
-          ))}
-        </select>
-      </label>
+      <fieldset className="cd-langs-other">
+        <legend>
+          Also in <small>visitors pick on the card</small>
+        </legend>
+        {CARD_LANGUAGES.filter((l) => l !== main).map((l) => (
+          <label key={l} className="lk-check">
+            <input type="checkbox" checked={langs.includes(l)} onChange={(e) => set(main, e.target.checked ? [...langs.slice(1), l] : langs.slice(1).filter((x) => x !== l))} />
+            <span>{LANGUAGE_NAME[l]}</span>
+          </label>
+        ))}
+      </fieldset>
     </div>
   );
 }

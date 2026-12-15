@@ -92,3 +92,25 @@ describe("two languages (the switch)", () => {
     expect(html).not.toContain("data-l=");
   });
 });
+
+describe("many languages (the menu)", () => {
+  const all: CardsDoc = { ...doc, languages: ["en", "es", "pt", "fr", "it", "de", "pl", "tr", "ar", "zh"], people: [{ ...alex, role: "Business Development Manager: Turkey", phone: "+90 541 807 08 30", translations: { tr: { role: "İş Geliştirme Müdürü: Türkiye" }, ar: { role: "مدير تطوير الأعمال: تركيا" } } }] };
+  const p = all.people[0]!;
+
+  it("past three languages, a menu with each language in its own words", () => {
+    const html = renderCardPage(all, p, { origin: "https://example.com" });
+    expect(html).toContain('<select id="cd-lang"');
+    expect(html).toContain('<option value="tr" lang="tr">Türkçe</option>');
+    expect(html).toContain('<option value="zh" lang="zh-Hant">中文</option>');
+    expect(html).not.toContain('data-set="es"');
+    expect(html).toContain('<span data-l="tr" lang="tr">İş Geliştirme Müdürü: Türkiye · Aerobotics</span>');
+    expect(html).toContain('<span data-l="zh" lang="zh-Hant">儲存聯絡人</span>');
+  });
+
+  it("Arabic reads right to left, with numbers still left to right", () => {
+    const html = renderCardPage(all, p, { preview: true, lang: "ar" });
+    expect(html).toContain('<html lang="ar" data-lang="ar" dir="rtl">');
+    expect(html).toContain('<span data-l="ar" lang="ar" dir="rtl">حفظ جهة الاتصال</span>');
+    expect(html).toContain('<bdi dir="ltr">+90 541 807 08 30</bdi>');
+  });
+});
