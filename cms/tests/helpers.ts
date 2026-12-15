@@ -1,4 +1,4 @@
-import { type APIRequestContext, type Page } from "@playwright/test";
+import { expect, type APIRequestContext, type Page } from "@playwright/test";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -136,4 +136,25 @@ export async function classicNav(request: APIRequestContext, password: string) {
   ops.push({ op: "set", key: "nav", value: { ...site.nav, items } });
   const res = await request.post("/api/editor/ops", { headers: bearer(password), data: { ops } });
   if (!res.ok()) throw new Error(`could not set the test nav: ${res.status()}`);
+}
+
+/**
+ * Waits until the board's zoom holds still. On opening, the board fits the page and fits again as
+ * notes join the top dock (the demo notice, draft sync), until someone presses, types or scrolls
+ * (board/store.ts refitIfUntouched). A test that measures a handle or reads the zoom before that
+ * settles can press where the handle used to be, so it misses under load.
+ */
+export async function waitForSteadyZoom(page: Page) {
+  let last = "";
+  await expect
+    .poll(
+      async () => {
+        const z = (await page.locator(".bd").getAttribute("data-zoom")) ?? "";
+        const same = z !== "" && z === last;
+        last = z;
+        return same;
+      },
+      { intervals: [600], timeout: 15_000 },
+    )
+    .toBe(true);
 }
