@@ -44,6 +44,19 @@ Agreed with Alex on 19 Nov 2026 after an end-to-end review of the editor (full n
 7. Engine / site-pack split for the Aerobotics website (see HANDBOOK.md §7). Started: the Aerobotics block pack (`components/aerobotics/`) is in the demo's Brand tab.
 8. Variants front and centre (`EDITOR-VARIANTS.md`): rows on the board, propose, vote, Review, Pick keeping earlier versions. Next: A/B tests from variants, notifications.
 
+## Next section: event and marketing tools (proposed 15 Dec 2026, not agreed yet)
+
+Tools we could build into the CMS instead of renting. Research, sources and effort in
+`EVENTS-AND-MARKETING-TOOLS.md`. Alex picks what goes into the order of work.
+
+- **For the next event:** staff cards with QR and NFC; an event page kit with counted QR codes;
+  booth lead capture (badge QR or card photo, qualifying questions, offline, into HubSpot); instant
+  follow-up; book a demo; a booth game and screen (from the rodeo game); photo booth and gallery;
+  a post-event report.
+- **Everyday marketing:** short links with UTM and QR; share previews; a signup block; a testimonial
+  wall; a social planner; a press kit.
+- **Suggested first:** staff cards, event page kit and lead capture, then follow-up and the report.
+
 ## Tests to rewrite
 
 Updated 28 Nov: the shared drift is fixed (the save dot and live dot became the status pill; variant
