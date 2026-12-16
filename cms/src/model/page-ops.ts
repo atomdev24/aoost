@@ -1,6 +1,6 @@
 import { getComponent } from "../components/registry";
 import { resolve, setAt } from "../responsive/resolve";
-import { DEFAULT_FRAME_FIT, newId, type Breakpoint, type Node, type Overlay, type Page, type Responsive, type Section, type SectionLayout, type Style } from "../schema";
+import { BREAKPOINT_LABEL, DEFAULT_FRAME_FIT, newId, type Breakpoint, type Node, type Overlay, type Page, type Responsive, type Section, type SectionLayout, type Style } from "../schema";
 
 /**
  * Pure edits to one page: used by the layers panel, the overlay panel and
@@ -162,6 +162,17 @@ export function setHiddenEverywhere(page: Page, id: string, hidden: boolean): Pa
 /** Hidden on every size: it isn't on the site at all. */
 export function isHiddenEverywhere(item: Section | Node): boolean {
   return (["mobile", "tablet", "desktop", "widescreen"] as const).every((bp) => isHidden(item, bp));
+}
+
+/**
+ * For a block hidden on some sizes but not all: the sizes it still shows on, as a short note
+ * ("Mobile, Tablet only"), so hiding on one size isn't mistaken for taking it off the site.
+ * Null when it shows everywhere or nowhere.
+ */
+export function shownOnlyNote(item: Section | Node): string | null {
+  const sizes = (["mobile", "tablet", "desktop", "widescreen"] as const).filter((bp) => !isHidden(item, bp));
+  if (sizes.length === 0 || sizes.length === 4) return null;
+  return `${sizes.map((bp) => BREAKPOINT_LABEL[bp]).join(", ")} only`;
 }
 
 export function isHidden(item: Section | Node, bp: Breakpoint): boolean {

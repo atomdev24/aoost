@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { Page, Site } from "../schema";
 import { fixtureSite as seedSite } from "../seed/fixture";
 import { BREAKPOINTS } from "../schema";
-import { addNode, addSection, createNode, createOverlay, createSection, duplicate, isHidden, locate, moveNode, moveSection, nudgeOrder, remove, rename, setHidden, setHiddenEverywhere, isHiddenEverywhere, setLocked, updateNode, updateOverlay } from "./page-ops";
+import { addNode, addSection, createNode, createOverlay, createSection, duplicate, isHidden, locate, moveNode, moveSection, nudgeOrder, remove, rename, setHidden, setHiddenEverywhere, isHiddenEverywhere, shownOnlyNote, setLocked, updateNode, updateOverlay } from "./page-ops";
 
 const home = Site.parse(seedSite).pages[0]!;
 const ids = (p: typeof home) => p.sections.map((s) => s.id);
@@ -51,6 +51,14 @@ describe("page ops", () => {
     expect(isHidden(section, "desktop")).toBe(false);
     const again = setHidden(setHidden(home, "home-latest", "mobile", true), "home-latest", "mobile", false).sections[2]!;
     expect(again.layout).toEqual(home.sections[2]!.layout);
+  });
+  it("notes the sizes a partly hidden block still shows on", () => {
+    const section = (p: typeof home) => p.sections.find((x) => x.id === "home-latest")!;
+    expect(shownOnlyNote(section(home))).toBeNull();
+    // Hidden on Desktop (which Widescreen inherits): it still shows on phones and tablets.
+    expect(shownOnlyNote(section(setHidden(home, "home-latest", "desktop", true)))).toBe("Mobile, Tablet only");
+    expect(shownOnlyNote(section(setHidden(home, "home-latest", "mobile", true)))).toBe("Desktop, Widescreen only");
+    expect(shownOnlyNote(section(setHiddenEverywhere(home, "home-latest", true)))).toBeNull();
   });
   it("hides a section from every size (off the site) and shows it again as it was", () => {
     const partly = setHidden(home, "home-latest", "desktop", true);
