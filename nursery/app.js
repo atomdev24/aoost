@@ -1,0 +1,274 @@
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+
+const PLANTS = [
+  { file: '/_blob/1c134f20400d85f723b2232fe8ca0d95', local: 'spekboom-01.glb', labelDeg: 137, no: '01', name: 'Spekboom', latin: 'Portulacaria afra', status: 'alive', scanned: '16.12.2026' },
+  { file: '/_blob/1b24dfded8ea71ef66a843d4eaac8b6e', local: 'spekboom-02.glb', labelDeg: 135, no: '02', name: 'Spekboom', latin: 'Portulacaria afra', status: 'alive', scanned: '16.12.2026' }
+];
+const SPACING = 0.36, SHELF_DEPTH = 0.24, SHELF_T = 0.036;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+const stage = document.getElementById('stage');
+const labelsEl = document.getElementById('labels');
+const panel = document.getElementById('panel');
+const loading = document.getElementById('loading');
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio, 1.5), 3));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = null;
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.3;
+
+const camera = new THREE.PerspectiveCamera(28, 1, 0.05, 50);
+const tex = new THREE.TextureLoader();
+const maxAniso = renderer.capabilities.getMaxAnisotropy();
+
+// The wall and shelf are a Blender render (a "plate") drawn behind the canvas.
+// Invisible stand-ins at the same place only catch the plants' shadows.
+const PLATES = { desk: { aspect: 2.4, d: 1.604 }, phone: { aspect: 0.75, d: 2.46 } };
+let shelfKind = 'black', plateKey = 'desk';
+const shelfT = () => (shelfKind === 'oak' ? SHELF_T : 0.028);
+const catcher = new THREE.ShadowMaterial({ color: '#1c2236', opacity: 0.42 });
+// the wall stand-in stops at the shelf: below it the real shelf already blocks the sun
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(8, 3), catcher);
+wall.position.set(0, 1.5, -SHELF_DEPTH); wall.receiveShadow = true; scene.add(wall);
+const shelf = new THREE.Mesh(new THREE.PlaneGeometry(1.32, SHELF_DEPTH), catcher);
+shelf.rotation.x = -Math.PI / 2; shelf.position.set(0, 0, -SHELF_DEPTH / 2); shelf.receiveShadow = true; scene.add(shelf);
+const brackets = new THREE.Group();
+// At rest the page shows a Cycles render with the plants in it (real contact shadows and bounce
+// light). As soon as anyone hovers or opens a plant, it cross-fades to the live 3D plants.
+const rest = document.createElement('div'); rest.id = 'rest'; stage.prepend(rest);
+let restA = 0, restReady = false, touched = false;   // until someone touches a plant, the rest render shows at once
+function setPlate() {
+  stage.style.backgroundImage = `url(plate_${shelfKind}_${plateKey}.jpg)`;
+  const src = `plate_${shelfKind}_${plateKey}_rest.jpg`; restReady = false;
+  const im = new Image(); im.onload = () => { rest.style.backgroundImage = `url(${src})`; restReady = true; }; im.src = src;
+}
+for (const b of document.querySelectorAll('[data-shelf]')) b.addEventListener('click', () => {
+  shelfKind = b.dataset.shelf; setPlate();
+  for (const o of document.querySelectorAll('[data-shelf]')) o.setAttribute('aria-pressed', String(o === b));
+});
+
+// light: the sun comes through a tree; the plants get the same leaf pattern
+const SUN = new THREE.Vector3(-0.55, 0.52, 0.65).normalize();
+const AIM = new THREE.Vector3(0, 0.15, -0.12);
+const sun = new THREE.DirectionalLight('#ffffff', 0.01);   // only casts the plants' shadows
+sun.position.copy(AIM).addScaledVector(SUN, 3); sun.target.position.copy(AIM);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -1.2, right: 1.2, top: 1, bottom: -0.6, near: 0.5, far: 6 });
+sun.shadow.radius = 5; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.01;
+scene.add(sun, sun.target);
+const gobo = tex.load('gobo.png'); gobo.colorSpace = THREE.SRGBColorSpace;
+const leafSun = new THREE.SpotLight('#ffc78c', 10, 0, THREE.MathUtils.degToRad(7), 0, 0);
+leafSun.position.copy(AIM).addScaledVector(SUN, 6); leafSun.target.position.copy(AIM);
+leafSun.map = gobo; leafSun.castShadow = true;           // three needs castShadow for a light map...
+leafSun.shadow.camera.layers.set(30);                      // ...but nothing is on layer 30, so it casts none
+scene.add(leafSun, leafSun.target);
+scene.add(new THREE.HemisphereLight('#c9d6f2', '#cfc3b2', 0.42));
+
+// veil for inspect mode
+const veil = new THREE.Mesh(new THREE.PlaneGeometry(2, 2),
+  new THREE.MeshBasicMaterial({ color: '#f3f1ec', transparent: true, opacity: 0, depthWrite: false, depthTest: false }));
+veil.visible = false;
+const veilScene = new THREE.Scene(); veilScene.add(veil);
+const veilCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+renderer.autoClear = false;
+
+// plants
+const loader = new GLTFLoader();
+const items = [];
+const total = PLANTS.length;
+const n0 = (total - 1) / 2;
+const blobTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  r.addColorStop(0, '#fff'); r.addColorStop(0.42, '#cfcfcf'); r.addColorStop(0.7, '#454545'); r.addColorStop(1, '#000');
+  g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c);
+})();
+
+PLANTS.forEach((p, i) => {
+  const holder = new THREE.Group();          // moves (lift, inspect)
+  const spinner = new THREE.Group();         // turns
+  holder.add(spinner); scene.add(holder);
+  const home = new THREE.Vector3((i - n0) * SPACING, 0, -SHELF_DEPTH / 2 + 0.01);
+  holder.position.copy(home);
+  const it = { p, i, holder, spinner, home, lift: 0, liftT: 0, ready: false, height: 0.3, pitch: 0 };
+  it.rest = THREE.MathUtils.degToRad(-p.labelDeg + (i % 2 ? -14 : 14)); it.yaw = it.rest;
+  spinner.rotation.y = it.yaw;
+  // soft contact shadow where the pot meets the shelf
+  it.blob = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.17), new THREE.MeshBasicMaterial({ color: '#0d0e12', alphaMap: blobTex, transparent: true, opacity: 0.75, depthWrite: false }));
+  it.blob.rotation.x = -Math.PI / 2; it.blob.position.set(home.x, 0.0015, home.z); scene.add(it.blob);
+  items.push(it);
+  loader.load(typeof SITE !== 'undefined' || location.hostname === 'localhost' ? p.local : p.file, (g) => {
+    const m = g.scene;
+    const box = new THREE.Box3().setFromObject(m);
+    const c = box.getCenter(new THREE.Vector3());
+    m.position.set(-c.x, -box.min.y, -c.z);
+    m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.userData.item = it;
+      for (const k of ['map', 'normalMap']) { const t = o.material[k]; if (t) { t.anisotropy = maxAniso; t.needsUpdate = true; } } } });
+    it.height = box.max.y - box.min.y;
+    spinner.add(m); it.ready = true;
+    if (items.every((x) => x.ready)) loading.hidden = true;
+  });
+  const lab = document.createElement('button');
+  lab.className = 'label';
+  lab.type = 'button';
+  lab.innerHTML = `<span class="no">${p.no}</span><span class="nm">${p.name}</span><span class="lt">${p.latin}</span><span class="st ${p.status}"><i></i>${p.status}</span>`;
+  lab.setAttribute('aria-label', `${p.name}, ${p.latin}, ${p.status}. Open to turn it around`);
+  lab.addEventListener('click', () => open(it));
+  lab.addEventListener('pointerenter', () => (hoverLabel = it));
+  lab.addEventListener('pointerleave', () => (hoverLabel = null));
+  labelsEl.appendChild(lab);
+  it.label = lab;
+});
+
+// layout: fit the plants (plus margin) to the stage width, keep shelf low-ish
+let W = 1, H = 1;
+const look = new THREE.Vector3(0, 0.12, -SHELF_DEPTH / 2);
+function resize() {
+  W = stage.clientWidth; H = stage.clientHeight;
+  renderer.setSize(W, H); camera.aspect = W / H;
+  const key = camera.aspect >= 1 ? 'desk' : 'phone';
+  if (key !== plateKey) { plateKey = key; setPlate(); }
+  const pl = PLATES[plateKey];
+  // the plate is shown "cover": keep its camera, and narrow the view when the stage is wider than the plate
+  const base = Math.tan(THREE.MathUtils.degToRad(14));
+  camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(camera.aspect > pl.aspect ? base * pl.aspect / camera.aspect : base));
+  camera.position.set(0, look.y + pl.d * 0.16, look.z + pl.d);
+  camera.lookAt(look);
+  camera.updateProjectionMatrix();
+}
+setPlate();
+new ResizeObserver(resize).observe(stage); resize();
+
+// interaction
+const ray = new THREE.Raycaster(); const ptr = new THREE.Vector2();
+let hover = null, hoverLabel = null, active = null, drag = null;
+function pick(e) {
+  const r = renderer.domElement.getBoundingClientRect();
+  ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  const targets = active ? [active.holder] : items.map((x) => x.holder);
+  const hit = ray.intersectObjects(targets, true)[0];
+  return hit ? hit.object.userData.item : null;
+}
+const cv = renderer.domElement;
+cv.addEventListener('pointermove', (e) => {
+  if (drag) {
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    drag.moved += Math.abs(dx) + Math.abs(dy);
+    active.vyaw = dx * 0.012; active.yaw += active.vyaw;
+    active.pitch = THREE.MathUtils.clamp(active.pitch + dy * 0.006, -0.5, 0.6);
+    drag.x = e.clientX; drag.y = e.clientY; return;
+  }
+  if (e.pointerType === 'mouse') { hover = pick(e); cv.style.cursor = hover ? (active ? 'grab' : 'pointer') : (active ? 'default' : 'default'); }
+});
+cv.addEventListener('pointerleave', () => { hover = null; });
+cv.addEventListener('pointerdown', (e) => {
+  const it = pick(e);
+  if (active && it === active) { drag = { x: e.clientX, y: e.clientY, moved: 0 }; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; return; }
+  drag = null; downAt = { x: e.clientX, y: e.clientY, it };
+});
+let downAt = null;
+cv.addEventListener('pointerup', (e) => {
+  if (drag) { drag = null; cv.style.cursor = 'grab'; return; }
+  if (!downAt) return;
+  const moved = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y);
+  const it = downAt.it; downAt = null;
+  if (moved > 8) return;
+  if (active) { if (!it) close(); return; }
+  if (it) open(it);
+});
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && active) close(); });
+document.getElementById('close').addEventListener('click', () => close());
+
+function open(it) {
+  active = it; it.vyaw = 0;
+  veil.visible = true;
+  panel.querySelector('.no').textContent = it.p.no;
+  panel.querySelector('.nm').textContent = it.p.name;
+  panel.querySelector('.lt').textContent = it.p.latin;
+  panel.querySelector('.st').innerHTML = `<i></i>${it.p.status}`;
+  panel.querySelector('.st').className = 'st ' + it.p.status;
+  panel.querySelector('.sc').textContent = 'scanned ' + it.p.scanned;
+  stage.classList.add('inspecting'); panel.hidden = false;
+  document.getElementById('close').focus({ preventScroll: true });
+}
+function close() {
+  if (!active) return;
+  const it = active; active = null; drag = null;
+  stage.classList.remove('inspecting'); panel.hidden = true;
+  it.label.focus({ preventScroll: true });
+}
+
+// animate
+const clock = new THREE.Clock();
+const tmp = new THREE.Vector3(); const front = new THREE.Vector3();
+function frame() {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const k = reduce.matches ? 1 : 1 - Math.exp(-dt * 9);
+  const t = clock.elapsedTime;
+  // where an inspected plant goes: in front of the shelf, centred, bigger
+  const narrowNow = camera.aspect < 0.9;
+  front.set(0, look.y - (active ? active.height * (narrowNow ? 0.2 : 0.85) : 0), 0.0);
+  for (const it of items) {
+    const isActive = active === it;
+    const hovered = !active && (hover === it || hoverLabel === it);
+    const lift = isActive ? 0 : hovered ? 0.045 : 0;
+    it.lift += (lift - it.lift) * k;
+    it.blob.material.opacity = 0.75 * Math.max(0, 1 - it.holder.position.distanceTo(it.home) * 9);
+    const target = isActive ? front : it.home;
+    tmp.copy(target); tmp.y += it.lift + (hovered && !reduce.matches ? Math.sin(t * 2.2) * 0.004 : 0);
+    it.holder.position.lerp(tmp, k);
+    const s = isActive ? (narrowNow ? 1.6 : 1.7) : 1;
+    it.holder.scale.setScalar(it.holder.scale.x + (s - it.holder.scale.x) * k);
+    if (isActive) {
+      if (!drag) { it.vyaw *= 0.94; it.yaw += it.vyaw; if (Math.abs(it.vyaw) < 0.0005 && !reduce.matches) it.yaw += dt * 0.25; }
+    } else {
+      it.pitch += (0 - it.pitch) * k;
+      if (hovered && !reduce.matches) it.yaw += dt * 0.6;
+      else { const d = Math.atan2(Math.sin(it.rest - it.yaw), Math.cos(it.rest - it.yaw)); it.yaw += d * (reduce.matches ? 1 : 1 - Math.exp(-dt * 3)); }
+    }
+    it.spinner.rotation.set(it.pitch, it.yaw, 0);
+    // label under the shelf front
+    tmp.set(it.home.x, -shelfT(), 0).project(camera);
+    it.label.style.transform = `translate(${(tmp.x * 0.5 + 0.5) * W}px, ${(-tmp.y * 0.5 + 0.5) * H + 14}px) translateX(-50%)`;
+    it.label.classList.toggle('on', hovered);
+  }
+  const calm = restReady && items.every((x) => x.ready) && !active && !hover && !hoverLabel && items.every((x) =>
+    x.lift < 0.002 && x.holder.position.distanceTo(x.home) < 0.002 && x.holder.scale.x < 1.002 &&
+    Math.abs(Math.atan2(Math.sin(x.rest - x.yaw), Math.cos(x.rest - x.yaw))) < 0.02);
+  if (active || hover || hoverLabel) touched = true;
+  restA = calm && !touched ? 1 : restA + ((calm ? 1 : 0) - restA) * (reduce.matches ? 1 : 1 - Math.exp(-dt * (calm ? 4 : 14)));
+  rest.style.opacity = restA.toFixed(3);
+  renderer.domElement.style.opacity = (1 - restA).toFixed(3);
+  const vo = active ? 0.9 : 0;
+  veil.material.opacity += (vo - veil.material.opacity) * k;
+  if (!active && veil.material.opacity < 0.01) veil.visible = false;
+  renderer.clear();
+  renderer.render(scene, camera);
+  const top = active || (veil.visible ? items.find((x) => x.holder.scale.x > 1.01) : null);
+  if (veil.visible) {
+    renderer.render(veilScene, veilCam);
+    if (top) {
+      renderer.clearDepth();
+      const bg = scene.background; scene.background = null;
+      wall.visible = shelf.visible = false;
+      for (const x of items) if (x !== top) x.holder.visible = false;
+      renderer.render(scene, camera);
+      wall.visible = shelf.visible = true; scene.background = bg;
+      for (const x of items) x.holder.visible = true;
+    }
+  }
+  requestAnimationFrame(frame);
+}
+frame();
