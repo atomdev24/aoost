@@ -45,7 +45,7 @@ function fromFields(j,n){
   return {id:j.id||('j'+n),title:j.title||'',year:j.year||'',cover:j.cover||null,mockup:j.mockup||null,cbg:j.coverColor||(mag?MAG_PAPER:mat==='kraft'?'#A47A4E':'#222'),mat,mag,sticker:j.sticker||null,band:j.band||'#141516',dark:!!j.dark,r:+j.tilt||0,link:j.link||'',
     props,citems:side(false),bitems:side(true),pages:all};}
 
-/* a magazine (kind 'magazine'): a blank paper cover marked work in progress, white pages, no band */
+/* a magazine (kind 'magazine'): its cover image, or a blank paper cover marked work in progress; white pages, no band */
 const MAG_PAPER='#F4F3EF',MAG_RATIO=275/210;
 const magCover=()=>'<span class="jr-wip">work in progress</span>';
 
@@ -100,7 +100,8 @@ function inner(it){const p=isObj(it.props)?it.props:{};
 function boxStyle(it){return `left:calc(var(--ux) * ${num(it.x,.5)});top:${num(it.y,.5)*100}%;width:calc(var(--ux) * ${num(it.w,.3)});z-index:${Math.round(num(it.z,1))};transform:translate(-50%,-50%) rotate(${num(it.rot,0)}deg) skewX(${num(it.skew,0)}deg)`;}
 /* keyed fill of an item layer: unchanged items only get their box moved (no reload, no re-animation) */
 function fillLayer(layer,items){
-  const keep=new Map([...layer.children].map(e=>[e.dataset.id,e]));
+  // only placed items: a spread's scan picture in the same layer stays
+  const keep=new Map([...layer.children].filter(e=>e.dataset.id).map(e=>[e.dataset.id,e]));
   (items||[]).forEach((it,n)=>{const r=inner(it);if(!r)return;const id=String(it.id||'i'+n),sig=it.kind+'|'+it.src+'|'+JSON.stringify(it.props||{});
     let e=keep.get(id);keep.delete(id);
     if(!e||e.dataset.sig!==sig){const ne=document.createElement('div');ne.dataset.id=id;ne.dataset.sig=sig;ne.className='ji '+r.cls;ne.innerHTML=r.html;
@@ -125,7 +126,7 @@ const ribbon=j=>{const r=(j.props||{}).ribbon;return r&&r!=='none'?`<span class=
 
 function shelfButton(j,i){const b=document.createElement('button');b.type='button';b.className='jr';b.style.setProperty('--r',(j.r||0)+'deg');
   b.setAttribute('aria-label',`Open journal: ${j.title}`);
-  b.style.setProperty('--i',i);if(j.mag){b.classList.add('jr-mag');b.setAttribute('aria-label',`Open magazine: ${j.title}`);b.innerHTML=`<span class="jr-cv jr-magcv">${magCover()}</span><span class="jr-n">0${i+1}</span><span class="jr-cap"><i>0${i+1}</i><b>${esc(j.title)}</b><span>${j.pages.length} pages · ${j.year||''}</span></span>`;}else if(j.mockup){b.classList.add('jr-hasmock');b.innerHTML=`<span class="jr-cv jr-mock"><img ${sourceAttrs(j.mockup,'(max-width: 640px) 45vw, 220px',esc)} alt="" draggable="false"></span><span class="jr-n">0${i+1}</span><span class="jr-cap"><i>0${i+1}</i><b>${esc(j.title)}</b><span>${j.pages.length} pages · ${j.year||''}</span></span>`;}else b.innerHTML=`${ribbon(j)}<span class="jr-cv cvx${matCls(j)}" style="${coverStyle(j)}">${coverInner(j)}</span><span class="jr-n">0${i+1}</span><span class="jr-cap"><i>0${i+1}</i><b>${esc(j.title)}</b><span>${j.pages.length} pages · ${j.year||''}</span></span>`;
+  b.style.setProperty('--i',i);if(j.mag){b.classList.add('jr-mag');b.setAttribute('aria-label',`Open magazine: ${j.title}`);b.innerHTML=`<span class="jr-cv jr-magcv"${j.cover?` style="${coverStyle(j)}"`:''}>${j.cover?'':magCover()}</span><span class="jr-n">0${i+1}</span><span class="jr-cap"><i>0${i+1}</i><b>${esc(j.title)}</b><span>${j.pages.length} pages · ${j.year||''}</span></span>`;}else if(j.mockup){b.classList.add('jr-hasmock');b.innerHTML=`<span class="jr-cv jr-mock"><img ${sourceAttrs(j.mockup,'(max-width: 640px) 45vw, 220px',esc)} alt="" draggable="false"></span><span class="jr-n">0${i+1}</span><span class="jr-cap"><i>0${i+1}</i><b>${esc(j.title)}</b><span>${j.pages.length} pages · ${j.year||''}</span></span>`;}else b.innerHTML=`${ribbon(j)}<span class="jr-cv cvx${matCls(j)}" style="${coverStyle(j)}">${coverInner(j)}</span><span class="jr-n">0${i+1}</span><span class="jr-cap"><i>0${i+1}</i><b>${esc(j.title)}</b><span>${j.pages.length} pages · ${j.year||''}</span></span>`;
   const l=b.querySelector('.it-l');if(l){fillLayer(l,j.citems);l.querySelectorAll('[data-src]').forEach(m=>{m.src=m.dataset.src;if(m.tagName==='VIDEO'){m.autoplay=true;m.play&&m.play().catch(()=>{});}});}
   if(j.mockup)fitMock(b);
   b.addEventListener('click',()=>PREVIEW?openJ(j,b):openRoom(j,b));return b;}

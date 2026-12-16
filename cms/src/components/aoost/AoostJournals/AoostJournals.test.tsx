@@ -98,6 +98,12 @@ describe("AoostJournals magazine", () => {
     expect(html.replace(/<script[^]*<\/script>/, "")).not.toContain("/art/s.png");
   });
 
+  it("a magazine with a cover image shows it, with no work-in-progress mark", () => {
+    const html = shelf({ kind: "magazine", cover: "/art/mag/cover.webp" });
+    expect(html).toContain('<span class="jr-cv jr-magcv" style="--cbg:url(&#x27;/art/mag/cover.webp&#x27;) center/cover no-repeat,#F4F3EF;--tone:#333;--band:#141516"></span>');
+    expect(html).not.toContain("jr-wip");
+  });
+
   it("sketchbook (or nothing) draws today's book", () => {
     const markup = (html: string) => html.replace(/<script[^]*<\/script>/, "");
     expect(markup(shelf({ kind: "sketchbook" }))).toBe(markup(shelf({})));

@@ -441,7 +441,109 @@
                 "kind": "magazine",
                 "year": "2026",
                 "tilt": 3,
-                "pages": []
+                "pages": [
+                  {
+                    "image": "/art/mag/p-paper.webp"
+                  },
+                  {
+                    "id": "mag-p2",
+                    "image": "/art/mag/p-dark.webp",
+                    "items": [
+                      {
+                        "id": "mag-f04",
+                        "kind": "text",
+                        "src": "",
+                        "x": 0.12,
+                        "y": 0.965,
+                        "w": 0.1,
+                        "rot": 0,
+                        "skew": 0,
+                        "z": 2,
+                        "props": {
+                          "text": "04",
+                          "font": "mono",
+                          "size": 0.024,
+                          "color": "#8E8F91"
+                        }
+                      },
+                      {
+                        "id": "mag-faoost",
+                        "kind": "text",
+                        "src": "",
+                        "x": 0.725,
+                        "y": 0.965,
+                        "w": 0.25,
+                        "rot": 0,
+                        "skew": 0,
+                        "z": 2,
+                        "props": {
+                          "text": "AOOST",
+                          "font": "mono",
+                          "size": 0.024,
+                          "color": "#8E8F91"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "mag-p3",
+                    "image": "/art/mag/chrome.webp",
+                    "items": [
+                      {
+                        "id": "mag-fissue",
+                        "kind": "text",
+                        "src": "",
+                        "x": 0.285,
+                        "y": 0.965,
+                        "w": 0.45,
+                        "rot": 0,
+                        "skew": 0,
+                        "z": 2,
+                        "props": {
+                          "text": "ISSUE 01 — GLASS",
+                          "font": "mono",
+                          "size": 0.024,
+                          "color": "#8E8F91"
+                        }
+                      },
+                      {
+                        "id": "mag-f05",
+                        "kind": "text",
+                        "src": "",
+                        "x": 0.93,
+                        "y": 0.965,
+                        "w": 0.1,
+                        "rot": 0,
+                        "skew": 0,
+                        "z": 2,
+                        "props": {
+                          "text": "05",
+                          "font": "mono",
+                          "size": 0.024,
+                          "color": "#8E8F91"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "mag-p4",
+                    "image": "/art/mag/window-spread.webp",
+                    "spread": true
+                  },
+                  {
+                    "paper": "blank"
+                  },
+                  {
+                    "image": "/art/mag/skulls-page.webp"
+                  },
+                  {
+                    "image": "/art/mag/grill.webp"
+                  },
+                  {
+                    "image": "/art/mag/p-paper.webp"
+                  }
+                ],
+                "cover": "/art/mag/cover.webp"
               },
               {
                 "title": "sketchbook 3",

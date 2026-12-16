@@ -36,7 +36,8 @@ test.describe("sketchbook: spread in the dark room", () => {
     await expect(room.locator(".jvr-t")).toHaveText("sketchbook 1");
     await expect(room.locator(".jvr-sheet > .jvr-p")).toHaveCount(2);
     await expect(room.locator(".jvr-gutter")).toHaveCount(1);
-    // the cover shows about 4px around the pages
+    // the cover shows about 4px around the pages, once the opening animation (scale and slide) is done
+    await page.waitForTimeout(500);
     const book = (await room.locator(".jvr-book").boundingBox())!;
     const pages = (await room.locator(".jvr-pages").boundingBox())!;
     expect(Math.round(pages.x - book.x)).toBe(4);
@@ -87,7 +88,7 @@ test.describe("sketchbook: spread in the dark room", () => {
     await expect(room.locator(".jvr-ct")).toHaveText(/^2/);
     await expect(room.locator(".jvr-leaf")).toHaveCount(0);
   });
-  test("the magazine: blank cover marked work in progress, opens with white pages and no cover board", async ({ page }) => {
+  test("the magazine: its cover on the shelf; opens on magazine pages with no cover board, a spread picture across two pages", async ({ page }) => {
     const shown = (homeBlock("AoostJournals").journals as { hidden?: boolean; kind?: string }[]).filter((j) => !j.hidden);
     const k = shown.findIndex((j) => j.kind === "magazine");
     test.skip(k < 0, "no magazine on the published shelf");
@@ -106,7 +107,14 @@ test.describe("sketchbook: spread in the dark room", () => {
       expect(pg.height / pg.width).toBeCloseTo(275 / 210, 2);
       await room.locator(".jvr-nx").click();
       await expect(room.locator(".jvr-leaf")).toHaveCount(0, { timeout: 2000 });
-      await expect(room.locator(".jv-pg.pp-blank .wip").first()).toHaveText("work in progress");
+      // every page shows a picture or plain paper: no "work in progress" left, and a two-page picture shows whole
+      await expect(room.locator(".jv-pg .wip")).toHaveCount(0);
+      for (let i = 0; i < (n === 2 ? 1 : 2); i++) {
+        await room.locator(".jvr-nx").click();
+        await expect(room.locator(".jvr-leaf")).toHaveCount(0, { timeout: 2000 });
+      }
+      await expect(room.locator(".jv-pg img.sp-scan")).toHaveCount(n);
+      await expect(room.locator(".jv-pg img.sp-scan").first()).toBeVisible();
       mkdirSync(shots, { recursive: true });
       await page.screenshot({ path: resolve(shots, `magazine-${width}.png`) });
       await page.keyboard.press("Escape");
