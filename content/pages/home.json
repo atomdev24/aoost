@@ -241,7 +241,8 @@
                     "focalY": 65
                   }
                 },
-                "sticker": true
+                "sticker": true,
+                "hidden": true
               },
               {
                 "image": "/media/2026/screenshot-2026-12-06-at-12-12-12-pm-mwnr.png",
@@ -256,7 +257,8 @@
                   "tablet": {
                     "scale": 1.65
                   }
-                }
+                },
+                "hidden": true
               },
               {
                 "image": "/media/2026/story-multi-p3-tumble-1eq2.jpg",
