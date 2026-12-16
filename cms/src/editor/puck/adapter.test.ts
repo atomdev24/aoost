@@ -29,4 +29,10 @@ describe("Puck adapter", () => {
     data.content.push({ type: "Text", props: { id: "stray", text: "x" } });
     expect(puckToPage(data, page).sections).toHaveLength(page.sections.length);
   });
+  it("keeps a layer's group through Puck", () => {
+    const node = { id: "a", type: "Shape", content: {}, style: { base: {} }, group: "g1" } as never;
+    const back = itemToNode(nodeToItem(node));
+    expect((back as { group?: string }).group).toBe("g1");
+    expect((back as { content: Record<string, unknown> }).content.group).toBeUndefined();
+  });
 });

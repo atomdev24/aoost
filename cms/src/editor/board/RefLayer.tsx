@@ -1,10 +1,11 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import type { RefItem } from "../../model/refs";
 import { InDock } from "../workspace/Dock";
 import { activateBreakpoint } from "./bridge";
 import { framePointAt, previewRefDrop, refToPage } from "./ref-page";
 // Parked blocks render the page's own code, so they load only when one is on the board.
 const ParkedBlock = lazy(() => import("./ParkedBlock").then((m) => ({ default: m.ParkedBlock })));
-import { getRefs, loadRefs, lowerRef, moveRef, raiseRef, removeRef, selectRef, sizeRef, useRefs } from "./refs-store";
+import { getRefs, loadRefs, lowerRef, moveRef, raiseRef, removeRef, selectRef, sizeRef, useRefs, setParkedText } from "./refs-store";
 import { openRowsMenu } from "../menu/context-store";
 import { runRow, SEP } from "../menu/rows";
 import { getBoard, setInteracting } from "./store";
@@ -18,6 +19,8 @@ import { getState } from "../store";
 export function RefLayer({ pageId, zoom }: { pageId: string; zoom: number }) {
   const items = useRefs((s) => s.items);
   const selected = useRefs((s) => s.selected);
+  // The parked text being typed into, right on the board.
+  const [editing, setEditing] = useState<string | null>(null);
 
   useEffect(() => void loadRefs(pageId), [pageId]);
 
@@ -90,7 +93,13 @@ export function RefLayer({ pageId, zoom }: { pageId: string; zoom: number }) {
             className={`bd-ref${on ? " is-selected" : ""}`}
             data-ref={r.id}
             style={{ left: r.x, top: r.y, width: r.w, height: r.h, outlineWidth: on ? line : 0, outlineOffset: line }}
-            title="Reference: only on this board, never on the site"
+            title={isParkedText(r) ? "Parked text: double-click to change the words; drag onto the page to use it" : "Reference: only on this board, never on the site"}
+            onDoubleClick={(e) => {
+              if (!isParkedText(r)) return;
+              e.stopPropagation();
+              selectRef(r.id);
+              setEditing(r.id);
+            }}
             onContextMenu={(e) => {
               if (getState().selection.length) activateBreakpoint(getState().bp, null);
               selectRef(r.id);
@@ -103,6 +112,8 @@ export function RefLayer({ pageId, zoom }: { pageId: string; zoom: number }) {
               ]);
             }}
             onPointerDown={(e) => {
+              // Typing in it: presses place the caret, they don't drag.
+              if (editing === r.id) return void e.stopPropagation();
               // A right press is for the menu (onContextMenu): no drag, no reorder.
               if (e.button === 2) return void e.stopPropagation();
               // A reference is picked on its own: the page's selection is let go.
@@ -132,10 +143,11 @@ export function RefLayer({ pageId, zoom }: { pageId: string; zoom: number }) {
                 <ParkedBlock item={r} />
               </Suspense>
             ) : <img src={r.src} alt="" draggable={false} />}
+            {editing === r.id ? <ParkedTextEditor item={r} zoom={zoom} done={() => setEditing(null)} /> : null}
             {on ? (
               <>
                 <span className="bd-ref-tag" style={{ fontSize: 11 / zoom, top: -22 / zoom, padding: `${2 / zoom}px ${6 / zoom}px`, borderRadius: 5 / zoom }}>
-                  {r.node ? "Parked block · not on the site · drag onto the page to use it" : "Reference · not on the site"}
+                  {isParkedText(r) ? "Parked text · double-click to edit · drag onto the page to use it" : r.node ? "Parked block · not on the site · drag onto the page to use it" : "Reference · not on the site"}
                 </span>
                 {r.node ? null : (
                 <span
@@ -170,5 +182,51 @@ export function RefNotice() {
         {error}
       </div>
     </InDock>
+  );
+}
+
+/** A text block parked on the board (its words can be changed there). */
+const isParkedText = (r: RefItem) => r.node?.type === "Text" && typeof (r.node.content as { text?: unknown } | undefined)?.text === "string";
+
+/**
+ * Types new words into parked text, over the block on the board. Enter keeps them (Shift+Enter
+ * for a new line), Esc leaves them as they were, and clicking away keeps them too.
+ */
+function ParkedTextEditor({ item, zoom, done }: { item: RefItem; zoom: number; done: () => void }) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  const before = String((item.node!.content as { text?: string }).text ?? "");
+  const closed = useRef(false);
+  useEffect(() => {
+    const t = ref.current!;
+    t.focus();
+    t.select();
+  }, []);
+  const finish = (keep: boolean) => {
+    if (closed.current) return;
+    closed.current = true;
+    const text = ref.current!.value;
+    if (keep && text !== before) setParkedText(item.id, text);
+    done();
+  };
+  return (
+    <textarea
+      ref={ref}
+      className="bd-ref-edit"
+      aria-label="Words of the parked text"
+      defaultValue={before}
+      spellCheck
+      style={{ fontSize: 15 / zoom, padding: `${6 / zoom}px ${8 / zoom}px`, borderRadius: 6 / zoom, borderWidth: 1.5 / zoom, minWidth: 260 / zoom, minHeight: 72 / zoom }}
+      onPointerDown={(e) => e.stopPropagation()}
+      onDoubleClick={(e) => e.stopPropagation()}
+      onKeyDown={(e) => {
+        e.stopPropagation();
+        if (e.key === "Escape") finish(false);
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          finish(true);
+        }
+      }}
+      onBlur={() => finish(true)}
+    />
   );
 }

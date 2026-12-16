@@ -17,6 +17,19 @@ html.js [data-enter]{opacity:1!important;translate:none!important;scale:none!imp
 /* Locked blocks are left alone on the canvas: clicks go through to what is under them (unlock in Layers). */
 .n.ed-locked,.n.ed-locked *{pointer-events:none!important}
 .s[data-kind="canvas"]>.si>.n.ed-selected{outline:calc(1.5px * var(--ed-px,1)) solid var(--ed-sel,#0A84FF);outline-offset:0}
+/* A picked group: one box around its layers with its own handles (canvas/group-box.ts); the members' own handles hide. Puck hides anything in a drop zone that isn't its block, hence the opacity. */
+.s[data-kind="canvas"]>.si>.ed-group-box{opacity:1!important;position:absolute;box-sizing:border-box;outline:calc(1.5px * var(--ed-px,1)) solid var(--ed-sel,#0A84FF);pointer-events:none;z-index:9}
+.s[data-kind="canvas"]>.si>.ed-group-box>.ed-h{position:absolute;box-sizing:border-box;width:calc(10px * var(--ed-px,1));height:calc(10px * var(--ed-px,1));margin:calc(-5px * var(--ed-px,1));pointer-events:auto;z-index:10}
+.ed-group-box>.ed-h[data-ed-group-handle$="w"]::after,.ed-group-box>.ed-h[data-ed-group-handle$="e"]::after{content:"";position:absolute;inset:calc(2px * var(--ed-px,1));background:#fff;border:calc(1px * var(--ed-px,1)) solid var(--ed-sel,#0A84FF)}
+.ed-group-box>.ed-h[data-ed-group-handle="e"]::after,.ed-group-box>.ed-h[data-ed-group-handle="w"]::after{display:none}
+.ed-h[data-ed-group-handle="nw"]{left:0;top:0;cursor:nwse-resize}.ed-h[data-ed-group-handle="n"]{left:50%;top:0;cursor:ns-resize}
+.ed-h[data-ed-group-handle="ne"]{left:100%;top:0;cursor:nesw-resize}.ed-h[data-ed-group-handle="e"]{left:100%;top:50%;cursor:ew-resize}
+.ed-h[data-ed-group-handle="se"]{left:100%;top:100%;cursor:nwse-resize}.ed-h[data-ed-group-handle="s"]{left:50%;top:100%;cursor:ns-resize}
+.ed-h[data-ed-group-handle="sw"]{left:0;top:100%;cursor:nesw-resize}.ed-h[data-ed-group-handle="w"]{left:0;top:50%;cursor:ew-resize}
+html.ed-group-picked [class*="DraggableComponent--isSelected"]>[class*="DraggableComponent-overlayWrapper"]>[class*="DraggableComponent-overlay_"]{outline:0!important}
+html.ed-group-picked [class*="DraggableComponent--isSelected"]>[class*="DraggableComponent-overlayWrapper"]>[class*="DraggableComponent-overlay_"]::before{display:none}
+.s[data-kind="canvas"]>.si.ed-has-group-box>.n.ed-selected{outline-style:dashed;outline-width:calc(1px * var(--ed-px,1))}
+.s[data-kind="canvas"]>.si.ed-has-group-box>.n>.ed-h,.s[data-kind="canvas"]>.si.ed-has-group-box>.n>.ed-ratio{display:none!important}
 .s[data-kind="canvas"]>.si>.n>.ed-h{position:absolute;box-sizing:border-box;width:calc(10px * var(--ed-px,1))!important;height:calc(10px * var(--ed-px,1))!important;margin:calc(-5px * var(--ed-px,1));background:transparent;border:0;border-radius:0;z-index:10;pointer-events:auto!important}
 /* Corners show as 6px squares; the edge handles stay as invisible grab areas. */
 .ed-h[data-ed-handle$="w"]::after,.ed-h[data-ed-handle$="e"]::after{content:"";position:absolute;inset:calc(2px * var(--ed-px,1));background:#fff;border:calc(1px * var(--ed-px,1)) solid var(--ed-sel,#0A84FF)}
