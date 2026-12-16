@@ -437,6 +437,13 @@
                 "dark": true
               },
               {
+                "title": "magazine",
+                "kind": "magazine",
+                "year": "2026",
+                "tilt": 3,
+                "pages": []
+              },
+              {
                 "title": "sketchbook 3",
                 "year": "2026",
                 "cover": "/art/j-star2.jpg",

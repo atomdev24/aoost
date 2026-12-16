@@ -12,6 +12,14 @@ export const fields: Fields<AoostJournalsContent> = {
     label: "Journals",
     arrayFields: {
       title: { type: "text", label: "Title" },
+      kind: {
+        type: "select",
+        label: "What it is",
+        options: [
+          { label: "Sketchbook", value: "sketchbook" },
+          { label: "Magazine (blank cover for now)", value: "magazine" },
+        ],
+      },
       year: { type: "text", label: "Year" },
       mockup: mediaField("Mockup photo (replaces the drawn book on the shelf; empty space around it is trimmed)", "image", { trim: true }),
       cover: mediaField("Cover image (empty = plain colour)", "image", { framed: true }),

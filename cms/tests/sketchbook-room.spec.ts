@@ -87,4 +87,30 @@ test.describe("sketchbook: spread in the dark room", () => {
     await expect(room.locator(".jvr-ct")).toHaveText(/^2/);
     await expect(room.locator(".jvr-leaf")).toHaveCount(0);
   });
+  test("the magazine: blank cover marked work in progress, opens with white pages and no cover board", async ({ page }) => {
+    const shown = (homeBlock("AoostJournals").journals as { hidden?: boolean; kind?: string }[]).filter((j) => !j.hidden);
+    const k = shown.findIndex((j) => j.kind === "magazine");
+    test.skip(k < 0, "no magazine on the published shelf");
+    for (const [width, height, n] of [[1440, 900, 2], [390, 844, 1]] as const) {
+      await page.setViewportSize({ width, height });
+      const room = await openBook(page, k + 1);
+      await expect(room).toHaveClass(/jvr-mag/);
+      await expect(room).toHaveAttribute("aria-label", /^Magazine: /);
+      await expect(room.locator(".jvr-sheet > .jvr-p")).toHaveCount(n);
+      // no board round the pages, and magazine proportions (210 × 275), once the opening animation is done
+      await page.waitForTimeout(500);
+      const book = (await room.locator(".jvr-book").boundingBox())!;
+      const pages = (await room.locator(".jvr-pages").boundingBox())!;
+      expect(Math.round(pages.x - book.x)).toBe(0);
+      const pg = (await room.locator(".jvr-p").first().boundingBox())!;
+      expect(pg.height / pg.width).toBeCloseTo(275 / 210, 2);
+      await room.locator(".jvr-nx").click();
+      await expect(room.locator(".jvr-leaf")).toHaveCount(0, { timeout: 2000 });
+      await expect(room.locator(".jv-pg.pp-blank .wip").first()).toHaveText("work in progress");
+      mkdirSync(shots, { recursive: true });
+      await page.screenshot({ path: resolve(shots, `magazine-${width}.png`) });
+      await page.keyboard.press("Escape");
+      await expect(page.locator(".jv")).toHaveCount(0, { timeout: 4000 });
+    }
+  });
 });

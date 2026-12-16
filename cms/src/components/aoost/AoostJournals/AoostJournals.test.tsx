@@ -86,3 +86,27 @@ describe("AoostJournals cover materials", () => {
     expect(AoostJournals.css).toContain(".ao .jl-room .jl-sun{mix-blend-mode:screen;opacity:.7}");
   });
 });
+
+describe("AoostJournals magazine", () => {
+  const shelf = (j: Partial<AoostJournalsContent["journals"][number]>) => renderNode("AoostJournals", { ...d, journals: [{ title: "magazine", year: "2026", pages: [], tilt: 2, ...j }] });
+
+  it("a magazine is a blank paper cover marked work in progress, with no band or sticker", () => {
+    const html = shelf({ kind: "magazine", sticker: "/art/s.png", band: "#7A1A1A" });
+    expect(html).toContain('<button type="button" class="jr jr-mag" aria-label="Open magazine: magazine" style="--r:2deg;--i:0"><span class="jr-cv jr-magcv"><span class="jr-wip">work in progress</span></span>');
+    expect(html).toContain("<i>01</i><b>magazine</b><span>8 pages · 2026</span>");
+    expect(html).not.toContain("jr-band");
+    expect(html.replace(/<script[^]*<\/script>/, "")).not.toContain("/art/s.png");
+  });
+
+  it("sketchbook (or nothing) draws today's book", () => {
+    const markup = (html: string) => html.replace(/<script[^]*<\/script>/, "");
+    expect(markup(shelf({ kind: "sketchbook" }))).toBe(markup(shelf({})));
+    expect(shelf({})).not.toContain("jr-mag");
+  });
+
+  it("only takes the two kinds", () => {
+    const ok = (kind: string) => AoostJournalsContent.safeParse({ ...d, journals: [{ title: "x", pages: [], kind }] }).success;
+    expect(["sketchbook", "magazine"].every(ok)).toBe(true);
+    expect(ok("zine")).toBe(false);
+  });
+});
