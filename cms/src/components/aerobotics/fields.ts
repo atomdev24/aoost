@@ -33,5 +33,6 @@ import { fields as AeroOutcomes } from "./AeroOutcomes/AeroOutcomes.puck";
 import { fields as AeroPlan } from "./AeroPlan/AeroPlan.puck";
 import { fields as AeroCta } from "./AeroCta/AeroCta.puck";
 import { fields as AeroFooter } from "./AeroFooter/AeroFooter.puck";
+import { fields as AeroPlatform } from "./AeroPlatform/AeroPlatform.puck";
 
-export const aeroboticsFields = { AeroHero, AeroLogos, AeroSplit, AeroChart, AeroReadings, AeroCrops, AeroShowcase, AeroProductCard, AeroFeatures, AeroText, AeroTestimonial, AeroStories, AeroStats, AeroPhotoGrid, AeroPricing, AeroFaq, AeroSteps, AeroEvents, AeroOffices, AeroPageHeader, AeroPaths, AeroDuo, AeroTabs, AeroQuotes, AeroImpact, AeroIntegrations, AeroStatement, AeroStepCards, AeroJourney, AeroCropCards, AeroOutcomes, AeroPlan, AeroCta, AeroFooter };
+export const aeroboticsFields = { AeroHero, AeroLogos, AeroSplit, AeroChart, AeroReadings, AeroCrops, AeroShowcase, AeroProductCard, AeroFeatures, AeroText, AeroTestimonial, AeroStories, AeroStats, AeroPhotoGrid, AeroPricing, AeroFaq, AeroSteps, AeroEvents, AeroOffices, AeroPageHeader, AeroPaths, AeroDuo, AeroTabs, AeroQuotes, AeroImpact, AeroIntegrations, AeroStatement, AeroStepCards, AeroJourney, AeroCropCards, AeroOutcomes, AeroPlan, AeroPlatform, AeroCta, AeroFooter };

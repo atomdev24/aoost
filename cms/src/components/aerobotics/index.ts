@@ -33,5 +33,6 @@ import { AeroOutcomes } from "./AeroOutcomes/AeroOutcomes";
 import { AeroPlan } from "./AeroPlan/AeroPlan";
 import { AeroCta } from "./AeroCta/AeroCta";
 import { AeroFooter } from "./AeroFooter/AeroFooter";
+import { AeroPlatform } from "./AeroPlatform/AeroPlatform";
 
-export const aeroboticsComponents = [AeroHero, AeroLogos, AeroSplit, AeroChart, AeroReadings, AeroCrops, AeroShowcase, AeroProductCard, AeroFeatures, AeroText, AeroTestimonial, AeroStories, AeroStats, AeroPhotoGrid, AeroPricing, AeroFaq, AeroSteps, AeroEvents, AeroOffices, AeroPageHeader, AeroPaths, AeroDuo, AeroTabs, AeroQuotes, AeroImpact, AeroIntegrations, AeroStatement, AeroStepCards, AeroJourney, AeroCropCards, AeroOutcomes, AeroPlan, AeroCta, AeroFooter];
+export const aeroboticsComponents = [AeroHero, AeroLogos, AeroSplit, AeroChart, AeroReadings, AeroCrops, AeroShowcase, AeroProductCard, AeroFeatures, AeroText, AeroTestimonial, AeroStories, AeroStats, AeroPhotoGrid, AeroPricing, AeroFaq, AeroSteps, AeroEvents, AeroOffices, AeroPageHeader, AeroPaths, AeroDuo, AeroTabs, AeroQuotes, AeroImpact, AeroIntegrations, AeroStatement, AeroStepCards, AeroJourney, AeroCropCards, AeroOutcomes, AeroPlan, AeroPlatform, AeroCta, AeroFooter];

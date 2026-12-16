@@ -8,7 +8,7 @@ export type PackId = "aoost" | "aerobotics" | "truefruit";
 export const PACK_TYPES: Record<PackId, readonly string[]> = {
   truefruit: ["TrueFruitSeason"],
   aoost: ["AoostHero", "AoostProjects", "AoostViewer", "AoostJournals", "AoostTools", "AoostPlaylistBand", "AoostDrawingWall", "AoostRodeo", "AoostFooter", "AoostAbout"],
-  aerobotics: ["AeroHero", "AeroLogos", "AeroSplit", "AeroChart", "AeroReadings", "AeroCrops", "AeroShowcase", "AeroProductCard", "AeroFeatures", "AeroText", "AeroTestimonial", "AeroStories", "AeroStats", "AeroPhotoGrid", "AeroPricing", "AeroFaq", "AeroSteps", "AeroEvents", "AeroOffices", "AeroPageHeader", "AeroPaths", "AeroDuo", "AeroTabs", "AeroQuotes", "AeroImpact", "AeroIntegrations", "AeroStatement", "AeroStepCards", "AeroJourney", "AeroCropCards", "AeroOutcomes", "AeroPlan", "AeroCta", "AeroFooter"],
+  aerobotics: ["AeroHero", "AeroLogos", "AeroSplit", "AeroChart", "AeroReadings", "AeroCrops", "AeroShowcase", "AeroProductCard", "AeroFeatures", "AeroText", "AeroTestimonial", "AeroStories", "AeroStats", "AeroPhotoGrid", "AeroPricing", "AeroFaq", "AeroSteps", "AeroEvents", "AeroOffices", "AeroPageHeader", "AeroPaths", "AeroDuo", "AeroTabs", "AeroQuotes", "AeroImpact", "AeroIntegrations", "AeroStatement", "AeroStepCards", "AeroJourney", "AeroCropCards", "AeroOutcomes", "AeroPlan", "AeroPlatform", "AeroCta", "AeroFooter"],
 };
 
 const BY_TYPE = new Map(Object.entries(PACK_TYPES).flatMap(([id, types]) => types.map((t) => [t, id as PackId])));
