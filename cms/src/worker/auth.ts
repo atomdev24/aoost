@@ -1,3 +1,4 @@
+import { draftStub } from "./env";
 import type { Env } from "./env";
 
 /**
@@ -44,6 +45,25 @@ export function sessionCookie(token: string, secure: boolean): string {
   return `${COOKIE}=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${SESSION_DAYS * 86400}${secure ? "; Secure" : ""}`;
 }
 export const clearCookie = (secure: boolean) => `${COOKIE}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${secure ? "; Secure" : ""}`;
+
+/**
+ * Signed-out sessions. A session cookie is signed, not stored, so on its own it stays good for its
+ * 30 days even after "Sign out". Signing out now records the cookie's signature in the draft store
+ * until the cookie would have expired, and a recorded cookie no longer signs anyone in.
+ */
+const revokedKey = (token: string) => `session:revoked:${token.split(".").pop()!.slice(0, 40)}`;
+
+async function isRevoked(token: string, env: Env): Promise<boolean> {
+  if (!env.DRAFT) return false; // unit tests without a store
+  return !!(await draftStub(env).kvGet(revokedKey(token)));
+}
+
+export async function revokeSession(token: string, env: Env, now = Date.now()): Promise<void> {
+  if (!env.DRAFT) return;
+  const expiry = Number(token.split(".")[1]);
+  if (!(expiry > now)) return;
+  await draftStub(env).kvPut(revokedKey(token), 1, expiry - now);
+}
 
 function readCookie(request: Request): string | null {
   const header = request.headers.get("Cookie") ?? "";
@@ -98,7 +118,7 @@ export async function authenticate(request: Request, env: Env): Promise<Identity
   const bearer = /^Bearer\s+(.+)$/i.exec(request.headers.get("Authorization") ?? "")?.[1];
   if (bearer) return (await safeEqual(bearer, password)) ? { via: "bearer", who: "token" } : null;
   const cookie = readCookie(request);
-  if (cookie && (await verifySession(cookie, password))) return { via: "session", who: "editor" };
+  if (cookie && (await verifySession(cookie, password)) && !(await isRevoked(cookie, env))) return { via: "session", who: "editor" };
   return null;
 }
 
@@ -120,6 +140,9 @@ export async function login(request: Request, env: Env): Promise<Response> {
   return Response.json({ ok: true }, { headers: { "Set-Cookie": sessionCookie(await createSession(password), secure) } });
 }
 
-export function logout(request: Request): Response {
+/** Signs out: clears the cookie in this browser and stops the cookie working anywhere else too. */
+export async function logout(request: Request, env: Env): Promise<Response> {
+  const cookie = readCookie(request);
+  if (cookie && env.AUTH_MODE !== "access" && env.EDITOR_PASSWORD && (await verifySession(cookie, env.EDITOR_PASSWORD))) await revokeSession(cookie, env);
   return Response.json({ ok: true }, { headers: { "Set-Cookie": clearCookie(new URL(request.url).protocol === "https:") } });
 }

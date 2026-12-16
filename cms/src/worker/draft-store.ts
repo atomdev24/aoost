@@ -8,6 +8,7 @@ import { locate } from "../model/page-ops";
 import type { ActivityEntry, ClientMessage, EditorContext, Presence, ServerMessage, StagingMeta, SyncInfo } from "../model/protocol";
 import { filesToSite, siteToFiles, validateSite, type Breakpoint, type ContentFiles, type Issue, type Site } from "../schema";
 import type { Env } from "./env";
+import { planSweep, type KvRow } from "./kv-sweep";
 import { cleanRefs, type RefItem } from "../model/refs";
 import { applyCommentOp, cleanThreads, CommentOp, noteEdits, type CommentThread } from "../model/comments";
 import { appendProblems, cleanProblems, type StoredProblem } from "../model/problems";
@@ -433,6 +434,18 @@ export class DraftStore extends DurableObject<Env> {
 
   async kvDelete(key: string) {
     await this.ctx.storage.delete(`kv:${key}`);
+  }
+
+  /**
+   * Nightly tidy-up of the small key/value store: rows past their time are deleted (otherwise they
+   * only go when read, and spam that's never read again would stay). Connector registrations saved
+   * before they had a time limit get CLIENT_TTL from now. Returns how many rows went.
+   */
+  async kvSweep(now = Date.now(), clientTtl = 90 * 24 * 60 * 60_000): Promise<number> {
+    const { remove, limit } = planSweep(await this.ctx.storage.list<KvRow>({ prefix: "kv:" }), now, clientTtl);
+    for (let i = 0; i < remove.length; i += 128) await this.ctx.storage.delete(remove.slice(i, i + 128));
+    for (const [key, row] of limit) await this.ctx.storage.put(key, row);
+    return remove.length;
   }
 
   /** What Claude is doing right now, for every open editor (the "Claude is working" pill and glow). */
