@@ -68,6 +68,12 @@ sample (nav badge), section2-3 (5), plus the four older ones (annotations, resiz
 image-shade). Some may be real bugs, not drift: projects-table and projects-journals placement first.
 Next: rewrite them in small batches; the Thursday night audit lists what's left.
 
+## Done (17 Dec 2026): nursery page
+`/nursery/`: Alex's plant scans on a worn black steel shelf, labels under each pot (name, scientific
+name, alive), hover lifts a plant, click brings it forward to turn. Source and Blender scripts in
+`nursery/` (see `nursery/build.sh`). Adding a plant: scan, de-light, add it to `PLANTS` in
+`nursery/app.js`, re-render the rest plates with `nursery/blender/nursery_scene.py`.
+
 ## Done (16 Dec 2026): journal page pictures
 
 - Each journal page has one Picture control: taped photo or full page, a live preview of the page, drag, zoom and crop shape. The sketchbook on the site shows the same crop. Brief: `EDITOR-JOURNAL-PICTURES.md`.
