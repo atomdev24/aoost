@@ -1,3 +1,4 @@
+import { artSize } from "../../../render/art-size";
 import { z } from "zod";
 import { safeUrl } from "../../../render/links";
 import { defineComponent } from "../../types";
@@ -93,7 +94,7 @@ export const AeroFooter = defineComponent<AeroFooterContent>({
             <span>{c.copyright}</span>
           </p>
         </div>
-        <img className="abft-mark" src="/art/tpl_aero_wordmark.webp" alt="" aria-hidden="true" loading="lazy" />
+        <img className="abft-mark" src="/art/tpl_aero_wordmark.webp" {...artSize("/art/tpl_aero_wordmark.webp")} alt="" aria-hidden="true" loading="lazy" />
       </footer>
     );
   },

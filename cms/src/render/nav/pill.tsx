@@ -1,3 +1,4 @@
+import { artSize } from "../art-size";
 import { mainLanguage, pageVersions } from "../../model/i18n";
 import type { ReactElement } from "react";
 import type { RenderCtx } from "../../components/types";
@@ -235,7 +236,7 @@ function Logo({ ctx }: { ctx: RenderCtx }): ReactElement {
       aria-current={ctx.page?.isHome ? "page" : undefined}
     >
       {ctx.site.nav.logoImage ? (
-        <img className="pill-logo-img" src={ctx.site.nav.logoImage} alt={text || "Home"} />
+        <img className="pill-logo-img" src={ctx.site.nav.logoImage} {...artSize(ctx.site.nav.logoImage)} alt={text || "Home"} />
       ) : (
         <>
           {/* With no logo text the symbol is the whole logo, so it always shows then. */}

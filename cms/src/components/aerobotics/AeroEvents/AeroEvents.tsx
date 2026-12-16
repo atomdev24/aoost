@@ -1,3 +1,4 @@
+import { artSize } from "../../../render/art-size";
 import { z } from "zod";
 import { defineComponent } from "../../types";
 import { aeroboticsKit } from "../kit";
@@ -40,7 +41,7 @@ export const AeroEvents = defineComponent<AeroEventsContent>({
 @media (min-width:700px){.abev ul{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .abev li{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 .abev-logo{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:228/120;margin-bottom:10px;padding:16px 24px;border-radius:8px;background:#fff}
-.abev-logo img{max-width:100%;max-height:100%;object-fit:contain}
+.abev-logo img{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain}
 .abev-name{font-size:17px;font-weight:600}.abev-when{font-size:13px;color:var(--ab-muted)}
 .abev .ab-btn{margin-top:8px}
 `,
@@ -57,7 +58,7 @@ export const AeroEvents = defineComponent<AeroEventsContent>({
       <ul>
         {events.map((e, i) => (
           <li key={i}>
-            <span className="abev-logo">{e.logo ? <img src={e.logo} alt={e.name} loading="lazy" data-pic={`events.${i}.logo`} /> : null}</span>
+            <span className="abev-logo">{e.logo ? <img src={e.logo} {...artSize(e.logo)} alt={e.name} loading="lazy" data-pic={`events.${i}.logo`} /> : null}</span>
             <span className="abev-name">{e.name}</span>
             <span className="abev-when">{e.when}</span>
             <Btn label={e.buttonLabel} url={e.buttonUrl} kind="blue" ctx={ctx} />

@@ -1,3 +1,4 @@
+import { artSize } from "../../../render/art-size";
 import { art } from "../shared";
 
 /** The crop icons of aerobotics.com, in the site's order. */
@@ -29,7 +30,7 @@ export function CropStrip({ label, crops }: { label: string; crops: { crop: stri
       <ul className="abk-row">
         {crops.map(({ crop }, i) => (
           <li key={i} title={cropName(crop)}>
-            <img src={cropIcon(crop)} alt={cropName(crop)} loading="lazy" />
+            <img src={cropIcon(crop)} {...artSize(cropIcon(crop))} alt={cropName(crop)} loading="lazy" />
           </li>
         ))}
       </ul>

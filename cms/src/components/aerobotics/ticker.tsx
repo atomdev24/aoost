@@ -1,3 +1,4 @@
+import { artSize } from "../../render/art-size";
 import type { CSSProperties } from "react";
 import type { Fields } from "@puckeditor/core";
 import { z } from "zod";
@@ -46,7 +47,7 @@ export function LogoTicker({ logos, s, label = "Customers", className = "" }: { 
     <ul className="abt-set" aria-hidden={copy > 0 ? "true" : undefined}>
       {set.map((l, i) => (
         <li key={i} aria-hidden={copy === 0 && i >= list.length ? "true" : undefined}>
-          <img src={l.src} alt={copy === 0 && i < list.length ? l.alt : ""} loading="lazy" data-pic={`logos.${l.at}.src`} />
+          <img src={l.src} {...artSize(l.src)} alt={copy === 0 && i < list.length ? l.alt : ""} loading="lazy" data-pic={`logos.${l.at}.src`} />
         </li>
       ))}
     </ul>
