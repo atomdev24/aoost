@@ -135,6 +135,7 @@ export function ThemePanel() {
         />
         <span className="ed-hint">Every page uses this unless the page sets its own. Clear it to go back to the clover.</span>
       </div>
+      <SiteAddress />
     </div>
   );
 }
@@ -214,5 +215,37 @@ function Scale({ group, values }: { group: "radii" | "spacing"; values: Record<s
         </label>
       ))}
     </div>
+  );
+}
+
+/**
+ * The site's address for search engines (canonical addresses, hreflang, sitemap.xml) and whether
+ * pages show their search description. Both live in the site settings and go live on publish.
+ */
+function SiteAddress() {
+  const siteUrl = useEditor((s) => s.site.settings.siteUrl ?? "");
+  const describe = useEditor((s) => !!s.site.settings.describePages);
+  const [error, setError] = useState<string | null>(null);
+  const commit = (value: string) => {
+    const v = value.trim().replace(/\/$/, "");
+    if (v && !/^https:\/\/[^\s/]+\.[^\s/]+$/.test(v)) return setError("Use the full address, like https://www.aerobotics.com");
+    setError(null);
+    update((site) => ({ ...site, settings: { ...site.settings, siteUrl: v || undefined } }), "Change the site address");
+  };
+  return (
+    <>
+      <div className="ed-field">
+        <span className="ed-field-label">Site address (for search engines)</span>
+        <TextInput ariaLabel="Site address" value={siteUrl} placeholder="https://www.example.com" onCommit={commit} />
+        {error ? <span className="ed-hint ed-sheet-error">{error}</span> : <span className="ed-hint">Gives each page its canonical address and language links, and writes sitemap.xml.</span>}
+      </div>
+      <div className="ed-row">
+        <span className="ed-label">Show search descriptions</span>
+        <div className="ed-control">
+          <Toggle label="Show search descriptions" checked={describe} onChange={(on) => update((site) => ({ ...site, settings: { ...site.settings, describePages: on || undefined } }), on ? "Show search descriptions" : "Hide search descriptions")} />
+        </div>
+      </div>
+      <span className="ed-hint">Pages say what they are (their description in Page settings) in search results and link previews.</span>
+    </>
   );
 }

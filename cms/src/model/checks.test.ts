@@ -31,7 +31,11 @@ describe("publish checks", () => {
     const kinds = publishChecks(site, { pageIds: ["chk"] }).map((x) => x.kind);
     expect(kinds).toContain("campaign");
     expect(kinds).not.toContain("seo");
-    expect(publishChecks(withPage(base, [], { seo: {} }), { pageIds: ["chk"] }).map((x) => x.kind)).toContain("seo");
+    // Only sites that show descriptions ask for one (aoost stays barely there).
+    const quiet = withPage({ ...base, settings: { ...base.settings, describePages: undefined } }, [], { seo: {} });
+    expect(publishChecks(quiet, { pageIds: ["chk"] }).map((x) => x.kind)).not.toContain("seo");
+    const describing = withPage({ ...base, settings: { ...base.settings, describePages: true } }, [], { seo: {} });
+    expect(publishChecks(describing, { pageIds: ["chk"] }).map((x) => x.kind)).toContain("seo");
   });
   it("puts the ones to fix first, and skips draft pages", () => {
     const site = withPage(base, [createNode("Image", { id: "a", content: { src: "/m.jpg" } })], { seo: {} });

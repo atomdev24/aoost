@@ -4,7 +4,10 @@ import { renderNotFound } from "./not-found";
 import { redirectsFile } from "./redirects";
 import { isCampaign } from "../model/page-kinds";
 import { pageSchedule } from "../model/events";
-import { applyTranslation, translatable } from "../model/i18n";
+import { applyTranslation, pageVersions, translatable } from "../model/i18n";
+import { hreflang } from "../model/seo";
+
+const xmlEsc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 import { cmsPages } from "../model/cms";
 
 export type SearchEntry = { title: string; url: string; kind: string; text: string };
@@ -46,6 +49,8 @@ export function searchIndex(site: Site): SearchEntry[] {
 
 /** Render the whole site to a map of output path → file contents. Pure: no fs, no network. */
 export function buildSite(site: Site, opts: RenderOptions = {}): Record<string, string> {
+  // The site address set in Site → Theme, unless the build is given one (SITE_URL).
+  if (!opts.siteUrl && site.settings.siteUrl) opts = { ...opts, siteUrl: site.settings.siteUrl };
   const files: Record<string, string> = {};
   for (const page of builtPages(site)) {
     files[outputPath(page.slug)] = renderPage(site, page, opts);
@@ -65,11 +70,17 @@ export function buildSite(site: Site, opts: RenderOptions = {}): Record<string, 
   files["robots.txt"] = `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api\nDisallow: /preview\nDisallow: /staging\n${opts.siteUrl ? `Sitemap: ${opts.siteUrl.replace(/\/$/, "")}/sitemap.xml\n` : ""}`;
   if (opts.siteUrl) {
     const base = opts.siteUrl.replace(/\/$/, "");
+    const loc = (slug: string) => xmlEsc(`${base}${slug === "/" ? "/" : slug}`);
     const urls = builtPages(site)
       .filter((p) => p.status === "published" && !isCampaign(p))
-      .flatMap((p) => [p.slug, ...(translatable(p) ? Object.entries(p.translations ?? {}).filter(([, t]) => t.status === "published").map(([lang]) => applyTranslation(p, lang).slug) : [])])
-      .map((slug) => `<url><loc>${base}${slug === "/" ? "/" : slug}</loc></url>`);
-    files["sitemap.xml"] = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.join("")}</urlset>\n`;
+      .flatMap((p) => {
+        // A page live in several languages lists every version on each of them (hreflang), plus x-default.
+        const versions = translatable(p) ? pageVersions(site, p.id, true) : [];
+        const links = versions.length ? [...versions.map((v) => `<xhtml:link rel="alternate" hreflang="${hreflang(v.lang)}" href="${loc(v.slug)}"/>`), `<xhtml:link rel="alternate" hreflang="x-default" href="${loc(p.slug)}"/>`].join("") : "";
+        const slugs = versions.length ? versions.map((v) => v.slug) : [p.slug];
+        return slugs.map((slug) => `<url><loc>${loc(slug)}</loc>${links}</url>`);
+      });
+    files["sitemap.xml"] = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${urls.join("")}</urlset>\n`;
   }
   return files;
 }

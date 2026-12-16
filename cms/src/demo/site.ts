@@ -59,6 +59,7 @@ const wireframe: Site = {
     title: "Aerobotics (demo)",
     socials: [],
     defaultSeo: { title: "Aerobotics (demo)", description: "A sample Aerobotics site for showing the editor." },
+    describePages: true,
   },
   theme: demoTheme,
   nav: linkNavToDemoPages({ hideOnScroll: true, ...aeroboticsNav() } as NavConfig),

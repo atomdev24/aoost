@@ -1,12 +1,13 @@
 import type { Node, Page, Site } from "../schema";
 import { untranslatedIds } from "./i18n";
+import { seoChecks } from "./seo";
 
 /**
  * Ready-to-publish checks: what would embarrass the team once it's live, in plain words, each
  * pointing at the page and block to fix. Nothing here stops a publish; "fix" items are the ones
  * worth doing first. Research item 2 (EDITOR-CHECKS.md).
  */
-export type CheckKind = "alt" | "empty" | "seo" | "link" | "translate" | "campaign";
+export type CheckKind = "alt" | "empty" | "seo" | "link" | "translate" | "campaign" | "address";
 export type Check = { id: string; kind: CheckKind; level: "fix" | "warn"; text: string; pageId: string; nodeId?: string; lang?: string };
 
 const allNodes = (page: Page): Node[] => [...page.sections.flatMap((s) => s.children), ...page.overlays.map((o) => o.node)];
@@ -51,8 +52,10 @@ export function publishChecks(site: Site, opts: { pageIds?: string[] } = {}): Ch
     if (opts.pageIds && !opts.pageIds.includes(page.id)) continue;
     // Only what goes live: not draft pages or variants.
     if (page.status === "draft" || (page as { variantOf?: string }).variantOf) continue;
-    if (!page.seo.description?.trim() && page.kind !== "campaign")
-      out.push({ id: `seo:${page.id}`, kind: "seo", level: "warn", text: "No search description (what Google shows under the title)", pageId: page.id });
+    // Search: the title and, on sites that show them, the description (model/seo.ts; the Publish
+    // sheet lists the rest). Site-wide ones (the address) come once, below.
+    for (const c of seoChecks(site, page))
+      if (!c.ok && (c.id === "title" || c.id === "description")) out.push({ id: `seo:${c.id}:${page.id}`, kind: "seo", level: "warn", text: c.title, pageId: page.id });
     if (page.kind === "campaign" && !page.unpublishAt) out.push({ id: `campaign:${page.id}`, kind: "campaign", level: "warn", text: "Campaign page with no end date", pageId: page.id });
     for (const n of allNodes(page)) {
       const c = n.content as Record<string, unknown>;
@@ -73,5 +76,9 @@ export function publishChecks(site: Site, opts: { pageIds?: string[] } = {}): Ch
         out.push({ id: `translate:${page.id}:${lang}`, kind: "translate", level: "fix", text: `${lang.toUpperCase()}: ${missing.length} ${missing.length === 1 ? "block" : "blocks"} not translated yet`, pageId: page.id, nodeId: missing[0], lang });
     }
   }
+  // Once for the whole site: without its address there is no sitemap.xml and no canonical addresses.
+  const listed = site.pages.filter((p) => p.status === "published" && p.kind !== "campaign" && !(p as { variantOf?: string }).variantOf && !p.collectionId && (!opts.pageIds || opts.pageIds.includes(p.id)));
+  if (!site.settings.siteUrl && listed.length)
+    out.push({ id: "address", kind: "address", level: "warn", text: "No site address: no sitemap.xml or canonical addresses for search engines (Site → Theme)", pageId: (listed.find((p) => p.isHome) ?? listed[0]!).id });
   return out.sort((a, b) => (a.level === b.level ? 0 : a.level === "fix" ? -1 : 1));
 }

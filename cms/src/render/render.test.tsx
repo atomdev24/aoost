@@ -97,6 +97,17 @@ describe("share preview and favicon", () => {
     expect(home).toContain('<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">');
     expect(home).toContain('<meta name="twitter:card" content="summary_large_image">');
   });
+  it("says what a page is on sites that switch descriptions on (the page's own text only)", () => {
+    const s = clone();
+    s.settings.describePages = true;
+    page("home", s).seo.description = "Orchard insights & <tree> counts";
+    const out = renderPage(s, page("home", s));
+    expect(out).toContain('<meta name="description" content="Orchard insights &amp; &lt;tree&gt; counts">');
+    expect(out).toContain('<meta property="og:description" content="Orchard insights &amp; &lt;tree&gt; counts">');
+    page("home", s).seo.description = "";
+    s.settings.defaultSeo.description = "Site-wide text";
+    expect(renderPage(s, page("home", s))).not.toMatch(/name="description"/);
+  });
   it("has no description text, even when one is set", () => {
     const s = clone();
     page("home", s).seo.description = "Something";
