@@ -5,7 +5,7 @@ import { createOverlay, isHidden, isHiddenEverywhere, moveNode, moveSection, nud
 import type { Node, Section } from "../../schema";
 import { revealBlock } from "../board/bridge";
 import { usePuck } from "../puck/usePuck";
-import { currentPage, getState, setOverlay, updatePage, useEditor } from "../store";
+import { currentPage, getState, setOverlay, setSelection, updatePage, useEditor } from "../store";
 import { Select } from "./kit";
 import { LayerIcon } from "./LayerIcon";
 import { blockHint, blockName, plainText, sectionName } from "../block-names";
@@ -174,6 +174,54 @@ export function LayersPanel() {
 
   const gap = (key: string) => <li key={key} className="ed-layer-gap" aria-hidden="true" />;
 
+  const membersOf = (s: Section, g: string) => s.children.filter((n) => n.group === g);
+  /** A group's rows show when opened, or while one of its layers (not the whole group) is picked. */
+  const groupOpen = (s: Section, g: string) => {
+    const ids = membersOf(s, g).map((n) => n.id);
+    const whole = ids.length === selection.length && ids.every((id) => selection.includes(id));
+    return openState[`group:${g}`] ?? (!whole && ids.some((id) => selection.includes(id)));
+  };
+  const groupRow = (s: Section, g: string) => {
+    const members = membersOf(s, g);
+    const ids = members.map((n) => n.id);
+    const open = groupOpen(s, g);
+    const picked = ids.length === selection.length && ids.every((id) => selection.includes(id));
+    const hidden = members.every((n) => isHidden(n, bp));
+    const locked = members.every((n) => n.locked);
+    const label = `Group of ${members.length}`;
+    const pick = () => {
+      // Puck picks the first layer, then the group takes the whole selection (as a click on the canvas does).
+      select(ids[0]!);
+      setTimeout(() => setSelection(ids), 90);
+    };
+    return (
+      <li key={`group-${g}`} className={`ed-layer ed-layer-child ed-layer-group${picked ? " is-selected" : ""}${hidden ? " is-hidden" : ""}`}>
+        <button type="button" className="ed-layer-caret" aria-expanded={open} aria-label={`${open ? "Collapse" : "Expand"} ${label}`} onClick={() => setOpenState((o) => ({ ...o, [`group:${g}`]: !open }))}>
+          <Chevron open={open} />
+        </button>
+        <LayerIcon type="section" className="ed-layer-icon" />
+        <button type="button" className="ed-layer-name" onClick={pick} title="Click to pick the whole group; Ungroup is in the arrange bar and the right-click menu">
+          <span>{label}</span>
+        </button>
+        <span className="ed-layer-tools">
+          <button
+            type="button"
+            className="ed-mini"
+            aria-pressed={hidden}
+            aria-label={`${hidden ? "Show" : "Hide"} ${label} on ${bp}`}
+            title={`${hidden ? "Hidden" : "Visible"} on ${bp}`}
+            onClick={() => edit((p) => ids.reduce((q, id) => setHidden(q, id, getState().bp, !hidden), p), hidden ? "Show group" : "Hide group")}
+          >
+            <Eye off={hidden} />
+          </button>
+          <button type="button" className="ed-mini" aria-pressed={locked} aria-label={`${locked ? "Unlock" : "Lock"} ${label}`} onClick={() => edit((p) => ids.reduce((q, id) => setLocked(q, id, !locked), p), locked ? "Unlock group" : "Lock group")}>
+            <Lock on={locked} />
+          </button>
+        </span>
+      </li>
+    );
+  };
+
   const sectionBlock = (s: Section, i: number, sectionDropIndex: number) => {
     const label = sectionName(s, i);
     const selectedInside = selection.some((id) => id === s.id || s.children.some((n) => n.id === id));
@@ -183,16 +231,24 @@ export function LayersPanel() {
     const shown = displayChildren(s);
     const rows: ReactElement[] = [];
     let k = 0; // index among rows that aren't being dragged
+    let lastGroup: string | undefined;
     shown.forEach((n) => {
       const dragging = drag?.kind === "node" && drag.id === n.id;
       const idx = k;
       if (!dragging && drop?.kind === "node" && drop.sectionId === s.id && drop.index === idx) rows.push(gap(`gap-${n.id}`));
+      // A group gets a row of its own above its layers: picks them all, hides or locks them together.
+      if (n.group && n.group !== lastGroup) rows.push(groupRow(s, n.group));
+      lastGroup = n.group;
+      if (n.group && !groupOpen(s, n.group)) {
+        if (!dragging) k++;
+        return;
+      }
       const nHidden = isHidden(n, bp);
       const label = nodeLabel(n);
       rows.push(
         <li
           key={n.id}
-          className={`ed-layer ed-layer-child${selection.includes(n.id) ? " is-selected" : ""}${nHidden ? " is-hidden" : ""}${dragging ? " is-dragging" : ""}`}
+          className={`ed-layer ed-layer-child${n.group ? " ed-layer-ingroup" : ""}${selection.includes(n.id) ? " is-selected" : ""}${nHidden ? " is-hidden" : ""}${dragging ? " is-dragging" : ""}`}
           draggable={renaming !== n.id}
           onDragStart={(e) => {
             e.dataTransfer.effectAllowed = "move";

@@ -83,6 +83,18 @@ export const removeRef = (id: string) => {
   update((items) => items.filter((r) => r.id !== id));
   if (state.selected === id) set({ selected: null });
 };
+/**
+ * New words for a text block parked on the board (double-click it there). Its styled copy (`rich`)
+ * is dropped: it was only drawn while it matched the old words, and the plain words win now.
+ */
+export const setParkedText = (id: string, text: string) =>
+  update((items) =>
+    items.map((r) => {
+      if (r.id !== id || !r.node || typeof (r.node.content as { text?: unknown } | undefined)?.text !== "string") return r;
+      const { rich: _rich, ...content } = r.node.content as Record<string, unknown>;
+      return { ...r, node: { ...r.node, content: { ...content, text } } };
+    }),
+  );
 /** Replace the open page's references (undo and redo of moves between the board and the page). */
 export const setRefItems = (items: RefItem[]) => update(() => items);
 export function addRef(item: RefItem) {

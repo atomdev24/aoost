@@ -680,3 +680,20 @@ body.ed-hide-comments .ed-cmt-pin:not(.is-draft):not(.is-open) {
 .bd-arrange-count { padding: 0 6px 0 8px; color: var(--ed-sub); }
 .bd-arrange-rule { width: 1px; height: 16px; margin: 0 3px; background: var(--ed-line, currentColor); opacity: 0.25; }
 .bd-arrange-text { font-weight: 600; }
+/* Typing new words into parked text, over the block on the board (RefLayer.tsx). */
+.bd-ref-edit {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  resize: none;
+  border: solid var(--ed-accent);
+  background: var(--ed-solid-bg);
+  color: var(--ed-text);
+  font-family: var(--ed-font);
+  line-height: 1.4;
+  cursor: text;
+  z-index: 2;
+}
+.bd-ref-edit:focus { outline: none; }

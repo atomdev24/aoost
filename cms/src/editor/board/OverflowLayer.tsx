@@ -81,7 +81,8 @@ export function OverflowLayer({ frame }: { frame: Box }) {
       doc.querySelectorAll<HTMLElement>('.s[data-kind="canvas"] > .si > .n').forEach((n) => {
         const id = n.dataset.nodeId;
         if (!id) return;
-        const selected = want.has(id);
+        // A picked group has one box and handles of its own (canvas/group-box.ts): no handles per layer.
+        const selected = want.has(id) && !n.parentElement?.classList.contains("ed-has-group-box");
         if (!selected && !showing) return;
         const r = n.getBoundingClientRect();
         const out = r.left < -0.5 || r.right > frame.w + 0.5 || r.top < -0.5;

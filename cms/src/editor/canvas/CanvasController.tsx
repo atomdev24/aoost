@@ -2,12 +2,13 @@ import { swallowNextClick } from "./swallow-click";
 import { useGetPuck } from "@puckeditor/core";
 import { useEffect, useRef } from "react";
 import { canvasSize, layerBox } from "../../responsive/canvas";
-import { currentPage, getState, setSelection } from "../store";
+import { currentPage, getState, setSelection, subscribe } from "../store";
 import { keepsRatio } from "./ratio";
 import { nodeToBoard } from "../board/ref-page";
 import { reanchor } from "./reading-anchor";
 import { nudgeSelection, setLayerBoxes } from "./actions";
-import { groupOf } from "../../model/groups";
+import { groupOf, scaleBoxes } from "../../model/groups";
+import { GROUP_BOX, pickedGroup, placeGroupBox, syncGroupBox } from "./group-box";
 import { axisLock, resize, snapMove, type Guide, type Handle, type Rect } from "./geometry";
 
 const LAYER = '.s[data-kind="canvas"] > .si > .n';
@@ -29,10 +30,80 @@ export function CanvasController() {
     const doc = marker.current!.ownerDocument;
     let cleanup: (() => void) | null = null;
 
+    /** A picked group resized from its own box's handles: every layer scales with the box. */
+    const groupResize = (e: PointerEvent, handle: Handle) => {
+      const picked = pickedGroup();
+      const boxEl = (e.target as Element).closest<HTMLElement>(`.${GROUP_BOX}`);
+      const si = boxEl?.parentElement;
+      if (!picked || !boxEl || !si) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const { section, boxes, box: from } = picked;
+      const bp = getState().bp;
+      const artboard = canvasSize(section, bp);
+      const scale = si.getBoundingClientRect().width / artboard.width;
+      const others = section.children.filter((n) => !boxes.has(n.id) && !n.style.base.hidden).map((n) => layerBox(section, n, bp));
+      // Pictures in the group keep their shape unless Shift says otherwise (as for one layer).
+      const ratio = section.children.some((n) => boxes.has(n.id) && keepsRatio(n));
+      const els = new Map([...boxes.keys()].map((k) => [k, si.querySelector<HTMLElement>(`[data-node-id="${CSS.escape(k)}"]`)]));
+      const start = Object.fromEntries(boxes) as Record<string, Rect>;
+      const origin = { x: e.clientX, y: e.clientY };
+      try {
+        (e.target as Element).setPointerCapture(e.pointerId);
+      } catch {
+        /* not capturable */
+      }
+      let result: Record<string, Rect> | null = null;
+      const onMove = (ev: PointerEvent) => {
+        const dx = (ev.clientX - origin.x) / scale;
+        const dy = (ev.clientY - origin.y) / scale;
+        if (!result && Math.hypot(ev.clientX - origin.x, ev.clientY - origin.y) < DRAG_START_PX) return;
+        ev.preventDefault();
+        doc.documentElement.classList.add("ed-dragging");
+        const to = resize(from, handle, dx, dy, { keepRatio: ratio !== ev.shiftKey, others, artboard, threshold: ev.altKey ? 0 : SNAP_PX / scale }).box;
+        result = scaleBoxes(start, from, to);
+        for (const [k, b] of Object.entries(result)) {
+          const s = els.get(k)?.style;
+          if (!s) continue;
+          s.left = `${(b.x / artboard.width) * 100}%`;
+          s.top = `${(b.y / artboard.height) * 100}%`;
+          s.width = `${(b.w / artboard.width) * 100}%`;
+          s.height = `${(b.h / artboard.height) * 100}%`;
+        }
+        placeGroupBox(boxEl, to, artboard);
+      };
+      const finish = () => {
+        doc.removeEventListener("pointermove", onMove, true);
+        doc.removeEventListener("pointerup", onUp, true);
+        doc.removeEventListener("pointercancel", onUp, true);
+        doc.documentElement.classList.remove("ed-dragging");
+        cleanup = null;
+      };
+      const onUp = () => {
+        finish();
+        if (!result) return;
+        setLayerBoxes(section.id, result, "Resize group");
+        // The group stays picked (the release would otherwise pick whatever is under the pointer).
+        const kept = picked.ids;
+        setTimeout(() => {
+          els.forEach((n) => n && ["left", "top", "width", "height"].forEach((p) => n.style.removeProperty(p)));
+          setSelection(kept);
+          syncGroupBox(doc);
+        }, 80);
+        swallowNextClick(doc);
+      };
+      doc.addEventListener("pointermove", onMove, true);
+      doc.addEventListener("pointerup", onUp, true);
+      doc.addEventListener("pointercancel", onUp, true);
+      cleanup = finish;
+    };
+
     const onDown = (e: PointerEvent) => {
       if (e.button !== 0) return;
       const target = e.target as Element;
       if (target.closest?.("[data-rich-editing]")) return;
+      const groupHandle = target.closest?.<HTMLElement>("[data-ed-group-handle]")?.dataset.edGroupHandle as Handle | undefined;
+      if (groupHandle) return groupResize(e, groupHandle);
       const el = target.closest<HTMLElement>(LAYER);
       if (!el) return;
       // Fruit-reading marks and the proportions switch handle their own presses.
@@ -186,7 +257,21 @@ export function CanvasController() {
 
     doc.addEventListener("pointerdown", onDown, true);
     doc.addEventListener("keydown", onKey);
+    // The group box follows what is picked, the screen size and every edit.
+    let frame = 0;
+    const sync = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => syncGroupBox(doc));
+    };
+    const offStore = subscribe(sync);
+    // The frame's page redraws a section after edits, which drops the box: put it back then too.
+    const redraws = new MutationObserver(sync);
+    redraws.observe(doc.body, { childList: true, subtree: true });
+    sync();
     return () => {
+      offStore();
+      redraws.disconnect();
+      cancelAnimationFrame(frame);
       cleanup?.();
       doc.removeEventListener("pointerdown", onDown, true);
       doc.removeEventListener("keydown", onKey);
@@ -196,4 +281,4 @@ export function CanvasController() {
   return <span ref={marker} hidden />;
 }
 
-export const HANDLES: Handle[] = ["nw", "n", "ne", "e", "se", "s", "sw", "w"];
+export { HANDLES } from "./handles";
