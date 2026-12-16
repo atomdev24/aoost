@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renderNode } from "../../test-utils";
-import { AoostHero, overlayTexts, tickerLines } from "./AoostHero";
+import { AoostHero, heightClasses, overlayTexts, tickerLines } from "./AoostHero";
 
 const d = AoostHero.defaults.content;
 
@@ -180,5 +180,25 @@ describe("AoostHero", () => {
     expect(off).not.toContain("sc-joined");
     expect(off).not.toContain("tk-screen");
     expect(AoostHero.css).toContain(".ao .tk-screen i:not(.sc-grain){background-size:100% calc(100% + var(--hero-h,72svh));background-position:0 100%}");
+  });
+  it("shows an artwork's phone picture on phones only, placed like the artwork", () => {
+    const reel = [{ src: "/media/2026/wide.png", alt: "", phoneSrc: "/media/2026/tall.png" }, { src: "/media/2026/other.png", alt: "" }];
+    const html = renderNode("AoostHero", { ...d, reel });
+    expect(html).toContain('<picture><source media="(max-width:599.98px)" srcSet="/media/2026/tall.png?w=480 480w');
+    expect(html).toContain('<img src="/media/2026/wide.png?w=960"');
+    // Only the first artwork has one: the second is a plain picture.
+    expect(html.match(/<picture>/g)).toHaveLength(1);
+    // The <picture> takes no box, so the artwork and its framing apply to the img as before.
+    expect(AoostHero.css).toContain(".ao .hr-slide picture{display:contents}");
+    expect(AoostHero.frames!({ ...d, reel })[0]!.selector).toBe(".hr-track>.hr-slide:nth-child(1) img");
+  });
+  it("sets the hero's height apart for phones and bigger screens (tall as before when unset)", () => {
+    expect(heightClasses({})).toBe("");
+    expect(heightClasses({ heightPhone: "tall", heightWide: "tall" })).toBe("");
+    expect(heightClasses({ heightPhone: "medium" })).toBe(" hp-medium");
+    expect(heightClasses({ heightPhone: "short", heightWide: "medium" })).toBe(" hp-short hw-medium");
+    expect(renderNode("AoostHero", { ...d, heightPhone: "medium" })).toContain('class="hero-rect focus-sec hp-medium"');
+    expect(AoostHero.css).toContain("@media (max-width:599.98px){.ao .hero-rect.hp-medium{height:clamp(300px,56svh,600px)}");
+    expect(AoostHero.css).toContain("@media (min-width:600px){.ao .hero-rect.hw-medium{height:clamp(320px,58svh,640px)}");
   });
 });

@@ -1,7 +1,7 @@
 /* hero: the artwork reel, the clock, and the ticker with late mode, visitor number and ghost cursors */
 import { blockData, C, DRAFT_PREVIEW, fit, IN_CLAUDE, monkey, orangeField, overlays, PH, pinkField, placeholderCanvas, reduce, sbHeaders, SCOREBOARD, skyField, TK } from './shared.js';
 import { openViewer } from './viewer.js';
-import { setSources, smallest } from './sources.js';
+import { setSources, smallest, sources } from './sources.js';
 import { startDotBoard } from './dots.js';
 import { startPhantoms } from './phantoms.js';
 import { startIntro } from './intro.js';
@@ -22,11 +22,13 @@ export function initHero(){
     /* the strip's own images; left empty it reuses the projects' artwork, like the original */
     const projects=(blockData('projects')||{}).projects||[];
     const CAROUSEL=(D.reel||[]).filter(r=>r&&r.src),ARTWORK=projects.filter(p=>p&&p.image&&!p.hidden).map(p=>({src:p.image,alt:p.title,title:p.title,date:p.year?String(p.year):'',plaque:{title:p.title,medium:p.medium,year:p.year,note:p.note,link:p.link}}));
-    const REEL=(CAROUSEL.length?CAROUSEL:ARTWORK).map(r=>({src:r.src,alt:r.alt,plaque:r.plaque,tone:r.tone,title:r.title,date:r.date}));
+    const REEL=(CAROUSEL.length?CAROUSEL:ARTWORK).map(r=>({src:r.src,phoneSrc:r.phoneSrc,alt:r.alt,plaque:r.plaque,tone:r.tone,title:r.title,date:r.date}));
     const reelItems=REEL.length?REEL:[{fnArt:monkey},{ph:PH[0]},{fnArt:pinkField},{ph:PH[1]},{fnArt:skyField},{ph:PH[2]},{fnArt:orangeField},{ph:PH[4]}];
     reel.innerHTML='';
     reelItems.forEach((it,i)=>{const b=document.createElement('button');b.className='hr-slide';b.setAttribute('aria-label','Open artwork '+(i+1)+' of '+reelItems.length);
-      if(it.src){const img=new Image();img.alt='';img.decoding='async';img.loading=i?'lazy':'eager';if(!i)img.fetchPriority='high';setSources(img,it.src,'100vw');b.appendChild(img);}
+      if(it.src){const img=new Image();img.alt='';img.decoding='async';img.loading=i?'lazy':'eager';if(!i)img.fetchPriority='high';setSources(img,it.src,'100vw');
+        /* a phone picture takes over on phones (the same query as the page's markup) */
+        if(it.phoneSrc){const pic=document.createElement('picture'),so=document.createElement('source'),ps=sources(it.phoneSrc);so.media='(max-width:599.98px)';so.srcset=ps.srcset||ps.src;so.sizes='100vw';pic.append(so,img);b.appendChild(pic);}else b.appendChild(img);}
       else{const cv=document.createElement('canvas');b.appendChild(cv);new ResizeObserver(()=>{const[c,w,h]=fit(cv);if(it.fnArt){it.fnArt(c,w,h);}else{c.fillStyle=C.paper;c.fillRect(0,0,w,h);const pc=placeholderCanvas(it.ph,400),s=Math.min(w/pc.width,h/pc.height)*.8;c.drawImage(pc,(w-pc.width*s)/2,(h-pc.height*s)/2,pc.width*s,pc.height*s);}}).observe(cv);}
       if(D.reelViewer!==false)b.addEventListener('click',()=>openViewer(reelItems,i,b));else{b.setAttribute('aria-label','Artwork '+(i+1)+' of '+reelItems.length);b.tabIndex=-1;}
       reel.appendChild(b);});

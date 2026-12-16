@@ -28,8 +28,16 @@ export const AoostHeroContent = z.object({
       frame: ResponsiveFrameFit.optional(),
       /** "Artwork colour" overlay: this piece's colour (hex). Empty: taken from the artwork. */
       tone: z.string().optional(),
+      /**
+       * Phone picture: shown instead on screens under 600 px wide (a tall crop or render of the same
+       * piece, so a wide artwork isn't cut down to a sliver). Empty: the same picture everywhere.
+       */
+      phoneSrc: z.string().optional(),
     }),
   ),
+  /** Hero height on phones (under 600 px) and on bigger screens. Older content: tall on both. */
+  heightPhone: z.enum(["tall", "medium", "short"]).optional(),
+  heightWide: z.enum(["tall", "medium", "short"]).optional(),
   /**
    * Text over the artwork. "difference": a big wordmark that inverts against whatever is behind it;
    * "tone": a headline whose accent takes each artwork's colour; "handwritten": a line that writes
@@ -367,6 +375,35 @@ function HeroOverlay({ content }: { content: AoostHeroContent }) {
   );
 }
 
+/** Phones: screens under 600 px wide (the Mobile frame). */
+export const PHONE_MEDIA = "(max-width:599.98px)";
+
+/** An artwork, with its phone picture (when set) taking over on phones. */
+function ArtImage({ src, phoneSrc, eager }: { src: string; phoneSrc?: string; eager: boolean }) {
+  const img = <img {...imageSources(src)} sizes="100vw" alt="" decoding="async" loading={eager ? "eager" : "lazy"} />;
+  if (!phoneSrc) return img;
+  const phone = imageSources(phoneSrc);
+  return (
+    <picture>
+      <source media={PHONE_MEDIA} srcSet={phone.srcSet ?? phone.src} sizes="100vw" />
+      {img}
+    </picture>
+  );
+}
+
+/** Hero height: tall (as it always was), medium or short, set apart for phones and bigger screens. */
+const HEIGHTS = { medium: ["clamp(300px,56svh,600px)", "clamp(320px,58svh,640px)"], short: ["clamp(260px,42svh,480px)", "clamp(300px,44svh,520px)"] } as const;
+export function heightClasses(content: Pick<AoostHeroContent, "heightPhone" | "heightWide">): string {
+  const phone = content.heightPhone && content.heightPhone !== "tall" ? ` hp-${content.heightPhone}` : "";
+  const wide = content.heightWide && content.heightWide !== "tall" ? ` hw-${content.heightWide}` : "";
+  return phone + wide;
+}
+const heightCss =
+  // The phone picture's <picture> takes no box, so the artwork is placed exactly as without it.
+  `.ao .hr-slide picture{display:contents}\n` +
+  `@media ${PHONE_MEDIA}{${(["medium", "short"] as const).map((h) => `.ao .hero-rect.hp-${h}{height:${HEIGHTS[h][0]}}`).join("")}}\n` +
+  `@media (min-width:600px){${(["medium", "short"] as const).map((h) => `.ao .hero-rect.hw-${h}{height:${HEIGHTS[h][1]}}`).join("")}}\n`;
+
 export const AoostHero = defineComponent<AoostHeroContent>({
   type: "AoostHero",
   label: "Hero: artwork reel, clock and ticker",
@@ -374,7 +411,7 @@ export const AoostHero = defineComponent<AoostHeroContent>({
   kit: aoostKit,
   schema: AoostHeroContent,
   frames: (content) =>
-    shownSlots(content.reel, (r) => !!r.src, (r, i, k) => ({ path: ["reel", i], label: `Artwork ${k}`, kind: "img", selector: `.hr-track>.hr-slide:nth-child(${k})>img`, src: r.src })),
+    shownSlots(content.reel, (r) => !!r.src, (r, i, k) => ({ path: ["reel", i], label: `Artwork ${k}`, kind: "img", selector: `.hr-track>.hr-slide:nth-child(${k}) img`, src: r.src })),
   defaults: {
     content: {
       label: "aoost / portfolio",
@@ -411,6 +448,7 @@ export const AoostHero = defineComponent<AoostHeroContent>({
     // Parallax: the artwork drifts inside its frame (effects.ts sets --drift), enlarged so no edge shows.
     // (on the track, since each image's own transform is its framing).
     `.ao .hero-rect.drifting .hr-track{transform:translate3d(0,var(--drift,0px),0) scale(var(--drift-scale,1));transform-origin:var(--drift-origin,50% 50%);will-change:transform}\n` +
+    heightCss +
     overlayCss +
     screenCss,
   Render: ({ content, ctx }) => {
@@ -443,7 +481,7 @@ export const AoostHero = defineComponent<AoostHeroContent>({
         <div className="hr-ambient" aria-hidden="true" />
         <header
           data-over={content.overlay && content.overlay !== "off" ? content.overlay : undefined}
-          className={`hero-rect focus-sec${joined ? " sc-joined" : ""}${intro ? " is-intro" : ""}${content.reelBar === false ? " no-bar" : ""}${content.reelViewer === false ? " no-viewer" : ""}${pan ? " pan" : ""}`}
+          className={`hero-rect focus-sec${heightClasses(content)}${joined ? " sc-joined" : ""}${intro ? " is-intro" : ""}${content.reelBar === false ? " no-bar" : ""}${content.reelViewer === false ? " no-viewer" : ""}${pan ? " pan" : ""}`}
           style={pan || toneVar ? { ...pan, ...toneVar } : undefined}
           data-intro={intro ?? undefined}
           data-motion={pan ? "keep" : undefined}
@@ -455,7 +493,7 @@ export const AoostHero = defineComponent<AoostHeroContent>({
               .filter((r) => r.src)
               .map((r, i, all) => (
                 <button key={i} type="button" className="hr-slide" aria-label={`Open artwork ${i + 1} of ${all.length}`}>
-                  <img {...imageSources(r.src)} sizes="100vw" alt="" decoding="async" loading={i ? "lazy" : "eager"} />
+                  <ArtImage src={r.src} phoneSrc={r.phoneSrc} eager={!i} />
                 </button>
               ))}
           </div>
