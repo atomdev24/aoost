@@ -1,7 +1,7 @@
 import { useState, type DragEvent, type KeyboardEvent, type ReactElement } from "react";
 import { components, getComponent } from "../../components/registry";
 import { arrayDeltaForUp, arrayIndexForDrop, displayChildren } from "../../model/layer-order";
-import { createOverlay, isHidden, isHiddenEverywhere, moveNode, moveSection, nudgeOrder, remove, rename, setHidden, setLocked } from "../../model/page-ops";
+import { createOverlay, isHidden, isHiddenEverywhere, shownOnlyNote, moveNode, moveSection, nudgeOrder, remove, rename, setHidden, setLocked } from "../../model/page-ops";
 import type { Node, Section } from "../../schema";
 import { revealBlock } from "../board/bridge";
 import { usePuck } from "../puck/usePuck";
@@ -112,6 +112,7 @@ export function LayersPanel() {
 
   const tools = (item: Section | Node, id: string, label: string) => {
     const hidden = isHidden(item, bp);
+    const only = shownOnlyNote(item);
     return (
       <span className="ed-layer-tools">
         <button
@@ -119,7 +120,7 @@ export function LayersPanel() {
           className="ed-mini"
           aria-pressed={hidden}
           aria-label={`${hidden ? "Show" : "Hide"} ${label} on ${bp}`}
-          title={`${hidden ? "Hidden" : "Visible"} on ${bp}`}
+          title={`${hidden ? "Hidden" : "Visible"} on ${bp}${only ? `. Shows on ${only}` : ""}`}
           onClick={() => edit((p) => setHidden(p, id, getState().bp, !hidden), hidden ? "Show layer" : "Hide layer")}
         >
           <Eye off={hidden} />
@@ -267,7 +268,7 @@ export function LayersPanel() {
           onDragEnd={endDrag}
         >
           <LayerIcon type={n.type} className="ed-layer-icon" />
-          {nameButton(n, n.id, label, n.type === "Text" ? plainText(String(n.content.text ?? "")).slice(0, 24) : "", () => select(n.id), (e) => keyMove(e, n.id, s))}
+          {nameButton(n, n.id, label, shownOnlyNote(n) ?? (n.type === "Text" ? plainText(String(n.content.text ?? "")).slice(0, 24) : ""), () => select(n.id), (e) => keyMove(e, n.id, s))}
           {tools(n, n.id, label)}
         </li>,
       );
@@ -306,7 +307,7 @@ export function LayersPanel() {
           <Chevron open={open} />
         </button>
         <LayerIcon type={s.kind} className="ed-layer-icon" />
-        {nameButton(s, s.id, label, isHiddenEverywhere(s) ? "Off the site" : global ? "Global" : KIND_LABEL[s.kind], () => select(s.id), (e) => keyMove(e, s.id))}
+        {nameButton(s, s.id, label, isHiddenEverywhere(s) ? "Off the site" : shownOnlyNote(s) ?? (global ? "Global" : KIND_LABEL[s.kind]), () => select(s.id), (e) => keyMove(e, s.id))}
         {tools(s, s.id, label)}
       </li>,
       open && rows.length ? (
