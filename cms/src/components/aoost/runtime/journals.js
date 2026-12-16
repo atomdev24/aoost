@@ -41,9 +41,13 @@ function fromFields(j,n){
   const o=isObj(j.options)?j.options:{},props={};
   if(o.ribbon)props.ribbon=o.ribbon;if(o.wear&&o.wear!=='none')props.wear=o.wear;if(o.titleStamp)props.title_stamp=true;if(o.coverText==='light')props.cover_text='light';if(o.sound)props.sound=true;if(o.backCover)props.back_cover_url=o.backCover;
   const cov=Array.isArray(j.coverItems)?j.coverItems:[],side=back=>cov.filter(i=>((isObj(i.props)?i.props:{}).side==='back')===back);
-  const mat=j.material==='kraft'||j.material==='leather'?j.material:'';
-  return {id:j.id||('j'+n),title:j.title||'',year:j.year||'',cover:j.cover||null,mockup:j.mockup||null,cbg:j.coverColor||(mat==='kraft'?'#A47A4E':'#222'),mat,sticker:j.sticker||null,band:j.band||'#141516',dark:!!j.dark,r:+j.tilt||0,link:j.link||'',
+  const mat=j.material==='kraft'||j.material==='leather'?j.material:'',mag=j.kind==='magazine';
+  return {id:j.id||('j'+n),title:j.title||'',year:j.year||'',cover:j.cover||null,mockup:j.mockup||null,cbg:j.coverColor||(mag?MAG_PAPER:mat==='kraft'?'#A47A4E':'#222'),mat,mag,sticker:j.sticker||null,band:j.band||'#141516',dark:!!j.dark,r:+j.tilt||0,link:j.link||'',
     props,citems:side(false),bitems:side(true),pages:all};}
+
+/* a magazine (kind 'magazine'): a blank paper cover marked work in progress, white pages, no band */
+const MAG_PAPER='#F4F3EF',MAG_RATIO=275/210;
+const magCover=()=>'<span class="jr-wip">work in progress</span>';
 
 export function initJournals(){
 const D=blockData('journals');if(!D)return;
@@ -121,7 +125,7 @@ const ribbon=j=>{const r=(j.props||{}).ribbon;return r&&r!=='none'?`<span class=
 
 function shelfButton(j,i){const b=document.createElement('button');b.type='button';b.className='jr';b.style.setProperty('--r',(j.r||0)+'deg');
   b.setAttribute('aria-label',`Open journal: ${j.title}`);
-  b.style.setProperty('--i',i);if(j.mockup){b.classList.add('jr-hasmock');b.innerHTML=`<span class="jr-cv jr-mock"><img ${sourceAttrs(j.mockup,'(max-width: 640px) 45vw, 220px',esc)} alt="" draggable="false"></span><span class="jr-n">0${i+1}</span><span class="jr-cap"><i>0${i+1}</i><b>${esc(j.title)}</b><span>${j.pages.length} pages · ${j.year||''}</span></span>`;}else b.innerHTML=`${ribbon(j)}<span class="jr-cv cvx${matCls(j)}" style="${coverStyle(j)}">${coverInner(j)}</span><span class="jr-n">0${i+1}</span><span class="jr-cap"><i>0${i+1}</i><b>${esc(j.title)}</b><span>${j.pages.length} pages · ${j.year||''}</span></span>`;
+  b.style.setProperty('--i',i);if(j.mag){b.classList.add('jr-mag');b.setAttribute('aria-label',`Open magazine: ${j.title}`);b.innerHTML=`<span class="jr-cv jr-magcv">${magCover()}</span><span class="jr-n">0${i+1}</span><span class="jr-cap"><i>0${i+1}</i><b>${esc(j.title)}</b><span>${j.pages.length} pages · ${j.year||''}</span></span>`;}else if(j.mockup){b.classList.add('jr-hasmock');b.innerHTML=`<span class="jr-cv jr-mock"><img ${sourceAttrs(j.mockup,'(max-width: 640px) 45vw, 220px',esc)} alt="" draggable="false"></span><span class="jr-n">0${i+1}</span><span class="jr-cap"><i>0${i+1}</i><b>${esc(j.title)}</b><span>${j.pages.length} pages · ${j.year||''}</span></span>`;}else b.innerHTML=`${ribbon(j)}<span class="jr-cv cvx${matCls(j)}" style="${coverStyle(j)}">${coverInner(j)}</span><span class="jr-n">0${i+1}</span><span class="jr-cap"><i>0${i+1}</i><b>${esc(j.title)}</b><span>${j.pages.length} pages · ${j.year||''}</span></span>`;
   const l=b.querySelector('.it-l');if(l){fillLayer(l,j.citems);l.querySelectorAll('[data-src]').forEach(m=>{m.src=m.dataset.src;if(m.tagName==='VIDEO'){m.autoplay=true;m.play&&m.play().catch(()=>{});}});}
   if(j.mockup)fitMock(b);
   b.addEventListener('click',()=>PREVIEW?openJ(j,b):openRoom(j,b));return b;}
@@ -140,10 +144,10 @@ function picHTML(p){const r=frameRatio(p.crop);
   return `<div class="pic crop" style="--t:${p.t||'-2deg'}"><span class="pic-fr" style="--ar:${r}"><img src="${esc(p.pic)}" alt="" loading="lazy"${styleAttr(p.crop)}></span></div>`;}
 const inHTML=p=>{const date=p.date?`<span class="date">${esc(p.date)}</span>`:'',note=p.note?`<span class="hand">${esc(p.note).replace(/\n/g,'<br>')}</span>`:'';
   return p.pic||date||note?`<div class="in">${date}${p.pic?picHTML(p):''}${note}</div>`:'';};
-function page(p,n,dark){
+function page(p,n,dark,mag){
   if(typeof p==='string')return {cls:'',html:fullImg(p)};
   if(p.full)return {cls:'',html:fullImg(p.full,p.crop)};
-  if(p.wip)return {cls:dark?'dark':'dots',html:`<span class="wip">work in progress</span><span class="pn">${n}</span>`};
+  if(p.wip)return {cls:mag?'pp-blank':dark?'dark':'dots',html:`<span class="wip">work in progress</span><span class="pn">${n}</span>`};
   if('items' in p||'scan' in p){
     const pr=p.props||{},paper=PAPERS.includes(pr.paper)?pr.paper:null;
     const cls=paper?'pp-'+paper:(p.scan?'':(dark?'dark':'dots'));
@@ -164,7 +168,7 @@ function spreadOf(P,i){const p=P[i];if(!isObj(p)||!(p.props||{}).spread)return n
 
 /* every page's face (paper, scan, items), with spread pages' two-page layers on both of their pages */
 function facesOf(j){const P=j.pages;const faces=[];
-  for(let k=0;k<P.length;k+=2){faces[k]=page(P[k],k+1,j.dark);faces[k+1]=page(P[k+1]||{blank:true},k+2,j.dark);}
+  for(let k=0;k<P.length;k+=2){faces[k]=page(P[k],k+1,j.dark,j.mag);faces[k+1]=page(P[k+1]||{blank:true},k+2,j.dark,j.mag);}
   // own items go in each page's layer; spreads add a second, two-page-wide layer to both pages of the spread
   P.forEach((p,i)=>{const f=faces[i];if(!f)return;f.layers=[];if(f.ed)f.layers.push({items:f.items,off:0});});
   P.forEach((p,i)=>{const s=spreadOf(P,i);if(!s)return;const items=p.items||[];
@@ -174,8 +178,8 @@ function facesOf(j){const P=j.pages;const faces=[];
     // one sheet across the fold: the facing page takes the spread's paper
     const other=i===s.L?s.R:s.L;if(faces[other]&&faces[i]){faces[other].cls=faces[i].cls;faces[other].html=faces[other].html.replace(/<span class="wip">[^<]*<\/span>/,'');}});
   return faces;}
-const insideFront=j=>({cls:'end',style:`--end:${j.band||'#141516'}`,html:`<span class="endtxt" style="color:#ffffffaa">if found, return to<br>aoost — cape town</span>`});
-const insideBack=j=>({cls:'end',style:`--end:${j.band||'#141516'}`,html:''});
+const insideFront=j=>j.mag?{cls:'pp-blank',html:''}:({cls:'end',style:`--end:${j.band||'#141516'}`,html:`<span class="endtxt" style="color:#ffffffaa">if found, return to<br>aoost — cape town</span>`});
+const insideBack=j=>j.mag?{cls:'pp-blank',html:''}:({cls:'end',style:`--end:${j.band||'#141516'}`,html:''});
 
 function build(j){
   const leaves=[];const P=j.pages,pr=j.props||{};
@@ -209,10 +213,10 @@ function openRoom(j,trigger){
   /* spreads: [inside cover | 1], [2 | 3], … , [N | inside back]; on phones, pages 1…N */
   const spreads=[];for(let L=-1;L<N;L+=2)spreads.push([L,L+1]);
   const faceAt=i=>i<0?inF:i>=N?inB:faces[i];
-  const el=document.createElement('div');el.className='jv jvr';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',`Sketchbook: ${j.title}`);
+  const el=document.createElement('div');el.className='jv jvr'+(j.mag?' jvr-mag':'');el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',`${j.mag?'Magazine':'Sketchbook'}: ${j.title}`);
   const safeLink=j.link&&/^(https?:\/\/|\/)/.test(j.link);
   el.innerHTML=`<div class="jvr-top"><span class="jvr-sw cvx${matCls(j)}" style="${coverStyle(j)}" aria-hidden="true">${matLayer(j)}</span>${safeLink?`<a class="jvr-t" href="${esc(j.link)}"${/^https?:/.test(j.link)?' target="_blank" rel="noopener"':''}>${esc(j.title)} ↗</a>`:`<span class="jvr-t">${esc(j.title)}</span>`}
-    <span class="jvr-ct" aria-live="polite"></span><button class="jvr-b jvr-x" type="button" aria-label="Close sketchbook">${ROOM_ICON('M6 6l12 12M18 6L6 18')}</button></div>
+    <span class="jvr-ct" aria-live="polite"></span><button class="jvr-b jvr-x" type="button" aria-label="Close ${j.mag?'magazine':'sketchbook'}">${ROOM_ICON('M6 6l12 12M18 6L6 18')}</button></div>
     <div class="jvr-stage"><button class="jvr-b jvr-nav jvr-pv" type="button" aria-label="Previous pages">${ROOM_ICON('M15 5l-7 7 7 7')}</button>
       <div class="jvr-book cvx${matCls(j)}" style="${coverStyle(j)}">${matLayer(j)}<div class="jvr-pages"></div></div>
       <button class="jvr-b jvr-nav jvr-nx" type="button" aria-label="Next pages">${ROOM_ICON('M9 5l7 7-7 7')}</button></div>
@@ -240,7 +244,7 @@ function openRoom(j,trigger){
   function size(){if(busy){anims.forEach(a=>{a.onfinish=null;a.cancel();});anims=[];busy=false;}const was=one;one=narrow();
     if(was!==one){cur=one?Math.max(0,spreads[cur][0]+(spreads[cur][0]<0?1:0)):Math.floor((cur+1)/2);dots.innerHTML='';}
     const aw=innerWidth-(one?2*52:2*112),ah=innerHeight-(one?168:184),across=one?1:2;
-    H=Math.max(120,Math.min(ah,(aw/across)*148/105));W=H*105/148;
+    const ar=j.mag?MAG_RATIO:148/105;H=Math.max(120,Math.min(ah,(aw/across)*ar));W=H/ar;
     el.style.setProperty('--pw',W+'px');el.style.setProperty('--ph',H+'px');el.classList.toggle('one',one);
     pages.replaceChildren(sheet(cur));chrome();}
   function go(d){if(busy)settle();const n=Math.max(0,Math.min(count()-1,cur+d));if(n===cur)return;

@@ -7,6 +7,7 @@ import { Block, Head } from "../Block";
 import { shownSlots } from "../frames";
 import { aoostKit, matBand } from "../kit";
 import { css } from "./AoostJournals.styles";
+import { magazineCss } from "./magazine.styles";
 import { KRAFT_BROWN, materialCss } from "./materials.styles";
 import { roomCss } from "./room.styles";
 
@@ -40,6 +41,8 @@ export const AoostJournalPage = z.object({
 
 export const AoostJournal = z.object({
   title: z.string(),
+  /** What it is: a sketchbook (the default) or a magazine (blank paper cover marked work in progress, white pages, no band). */
+  kind: z.enum(["sketchbook", "magazine"]).optional(),
   year: z.string().optional(),
   /** Cover image. Without one the cover is the plain cover colour. */
   cover: z.string().optional(),
@@ -110,6 +113,27 @@ function ShelfBook({ j, i }: { j: AoostJournal; i: number }) {
   const mat = materialOf(j);
   const base = j.coverColor || (mat === "kraft" ? KRAFT_BROWN : "#222");
   const cover = { "--cbg": j.cover ? `url('${j.cover.replace(/'/g, "%27")}') center/cover no-repeat,${base}` : base, "--tone": "#333", "--band": j.band || "#141516" } as CSSProperties;
+  const caption = (
+    <>
+      <span className="jr-n">0{i + 1}</span>
+      <span className="jr-cap">
+        <i>0{i + 1}</i>
+        <b>{j.title}</b>
+        <span>
+          {pageCount(j)} pages · {j.year ?? ""}
+        </span>
+      </span>
+    </>
+  );
+  if (j.kind === "magazine")
+    return (
+      <button type="button" className="jr jr-mag" aria-label={`Open magazine: ${j.title}`} style={{ "--r": `${j.tilt ?? 0}deg`, "--i": i } as CSSProperties}>
+        <span className="jr-cv jr-magcv">
+          <span className="jr-wip">work in progress</span>
+        </span>
+        {caption}
+      </button>
+    );
   if (j.mockup)
     return (
       <button type="button" className="jr jr-hasmock" aria-label={`Open journal: ${j.title}`} style={{ "--r": `${j.tilt ?? 0}deg`, "--i": i } as CSSProperties}>
@@ -230,7 +254,7 @@ export const AoostJournals = defineComponent<AoostJournalsContent>({
       ],
     },
   },
-  css: css + materialCss + roomCss + windowLightCss,
+  css: css + materialCss + magazineCss + roomCss + windowLightCss,
   Render: ({ content }) => (
     <Block name="journals" mat={content.mat} data={content}>
       {content.windowLight !== false ? <WindowLight where="gap" /> : null}
