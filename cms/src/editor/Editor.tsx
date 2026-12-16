@@ -17,6 +17,7 @@ import { PuckFrame } from "./board/PuckFrame";
 import { fitFrame, useBoard } from "./board/store";
 import "./editor.css";
 import { pageToPuck, puckToPage, type PuckData } from "./puck/adapter";
+import { fullBleedOwnSections } from "../model/full-bleed";
 import { puckConfig } from "./puck/config";
 import { usePacksVersion } from "./packs";
 import { markFromPuck } from "./puck/PuckSync";
@@ -126,12 +127,15 @@ export function Editor() {
         }}
         onChange={(data) => {
           const page = currentPage(getState());
-          const next = puckToPage(data as unknown as PuckData, page);
+          const dropped = puckToPage(data as unknown as PuckData, page);
+          // A full-width band dragged into a section gets a section of its own there (model/full-bleed.ts).
+          const next = fullBleedOwnSections(page, dropped);
           // A translation's text-fit factor is drawn only; it never counts as a change.
           if (deepEqual(next.sections, withoutFit(page.sections))) return;
           const step = pendingLabel.current ?? { label: "Edit" };
           pendingLabel.current = null;
-          markFromPuck(next);
+          // Puck already shows this page, unless a band was given its own section: then PuckSync sends it over.
+          if (next === dropped) markFromPuck(next);
           const editing = getState().lang;
           // In another language, changed values go to that language; structure stays shared.
           updatePage(page.id, editing && page.lang === editing ? (base) => mergeTranslatedEdit(base, next, editing) : () => next, step.label, { merge: step.merge });
