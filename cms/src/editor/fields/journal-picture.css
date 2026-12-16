@@ -1,0 +1,114 @@
+/* ---- a journal page's picture (JournalPicture.tsx): the page as the journal shows it ---- */
+.ed-jp-field {
+  row-gap: 8px;
+}
+.ed-jp {
+  position: relative;
+  align-self: center;
+  justify-self: center;
+  width: min(100%, 170px);
+  aspect-ratio: 105 / 148;
+  overflow: hidden;
+  border-radius: 0 4px 4px 0;
+  container-type: inline-size;
+  margin: 4px 0;
+}
+.ed-jp.is-spread {
+  width: 100%;
+  aspect-ratio: 210 / 148;
+  border-radius: 4px;
+}
+.ed-jp-full {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+}
+.ed-jp-full img,
+.ed-jp-fr img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.ed-jp-in {
+  position: absolute;
+  inset: 7% 8%;
+  display: flex;
+  flex-direction: column;
+  gap: 6cqw;
+}
+.ed-jp-date {
+  font: 500 3.2cqw/1 ui-monospace, monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+.ed-jp-note {
+  font: 400 7cqw/1.15 "Caveat", "Comic Sans MS", cursive;
+  white-space: pre-line;
+}
+.ed-jp-pic {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+.ed-jp-fr {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: var(--ar, 1);
+  width: min(92cqw, calc(100cqh * var(--ar, 1)));
+  transform: rotate(-2deg);
+  touch-action: none;
+}
+.ed-jp-own {
+  max-width: 92%;
+  max-height: 100%;
+  object-fit: contain;
+  transform: rotate(-2deg);
+}
+.ed-jp-tape {
+  position: absolute;
+  z-index: 1;
+  top: 2%;
+  left: 50%;
+  width: 28%;
+  height: 7%;
+  transform: translateX(-50%) rotate(3deg);
+  pointer-events: none;
+}
+.ed-jp .can-move {
+  cursor: grab;
+}
+.ed-jp .can-move:active {
+  cursor: grabbing;
+}
+.ed-jp [role="slider"]:focus-visible {
+  outline: 2px solid var(--ed-accent);
+  outline-offset: -2px;
+}
+.ed-jp-zoom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ed-jp-zoom .ed-label {
+  flex: none;
+}
+.ed-jp-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ed-jp-foot .ed-hint {
+  margin: 0;
+}
+.ed-jp-field .ed-seg button {
+  min-width: 0;
+  padding-inline: 4px;
+}

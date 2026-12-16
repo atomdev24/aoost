@@ -1,4 +1,5 @@
 import type { Fields } from "@puckeditor/core";
+import { journalPictureField } from "../../../editor/fields/journal-picture-field";
 import { mediaField } from "../../../editor/fields/media";
 import { hexField, matField, onOff, withThumb } from "../fields";
 import type { AoostJournalsContent } from "./AoostJournals";
@@ -33,8 +34,7 @@ export const fields: Fields<AoostJournalsContent> = {
         type: "array",
         label: "Pages (keep an even number; empty pages say “work in progress”)",
         arrayFields: {
-          image: mediaField("Scan that fills the page", "image"),
-          photo: mediaField("Or: a photo taped to the page", "image"),
+          image: journalPictureField("Picture"),
           note: { type: "textarea", label: "Handwritten note" },
           date: { type: "text", label: "Date" },
           paper: {
@@ -49,7 +49,7 @@ export const fields: Fields<AoostJournalsContent> = {
         } as never,
         defaultItemProps: {},
         getItemSummary: (p: { image?: string; photo?: string; note?: string; items?: unknown[] }, i?: number) =>
-          `Page ${(i ?? 0) + 1}${p.image ? " · scan" : p.photo ? " · photo" : p.note ? " · note" : p.items?.length ? ` · ${p.items.length} placed item${p.items.length === 1 ? "" : "s"}` : " · empty"}`,
+          `Page ${(i ?? 0) + 1}${p.image ? " · full-page picture" : p.photo ? " · taped photo" : p.note ? " · note" : p.items?.length ? ` · ${p.items.length} placed item${p.items.length === 1 ? "" : "s"}` : " · empty"}`,
       } as never,
       options: {
         type: "object",

@@ -18,6 +18,17 @@ export const AoostJournalPage = z.object({
   photo: z.string().optional(),
   note: z.string().optional(),
   date: z.string().optional(),
+  /** How the scan or photo is framed: the point that stays put (x, y in %), zoom, and a photo's crop shape (runtime/crop.js). */
+  crop: z
+    .object({
+      x: z.number().min(0).max(100).optional(),
+      y: z.number().min(0).max(100).optional(),
+      zoom: z.number().min(1).max(4).optional(),
+      shape: z.enum(["photo", "square", "tall", "wide"]).optional(),
+      /** The photo's own width / height, so its own shape can be zoomed too. */
+      ar: z.number().positive().optional(),
+    })
+    .optional(),
   paper: z.enum(["dots", "lined", "graph", "blank", "kraft", "black", "tracing"]).optional(),
   /** The page runs across both pages of its spread. */
   spread: z.boolean().optional(),

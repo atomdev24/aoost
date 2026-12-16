@@ -3,6 +3,7 @@
    everything after that is the original script, including the Atom app's preview hook. */
 import { sourceAttrs } from './sources.js';
 import { blockData, overlays } from './shared.js';
+import { frameRatio, imgStyle, isPlain } from './crop.js';
 
 /* ---- journals ----
    Each journal: title, cover (image or colour), sticker, band colour, and pages.
@@ -29,9 +30,12 @@ function coverSide(j,back){return (Array.isArray(j.cover_items)?j.cover_items:[]
 function fromFields(j,n){
   const pages=(j.pages||[]).map((p,i)=>{p=p||{};const items=Array.isArray(p.items)?p.items:[],props=Object.assign({},isObj(p.props)?p.props:{});
     if(p.paper)props.paper=p.paper;if(p.spread)props.spread=true;
-    if(items.length||hasKeys(props))return {id:p.id||('p'+i),scan:p.image||null,items,props};
-    if(p.photo||p.note||p.date)return {pic:p.photo||undefined,note:p.note||'',date:p.date||''};
-    return p.image?p.image:{wip:true};});
+    // a photo, note and date stay on a page that also has a paper or placed items; crop = the picture's framing
+    const crop=isObj(p.crop)&&!isPlain(p.crop)?p.crop:undefined,extra=crop?{crop}:{};
+    if(items.length||hasKeys(props))return Object.assign({id:p.id||('p'+i),scan:p.image||null,items,props},p.image?{}:{pic:p.photo||undefined,note:p.note||'',date:p.date||''},extra);
+    if(p.image)return crop?{full:p.image,crop}:p.image;
+    if(p.photo||p.note||p.date)return Object.assign({pic:p.photo||undefined,note:p.note||'',date:p.date||''},extra);
+    return {wip:true};});
   const all=pages.length?pages:wip(8);
   if(all.length%2)all.push({wip:true});
   const o=isObj(j.options)?j.options:{},props={};
@@ -127,17 +131,27 @@ JOURNALS.forEach((j,i)=>shelf.appendChild(shelfButton(j,i)));
 
 /* ---------- pages ---------- */
 const PAPERS=['dots','lined','graph','blank','kraft','black','tracing'];
+/* a picture that fills the page, framed by its crop */
+const styleAttr=crop=>{const s=imgStyle(crop);return s?` style="${s}"`:'';};
+const fullImg=(src,crop,cls='full')=>`<img class="${cls}" src="${esc(src)}" alt=""${styleAttr(crop)}>`;
+/* a photo taped to the page: its own shape, or cropped to a shape (and zoomed) by its crop */
+function picHTML(p){const r=frameRatio(p.crop);
+  if(!r)return `<div class="pic" style="--t:${p.t||'-2deg'}"><img src="${p.pic}" alt="" loading="lazy"></div>`;
+  return `<div class="pic crop" style="--t:${p.t||'-2deg'}"><span class="pic-fr" style="--ar:${r}"><img src="${esc(p.pic)}" alt="" loading="lazy"${styleAttr(p.crop)}></span></div>`;}
+const inHTML=p=>{const date=p.date?`<span class="date">${esc(p.date)}</span>`:'',note=p.note?`<span class="hand">${esc(p.note).replace(/\n/g,'<br>')}</span>`:'';
+  return p.pic||date||note?`<div class="in">${date}${p.pic?picHTML(p):''}${note}</div>`:'';};
 function page(p,n,dark){
-  if(typeof p==='string')return {cls:'',html:`<img class="full" src="${esc(p)}" alt="">`};
+  if(typeof p==='string')return {cls:'',html:fullImg(p)};
+  if(p.full)return {cls:'',html:fullImg(p.full,p.crop)};
   if(p.wip)return {cls:dark?'dark':'dots',html:`<span class="wip">work in progress</span><span class="pn">${n}</span>`};
   if('items' in p||'scan' in p){
     const pr=p.props||{},paper=PAPERS.includes(pr.paper)?pr.paper:null;
     const cls=paper?'pp-'+paper:(p.scan?'':(dark?'dark':'dots'));
-    return {cls,ed:true,html:(p.scan?`<img class="full" src="${esc(p.scan)}" alt="">`:'')+(p.scan?'':`<span class="pn">${n}</span>`),items:p.items||[]};}
+    return {cls,ed:true,html:(p.scan?fullImg(p.scan,p.crop):inHTML(p)+`<span class="pn">${n}</span>`),items:p.items||[]};}
   const date=p.date?`<span class="date">${esc(p.date)}</span>`:'';
   const note=p.note?`<span class="hand">${esc(p.note).replace(/\n/g,'<br>')}</span>`:'';
   let mid='';
-  if(p.pic)mid=`<div class="pic" style="--t:${p.t||'-2deg'}"><img src="${p.pic}" alt="" loading="lazy"></div>`;
+  if(p.pic)mid=picHTML(p);
   else if(p.raw)mid=`<div class="pic raw"><img src="${p.raw}" alt="" loading="lazy"></div>`;
   else if(p.sw)mid=`<div class="sw">${p.sw.map(c=>`<i style="--c:${c}"></i>`).join('')}</div>`;
   return {cls:dark?'dark':'dots',html:`<div class="in">${date}${mid}${note}</div><span class="pn">${n}</span>`};}
@@ -154,8 +168,8 @@ function facesOf(j){const P=j.pages;const faces=[];
   // own items go in each page's layer; spreads add a second, two-page-wide layer to both pages of the spread
   P.forEach((p,i)=>{const f=faces[i];if(!f)return;f.layers=[];if(f.ed)f.layers.push({items:f.items,off:0});});
   P.forEach((p,i)=>{const s=spreadOf(P,i);if(!s)return;const items=p.items||[];
-    if(faces[s.L])faces[s.L].layers.push({items,off:0,sp:true,scan:p.scan,side:'L',owner:i});
-    if(faces[s.R])faces[s.R].layers.push({items,off:1,sp:true,scan:p.scan,side:'R',owner:i});
+    if(faces[s.L])faces[s.L].layers.push({items,off:0,sp:true,scan:p.scan,crop:p.crop,side:'L',owner:i});
+    if(faces[s.R])faces[s.R].layers.push({items,off:1,sp:true,scan:p.scan,crop:p.crop,side:'R',owner:i});
     if(faces[i]){faces[i].layers=faces[i].layers.filter(l=>l.sp);if(p.scan)faces[i].html=faces[i].html.replace(/<img class="full"[^>]*>/,'');}
     // one sheet across the fold: the facing page takes the spread's paper
     const other=i===s.L?s.R:s.L;if(faces[other]&&faces[i]){faces[other].cls=faces[i].cls;faces[other].html=faces[other].html.replace(/<span class="wip">[^<]*<\/span>/,'');}});
@@ -172,7 +186,7 @@ function build(j){
   leaves.push({f:insideBack(j),b:{cls:'backcover cvx'+matCls(j),style:back,html:matLayer(j)+(pr.wear&&pr.wear!=='none'?`<span class="jw jw-${pr.wear}"></span>`:'')+((j.bitems||[]).length?layerHTML(0):''),citems:j.bitems}});
   return leaves;}
 function faceHTML(f,bk){
-  const layers=(f.layers||[]).map(l=>l.sp?`<div class="it-l sp" style="--off:${l.off}">${l.scan?`<img class="full sp-scan" src="${esc(l.scan)}" alt="">`:''}</div>`:layerHTML(0)).join('');
+  const layers=(f.layers||[]).map(l=>l.sp?`<div class="it-l sp" style="--off:${l.off}">${l.scan?fullImg(l.scan,l.crop,'full sp-scan'):''}</div>`:layerHTML(0)).join('');
   return `<div class="jv-pg ${bk?'bk ':''}${f.cls||''}" style="${f.style||''}">${f.html}${layers}</div>`;}
 function fillFace(el,f){const ls=el.querySelectorAll(':scope > .it-l');(f.layers||[]).forEach((l,n)=>ls[n]&&fillLayer(ls[n],l.items));
   if(f.citems&&f.citems.length){const l=el.querySelector('.it-l');if(l)fillLayer(l,f.citems);}}

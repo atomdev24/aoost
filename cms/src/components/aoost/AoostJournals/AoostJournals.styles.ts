@@ -59,6 +59,9 @@ export const css = `
 .ao .jv-pg.dark .pic.raw img{mix-blend-mode:screen;filter:invert(1)}
 .ao .jv-pg .pic::before{content:"";position:absolute;z-index:1;top:2%;left:50%;width:28%;height:7%;transform:translateX(-50%) rotate(3deg);background:rgba(232,226,200,.72);box-shadow:0 1px 1px rgba(0,0,0,.08)}
 .ao .jv-pg .pic.raw::before{display:none}
+.ao .jv-pg .pic.crop{container-type:size}
+.ao .jv-pg .pic-fr{display:block;overflow:hidden;aspect-ratio:var(--ar,1);width:min(92cqw,calc(100cqh * var(--ar,1)));box-shadow:0 2px 5px rgba(0,0,0,.22);transform:rotate(var(--t,-2deg));background:#fff}
+.ao .jv-pg .pic-fr img{display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;transform:none;box-shadow:none}
 .ao .jv-pg .full{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ao .jv-pg .sw{display:flex;gap:6%;flex-wrap:wrap}
 .ao .jv-pg .sw i{width:20%;aspect-ratio:1;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px rgba(0,0,0,.08)}
