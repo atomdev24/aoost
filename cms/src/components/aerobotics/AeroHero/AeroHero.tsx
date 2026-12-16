@@ -1,3 +1,4 @@
+import { artSize } from "../../../render/art-size";
 import type { CSSProperties } from "react";
 import { inline } from "../../../render/inline";
 import { z } from "zod";
@@ -85,7 +86,7 @@ export const AeroHero = defineComponent<AeroHeroContent>({
       <div className="abh-shade" aria-hidden="true" style={shadeStyle(c.shadeColour, c.shade ?? 25, c.align)} />
       <div className="ab-in abh-in">
         <div className="abh-copy">
-          {c.badge ? <img className="abh-badge" src={c.badge} alt="" /> : null}
+          {c.badge ? <img className="abh-badge" src={c.badge} {...artSize(c.badge)} alt="" /> : null}
           {c.eyebrow ? <p className="ab-eyebrow">{c.eyebrow}</p> : null}
           {c.title ? <h1 className="ab-h1">{c.title}</h1> : null}
           {c.text ? <p className="abh-text">{inline(c.text)}</p> : null}
@@ -100,7 +101,7 @@ export const AeroHero = defineComponent<AeroHeroContent>({
           <ul className="abh-logos" aria-label="Customers">
             {c.logos.map((l, i) => (
               <li key={i}>
-                <img src={l.src} alt={l.alt} loading="lazy" />
+                <img src={l.src} {...artSize(l.src)} alt={l.alt} loading="lazy" decoding="async" />
               </li>
             ))}
           </ul>

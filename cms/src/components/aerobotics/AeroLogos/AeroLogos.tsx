@@ -1,3 +1,4 @@
+import { artSize } from "../../../render/art-size";
 import { z } from "zod";
 import { defineComponent } from "../../types";
 import { CUSTOMER_LOGOS } from "../AeroHero/AeroHero";
@@ -36,7 +37,7 @@ export const AeroLogos = defineComponent<AeroLogosContent>({
       <ul className="abl-row">
         {c.logos.map((l, i) => (
           <li key={i}>
-            <img src={l.src} alt={l.alt} loading="lazy" data-pic={`logos.${i}.src`} />
+            <img src={l.src} {...artSize(l.src)} alt={l.alt} loading="lazy" decoding="async" data-pic={`logos.${i}.src`} />
           </li>
         ))}
       </ul>

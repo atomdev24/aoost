@@ -41,7 +41,7 @@ export const AeroText = defineComponent<AeroTextContent>({
 .abx-center .ab-in{align-items:center;text-align:center}
 .abx-center .abx-p{max-width:720px}
 .abx-p{font-size:16px;line-height:1.55;color:var(--ab-text)}
-.abx-p a{color:var(--ab-blue)}
+.abx-p a{color:var(--ab-blue-text)}
 .abx.ab-bg-navy .abx-p{color:rgba(255,255,255,.82)}.abx.ab-bg-navy .abx-p a{color:#fff}
 .abx-img{height:auto;margin-top:16px;border-radius:12px}
 @media (min-width:810px){.abx.ab-sec{padding:64px 0}}

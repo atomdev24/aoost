@@ -40,7 +40,7 @@ export const AeroPricing = defineComponent<AeroPricingContent>({
 .abpr-card{display:flex;flex-direction:column;width:100%;max-width:600px;overflow:hidden;border-radius:20px;background:var(--ab-navy);color:#fff}
 .abpr-img{aspect-ratio:600/260;height:auto}
 .abpr-body{display:flex;flex-direction:column;gap:14px;padding:28px 40px 36px}
-.abpr-body h3{font-size:32px;font-weight:500}
+.abpr-body h2{font-size:32px;font-weight:500}
 .abpr-body>p{font-size:14px;line-height:1.5;color:rgba(255,255,255,.75)}
 .abpr-points{display:flex;flex-direction:column;gap:12px;margin:8px 0 12px;padding:0;list-style:none;font-size:14px}
 .abpr-points li{display:flex;align-items:center;gap:10px}
@@ -56,7 +56,8 @@ export const AeroPricing = defineComponent<AeroPricingContent>({
           <article key={i} className="abpr-card">
             <Pic className="abpr-img" src={p.image} alt="" sizes="600px" ctx={ctx} at={`plans.${i}.image`} />
             <div className="abpr-body">
-              <h3>{p.title}</h3>
+              {/* Plans sit right under the page title (h1), so they are the next level down. */}
+              <h2>{p.title}</h2>
               {p.text ? <p>{inline(p.text)}</p> : null}
               <ul className="abpr-points">
                 {lines(p.points).map((pt, j) => (

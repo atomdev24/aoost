@@ -52,7 +52,8 @@ export const AeroDuo = defineComponent<AeroDuoContent>({
           <li key={i} className="abd-item">
             <Pic src={it.image} alt={it.alt} className="abd-pic" sizes="(min-width:810px) 200px, 40vw" ctx={ctx} at={`items.${i}.image`} />
             <div className="abd-copy">
-              <h3 className="abd-title">{it.title}</h3>
+              {/* The block has no heading of its own: its items are the next level after the page's h1. */}
+              <h2 className="abd-title">{it.title}</h2>
               <p className="ab-text">{inline(it.text)}</p>
               {it.linkLabel ? (
                 <a className="abd-link" href={ctx.editing ? undefined : safeUrl(it.linkUrl?.trim() || "#")}>

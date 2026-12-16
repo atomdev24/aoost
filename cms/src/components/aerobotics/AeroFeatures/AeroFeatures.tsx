@@ -1,3 +1,4 @@
+import { artSize } from "../../../render/art-size";
 import type { CSSProperties } from "react";
 import { inline } from "../../../render/inline";
 import { z } from "zod";
@@ -54,8 +55,9 @@ export const AeroFeatures = defineComponent<AeroFeaturesContent>({
       <ul className="abf-grid" style={{ "--abf-cols": String(c.columns) } as CSSProperties}>
         {c.items.map((it, i) => (
           <li key={i} className="abf-item">
-            {it.icon ? <img className="abf-icon" src={it.icon} alt="" loading="lazy" data-pic={`items.${i}.icon`} /> : null}
-            {it.title ? <h3 className="abf-title">{it.title}</h3> : null}
+            {it.icon ? <img className="abf-icon" src={it.icon} {...artSize(it.icon)} alt="" loading="lazy" data-pic={`items.${i}.icon`} /> : null}
+            {/* Under the block's own heading they are h3; without one, the next level after the page's h1. */}
+            {it.title ? c.title ? <h3 className="abf-title">{it.title}</h3> : <h2 className="abf-title">{it.title}</h2> : null}
             {it.text ? <p className="ab-text abf-text">{inline(it.text)}</p> : null}
           </li>
         ))}

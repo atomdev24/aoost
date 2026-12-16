@@ -6,7 +6,7 @@ import type { ComponentKit } from "../types";
  * Each block paints its own full-width band (`.ab`) with an inner column (`.ab-in`).
  */
 const css = `
-.ab{--ab-blue:#0075E1;--ab-navy:#17293E;--ab-ink:#0A0A0A;--ab-text:#1F2A37;--ab-muted:#5A6573;--ab-pale:#E8F0FB;--ab-soft:#F4F8FD;--ab-chip:#D9E9FA;--ab-line:#DCE3EC;
+.ab{--ab-blue:#0075E1;--ab-blue-text:#0066C6;--ab-navy:#17293E;--ab-ink:#0A0A0A;--ab-text:#1F2A37;--ab-muted:#5A6573;--ab-pale:#E8F0FB;--ab-soft:#F4F8FD;--ab-chip:#D9E9FA;--ab-line:#DCE3EC;
   position:relative;width:100%;font-family:"Nunito Sans",ui-sans-serif,system-ui,sans-serif;color:var(--ab-ink);-webkit-font-smoothing:antialiased}
 .ab *,.ab *::before,.ab *::after{box-sizing:border-box}
 .ab :where(h1,h2,h3,h4,p,ul,ol,figure,blockquote){margin:0}
@@ -25,7 +25,7 @@ html:has(.ab-full),body:has(.ab-full){overflow-x:clip}
 .ab-h3{font-size:22px;line-height:1.2;font-weight:600}
 @media (min-width:810px){.ab-h1{font-size:50px}.ab-h2{font-size:40px}.ab-h3{font-size:29px}}
 .ab-eyebrow{font-size:16px;line-height:1.4;font-weight:300}
-.ab-kicker{font-size:13px;line-height:1.3;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ab-blue)}
+.ab-kicker{font-size:13px;line-height:1.3;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ab-blue-text)}
 .ab-text{font-size:16px;line-height:1.4;font-weight:400;color:var(--ab-text)}
 .ab-lede{font-size:17px;line-height:1.45;color:var(--ab-text)}
 .ab-center{text-align:center}
@@ -34,7 +34,7 @@ html:has(.ab-full),body:has(.ab-full){overflow-x:clip}
 .ab-btn{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 24px;border-radius:70px;border:1px solid transparent;font:600 14px/1 "Nunito Sans",ui-sans-serif,system-ui,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer;transition:filter .15s,background-color .15s,color .15s}
 .ab-btn-blue{background:var(--ab-blue);color:#fff}
 .ab-btn-white{background:#fff;color:var(--ab-blue)}
-.ab-btn-outline{border-color:var(--ab-blue);color:var(--ab-blue);background:transparent}
+.ab-btn-outline{border-color:var(--ab-blue);color:var(--ab-blue-text);background:transparent}
 .ab-bg-navy .ab-btn-outline,.ab-on-dark .ab-btn-outline{border-color:#fff;color:#fff}
 .ab-btn:hover{filter:brightness(1.08)}
 .ab-btn-outline:hover{background:var(--ab-blue);color:#fff;filter:none}
