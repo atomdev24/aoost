@@ -17,7 +17,7 @@ export const fields: Fields<AoostJournalsContent> = {
         label: "What it is",
         options: [
           { label: "Sketchbook", value: "sketchbook" },
-          { label: "Magazine (blank cover for now)", value: "magazine" },
+          { label: "Magazine", value: "magazine" },
         ],
       },
       year: { type: "text", label: "Year" },

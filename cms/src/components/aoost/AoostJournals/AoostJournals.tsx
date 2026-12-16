@@ -41,7 +41,7 @@ export const AoostJournalPage = z.object({
 
 export const AoostJournal = z.object({
   title: z.string(),
-  /** What it is: a sketchbook (the default) or a magazine (blank paper cover marked work in progress, white pages, no band). */
+  /** What it is: a sketchbook (the default) or a magazine (its cover image, or a blank paper cover marked work in progress; white pages, no band). */
   kind: z.enum(["sketchbook", "magazine"]).optional(),
   year: z.string().optional(),
   /** Cover image. Without one the cover is the plain cover colour. */
@@ -100,6 +100,9 @@ const pageCount = (j: AoostJournal) => {
 };
 
 /** The cover material that changes the look ("" for the plain cover). */
+/** A magazine's paper, behind its cover image (and the whole cover when it has none). */
+const MAG_PAPER = "#F4F3EF";
+
 const materialOf = (j: AoostJournal) => (j.material === "kraft" || j.material === "leather" ? j.material : "");
 
 /** A mockup keeps its own shape: every one is the same height on the shelf, its width follows the picture. */
@@ -128,8 +131,8 @@ function ShelfBook({ j, i }: { j: AoostJournal; i: number }) {
   if (j.kind === "magazine")
     return (
       <button type="button" className="jr jr-mag" aria-label={`Open magazine: ${j.title}`} style={{ "--r": `${j.tilt ?? 0}deg`, "--i": i } as CSSProperties}>
-        <span className="jr-cv jr-magcv">
-          <span className="jr-wip">work in progress</span>
+        <span className="jr-cv jr-magcv" style={j.cover ? ({ "--cbg": `url('${j.cover.replace(/'/g, "%27")}') center/cover no-repeat,${j.coverColor || MAG_PAPER}`, "--tone": "#333", "--band": j.band || "#141516" } as CSSProperties) : undefined}>
+          {j.cover ? null : <span className="jr-wip">work in progress</span>}
         </span>
         {caption}
       </button>
