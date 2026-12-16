@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { bearer, editorPassword, resetDraft, signIn } from "./helpers";
+import { bearer, editorPassword, resetDraft, signIn, waitForSteadyZoom } from "./helpers";
 
 /**
  * Reference images on the board: pictures dropped on empty board space sit beside the frames,
@@ -45,13 +45,19 @@ test.describe("board references", () => {
     expect(before.w).toBe(600); // fitted to 600 on the long edge, shape kept
     expect(before.h).toBe(574);
 
-    // Drag it 100px right on screen: it moves 100/zoom in board pixels.
-    const zoom = Number(await page.locator(".bd").getAttribute("data-zoom"));
+    // Drag it 100px right on screen: it moves 100/zoom in board pixels. The board fits itself again
+    // while notes join the top dock (store.ts refitIfUntouched), and a dropped picture doesn't count
+    // as starting work, so the zoom can still change here: wait until it holds, then read it. Once
+    // the mouse is down the view is ours and stays put.
+    const zoomNow = async () => Number(await page.locator(".bd").getAttribute("data-zoom"));
+    await waitForSteadyZoom(page);
     const box = await ref.boundingBox();
     await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
     await page.mouse.down();
+    const zoom = await zoomNow();
     await page.mouse.move(box!.x + box!.width / 2 + 100, box!.y + box!.height / 2, { steps: 5 });
     await page.mouse.up();
+    expect(await zoomNow()).toBe(zoom);
     // Within a pixel: the drag lands on whole screen pixels, so the board position can round either way.
     await expect.poll(async () => Math.abs((await saved())[0]!.x - before.x - 100 / zoom)).toBeLessThanOrEqual(Math.max(1, 1 / zoom));
 
