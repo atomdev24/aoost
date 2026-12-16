@@ -24,18 +24,18 @@ describe("aoost image framing", () => {
     const content = { ...getComponent("AoostHero")!.defaults.content, reel: [{ src: "a.jpg" }, { src: "" }, { src: "b.jpg", frame: { base: fill(20, 80) } }] };
     const slots = getComponent("AoostHero")!.frames!(content);
     expect(slots.map((s) => [s.path, s.selector, s.label])).toEqual([
-      [["reel", 0], ".hr-track>.hr-slide:nth-child(1)>img", "Artwork 1"],
-      [["reel", 2], ".hr-track>.hr-slide:nth-child(2)>img", "Artwork 2"],
+      [["reel", 0], ".hr-track>.hr-slide:nth-child(1) img", "Artwork 1"],
+      [["reel", 2], ".hr-track>.hr-slide:nth-child(2) img", "Artwork 2"],
     ]);
     expect(slots[1]!.frame).toEqual({ base: fill(20, 80) });
   });
 
   it("puts mobile values in the base rules and desktop values in the desktop media query", () => {
     const { mobile, desktop } = cssFor([hero([{ src: "a.jpg" }, { src: "b.jpg", frame: { base: fill(20, 80), desktop: { focalX: 50, focalY: 50 } } }])]);
-    expect(mobile).toContain(".n-hero1 .hr-track>.hr-slide:nth-child(2)>img{object-fit:cover;object-position:20% 80%;transform:none}");
-    expect(desktop).toContain(".n-hero1 .hr-track>.hr-slide:nth-child(2)>img{object-position:50% 50%}");
+    expect(mobile).toContain(".n-hero1 .hr-track>.hr-slide:nth-child(2) img{object-fit:cover;object-position:20% 80%;transform:none}");
+    expect(desktop).toContain(".n-hero1 .hr-track>.hr-slide:nth-child(2) img{object-position:50% 50%}");
     expect(desktop).not.toContain("20% 80%");
-    expect(mobile + desktop).not.toContain("nth-child(1)>img");
+    expect(mobile + desktop).not.toContain("nth-child(1) img");
   });
 
   it("a mobile override shows only below the desktop breakpoint", () => {
