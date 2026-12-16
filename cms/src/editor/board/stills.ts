@@ -3,6 +3,7 @@ import type { Breakpoint } from "../../schema";
 import { currentPage, getState, subscribe as subscribeEditor } from "../store";
 import { getBoard, subscribeBoard } from "./store";
 import { saveSnapshot } from "./snapshots";
+import { CaptureStopped, heightChanged, QUIET_MS, waitForQuiet, watchInput } from "./capture-gate";
 
 /*
  * Still pictures of the board's frames.
@@ -15,13 +16,16 @@ import { saveSnapshot } from "./snapshots";
  * frame except the one being edited (see FrameStill).
  *
  * Pictures are retaken after edits (only if the page or its size changed), once things have been quiet for a moment and never while the
- * board moves: one capture blocks the page for about a tenth of a second.
+ * board moves: one capture blocks the page for about a tenth of a second, up to half a second for a
+ * tall page on a laptop (capture-gate.ts says when it may start and when it gives up). Drawing only
+ * the part on screen was tried: the browser still lays out the whole page for each part, so it cost more.
  */
 
 export type Still = { canvas: HTMLCanvasElement; pageId: string; sig: string; w: number; h: number; at: number };
 
 const BPS: Breakpoint[] = ["widescreen", "desktop", "tablet", "mobile"];
-const QUIET_MS = 1200;
+/** A change only in a frame's height (images and fonts settling) waits longer than an edit. */
+const HEIGHT_QUIET_MS = 3000;
 const MAX_HEIGHT = 9000; // diag/rules.ts PICTURE_MAX must match
 
 // ------------------------------------------------------------------ the pictures (a tiny store)
@@ -192,7 +196,13 @@ function laidOut(el: Element | undefined): string {
  * The page is copied (no scripts, media as plain boxes), its images, fonts and style sheets are
  * embedded, and the copy is drawn through an SVG image onto a canvas.
  */
-export async function captureFrame(doc: Document): Promise<{ canvas: HTMLCanvasElement; w: number; h: number } | null> {
+export async function captureFrame(doc: Document, stopIf?: () => boolean): Promise<{ canvas: HTMLCanvasElement; w: number; h: number } | null> {
+  // Each blocking step checks first: once someone is zooming or editing, the picture can wait.
+  const checkpoint = () => {
+    if (stopIf?.()) throw new CaptureStopped();
+  };
+  // Marks for the problem log and timing probes: where each picture starts and ends.
+  performance.mark("aoost:still-start");
   const w = doc.documentElement.clientWidth;
   const h = Math.min(MAX_HEIGHT, doc.documentElement.scrollHeight);
   if (w < 50 || h < 50 || !doc.body?.childElementCount) return null;
@@ -262,15 +272,18 @@ export async function captureFrame(doc: Document): Promise<{ canvas: HTMLCanvasE
       else img.removeAttribute("src");
     }),
   );
+  checkpoint();
   const fit = doc.createElement("style");
   fit.textContent = `html{width:${w}px!important;height:${h}px!important;overflow:hidden!important}`;
   clone.querySelector("head")?.append(fit);
   const xhtml = new XMLSerializer().serializeToString(clone);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><foreignObject width="100%" height="100%">${xhtml}</foreignObject></svg>`;
+  checkpoint();
   const image = new Image();
   // A data URL (not a blob): Chrome won't let a canvas export a foreignObject picture loaded any other way.
   image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   await image.decode();
+  checkpoint();
   const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = h;
@@ -279,6 +292,7 @@ export async function captureFrame(doc: Document): Promise<{ canvas: HTMLCanvasE
   ctx.fillStyle = getComputedStyle(doc.body).backgroundColor || "#fff";
   ctx.fillRect(0, 0, w, h);
   ctx.drawImage(image, 0, 0);
+  performance.mark("aoost:still-end");
   // Kept as the canvas it was drawn on: encoding it to a file took over a second on the main thread.
   return { canvas, w, h };
 }
@@ -296,16 +310,28 @@ const frameDoc = (bp: Breakpoint): Document | null => {
 
 const dirty = new Set<Breakpoint>();
 let timer: ReturnType<typeof setTimeout> | undefined;
+let due = 0;
 let running = false;
 let started = false;
 /** Bumped on every change to the page or site: a picture taken at the same version and size is still right. */
 let contentVersion = 0;
 
 /** Ask for fresh pictures (all frames, or one), after things have been quiet for a moment. */
-export function refreshStills(bp?: Breakpoint) {
+export function refreshStills(bp?: Breakpoint, quietMs = QUIET_MS) {
   (bp ? [bp] : BPS).forEach((b) => dirty.add(b));
+  schedule(quietMs);
+}
+
+/** Runs the queue after `ms`, unless a run is already due sooner. */
+function schedule(ms: number) {
+  const at = performance.now() + ms;
+  if (timer !== undefined && due <= at) return;
   clearTimeout(timer);
-  timer = setTimeout(() => void run(), QUIET_MS);
+  due = at;
+  timer = setTimeout(() => {
+    timer = undefined;
+    void run();
+  }, ms);
 }
 
 const idle = () =>
@@ -315,34 +341,46 @@ const idle = () =>
     else setTimeout(resolve, 50);
   });
 
+/** Stops a capture as soon as the board is in use again. */
+const inUse = () => waitForQuiet(getBoard()) > 0;
+
 async function run() {
   if (running) return;
   running = true;
   try {
     while (dirty.size) {
+      // Only in a real quiet moment: no input for a while and the board still (capture-gate.ts).
+      const wait = waitForQuiet(getBoard());
+      if (wait) return schedule(wait);
       const b = getBoard();
-      // Never while the board moves: wait for it to settle.
-      if (b.moving || b.interacting) {
-        clearTimeout(timer);
-        timer = setTimeout(() => void run(), 400);
-        return;
-      }
       const bp = BPS.find((x) => dirty.has(x))!;
       dirty.delete(bp);
       if (b.hidden[bp] || !b.ready[bp]) continue;
       const doc = frameDoc(bp);
       if (!doc) continue;
+      watchInput(doc.defaultView);
       await idle();
       const pageId = getState().pageId;
       const sig = `${pageId}|${contentVersion}|${doc.documentElement.clientWidth}x${Math.min(MAX_HEIGHT, doc.documentElement.scrollHeight)}`;
       // Nothing about this page has changed since its picture was taken.
       if (stills.get(bp)?.sig === sig) continue;
-      const shot = await captureFrame(doc).catch(() => null);
+      let shot: Awaited<ReturnType<typeof captureFrame>> = null;
+      try {
+        shot = await captureFrame(doc, inUse);
+      } catch (e) {
+        // Someone started working: this frame waits for the next quiet moment.
+        if (e instanceof CaptureStopped) {
+          dirty.add(bp);
+          return schedule(waitForQuiet(getBoard()) || QUIET_MS);
+        }
+      }
       // The page changed while we drew it: that picture is already out of date.
       if (!shot || getState().pageId !== pageId) continue;
       setStill(bp, { canvas: shot.canvas, pageId, sig, w: shot.w, h: shot.h, at: Date.now() });
       // Also the page's loading picture for next time.
       void saveSnapshot(pageId, bp, shot.canvas);
+      // One picture at a time, with a breath between them so a touch on the board is noticed first.
+      if (dirty.size) return schedule(250);
     }
   } finally {
     running = false;
@@ -353,6 +391,8 @@ async function run() {
 export function startStills(): () => void {
   if (started) return () => undefined;
   started = true;
+  watchInput(window);
+  for (const bp of BPS) watchInput(frameDoc(bp)?.defaultView);
   let page = currentPage(getState());
   let site = getState().site;
   let pageId = getState().pageId;
@@ -377,7 +417,11 @@ export function startStills(): () => void {
   const offBoard = subscribeBoard(() => {
     const b = getBoard();
     if (b.ready !== ready || b.heights !== heights || b.hidden !== hidden) {
-      for (const bp of BPS) if (b.ready[bp] !== ready[bp] || b.heights[bp] !== heights[bp] || b.hidden[bp] !== hidden[bp]) refreshStills(bp);
+      for (const bp of BPS) {
+        if (b.ready[bp] !== ready[bp] || b.hidden[bp] !== hidden[bp]) refreshStills(bp);
+        // Height alone: only past a few pixels, and after a longer quiet (pictures and fonts settling).
+        else if (heightChanged(b.heights[bp], heights[bp])) refreshStills(bp, HEIGHT_QUIET_MS);
+      }
       ready = b.ready;
       heights = b.heights;
       hidden = b.hidden;
@@ -397,8 +441,8 @@ let queue: Promise<unknown> = Promise.resolve();
 const settled = () =>
   new Promise<void>((resolve) => {
     const check = () => {
-      const b = getBoard();
-      if (b.moving || b.interacting) setTimeout(check, 400);
+      const wait = waitForQuiet(getBoard());
+      if (wait) setTimeout(check, wait);
       else resolve();
     };
     check();
@@ -410,9 +454,17 @@ const settled = () =>
  */
 export function captureWhenQuiet(doc: Document): Promise<{ canvas: HTMLCanvasElement; w: number; h: number } | null> {
   const next = queue.then(async () => {
-    await settled();
-    await idle();
-    return captureFrame(doc).catch(() => null);
+    // Tried again in the next quiet moment if someone starts working while it's drawn.
+    for (let tries = 0; tries < 5; tries++) {
+      await settled();
+      await idle();
+      try {
+        return await captureFrame(doc, inUse);
+      } catch (e) {
+        if (!(e instanceof CaptureStopped)) return null;
+      }
+    }
+    return null;
   });
   queue = next.catch(() => null);
   return next;
