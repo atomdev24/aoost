@@ -691,9 +691,7 @@
         "base": {
           "columns": 1,
           "gap": 0,
-          "padding": "0px"
-        },
-        "desktop": {
+          "padding": "0px",
           "hidden": true
         }
       },
