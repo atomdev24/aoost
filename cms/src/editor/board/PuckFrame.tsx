@@ -1,5 +1,6 @@
 import { useEffect, useMemo, type ReactNode } from "react";
 import { components } from "../../components/registry";
+import { usePacksVersion } from "../packs";
 import { getState, useEditor } from "../store";
 import { attachCanvasDrops } from "../canvas/drops";
 import { attachContextMenu } from "../menu/attach";
@@ -30,7 +31,8 @@ import { pageHeight, stillMotion } from "./frame-css";
 export function PuckFrame({ children, document: doc }: { children: ReactNode; document?: Document }) {
   const themeFonts = useEditor((s) => s.site.theme.googleFonts);
   // The canvas also needs the fonts of any component kit (their pages bring those fonts on the site).
-  const fonts = useMemo(() => [...new Set([...themeFonts, ...components.flatMap((c) => c.kit?.googleFonts ?? [])])], [themeFonts]);
+  const packs = usePacksVersion();
+  const fonts = useMemo(() => [...new Set([...themeFonts, ...components.flatMap((c) => c.kit?.googleFonts ?? [])])], [themeFonts, packs]);
 
   useEffect(() => {
     if (!doc || !fonts.length) return;

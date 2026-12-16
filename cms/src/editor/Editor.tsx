@@ -18,6 +18,7 @@ import { fitFrame, useBoard } from "./board/store";
 import "./editor.css";
 import { pageToPuck, puckToPage, type PuckData } from "./puck/adapter";
 import { puckConfig } from "./puck/config";
+import { usePacksVersion } from "./packs";
 import { markFromPuck } from "./puck/PuckSync";
 import { currentPage, getState, updatePage, useEditor } from "./store";
 import { QuickInsert } from "./insert/QuickInsert";
@@ -98,6 +99,9 @@ export function Editor() {
 
   // Initial data per page; later store changes reach Puck through <PuckSync>.
   const initial = useMemo(() => pageToPuck(currentPage(getState())), [pageId, lang]);
+  // A block pack that loads after the board shows (a template, a paste) reaches Puck as a fresh config.
+  const packs = usePacksVersion();
+  const config = useMemo(() => ({ ...puckConfig }), [packs]);
   const pendingLabel = useRef<{ label: string; merge?: string } | null>(null);
 
   return (
@@ -106,7 +110,7 @@ export function Editor() {
       <TipBar />
       <Puck
         key={`${pageId}:${lang ?? ""}`}
-        config={puckConfig}
+        config={config}
         data={initial as never}
         viewports={VIEWPORTS}
         iframe={{ enabled: true, waitForStyles: false }}

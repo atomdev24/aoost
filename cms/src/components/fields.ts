@@ -22,20 +22,15 @@ import { fields as Shape } from "./Shape/Shape.puck";
 import { fields as Spacer } from "./Spacer/Spacer.puck";
 import { fields as SpotifyEmbed } from "./SpotifyEmbed/SpotifyEmbed.puck";
 import { fields as Text } from "./Text/Text.puck";
-import { fields as TrueFruitSeason } from "./TrueFruitSeason/TrueFruitSeason.puck";
 import { fields as Video } from "./Video/Video.puck";
-import { fields as AoostHero } from "./aoost/AoostHero/AoostHero.puck";
-import { fields as AoostProjects } from "./aoost/AoostProjects/AoostProjects.puck";
-import { fields as AoostViewer } from "./aoost/AoostViewer/AoostViewer.puck";
-import { fields as AoostJournals } from "./aoost/AoostJournals/AoostJournals.puck";
-import { fields as AoostTools } from "./aoost/AoostTools/AoostTools.puck";
-import { fields as AoostAbout } from "./aoost/AoostAbout/AoostAbout.puck";
-import { fields as AoostPlaylistBand } from "./aoost/AoostPlaylistBand/AoostPlaylistBand.puck";
-import { fields as AoostDrawingWall } from "./aoost/AoostDrawingWall/AoostDrawingWall.puck";
-import { fields as AoostRodeo } from "./aoost/AoostRodeo/AoostRodeo.puck";
-import { fields as AoostFooter } from "./aoost/AoostFooter/AoostFooter.puck";
-import { aeroboticsFields } from "./aerobotics/fields";
+import { bundledPackFields } from "./bundled-pack-fields";
 
 /** Editor-only: each component's content fields. Kept apart from registry.ts so the Worker never bundles editor UI. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const contentFields: Record<string, Record<string, any>> = { Text, Image, Video, Audio, Button, Shape, Spacer, Divider, GalleryGrid, Embed, PageSnapshot, SpotifyEmbed, Code, Lottie, Model3D, FileDownload, FruitReading, Cards, DiaryList, PlaylistCard, Footer, TrueFruitSeason, HubSpotForm, PostBody, PostList, Global, AoostHero, AoostProjects, AoostViewer, AoostJournals, AoostTools, AoostPlaylistBand, AoostDrawingWall, AoostRodeo, AoostFooter, AoostAbout, ...aeroboticsFields };
+export const contentFields: Record<string, Record<string, any>> = { Text, Image, Video, Audio, Button, Shape, Spacer, Divider, GalleryGrid, Embed, PageSnapshot, SpotifyEmbed, Code, Lottie, Model3D, FileDownload, FruitReading, Cards, DiaryList, PlaylistCard, Footer, HubSpotForm, PostBody, PostList, Global, ...bundledPackFields };
+
+/** Adds a pack's fields once it has loaded (src/editor/packs.ts). */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function registerFields(fields: Record<string, Record<string, any>>) {
+  Object.assign(contentFields, fields);
+}

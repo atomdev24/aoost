@@ -2,6 +2,7 @@
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import { buildSync } from "esbuild";
+import { fileURLToPath } from "node:url";
 
 /** Bundles the editor's service worker (src/editor/pwa/sw.ts) to /admin/sw.js, stamped with this build. */
 function serviceWorker(): Plugin {
@@ -23,6 +24,29 @@ function serviceWorker(): Plugin {
   };
 }
 
+/**
+ * Block packs load on demand in the editor (src/editor/packs.ts): its build swaps the files that
+ * bundle every pack for empty stand-ins. The Worker, the site build and the unit tests (VITEST)
+ * keep every pack bundled, as before.
+ */
+function lazyBlockPacks(): Plugin {
+  const swap: Record<string, string> = { "./bundled-packs": "bundled-packs.lazy.ts", "./bundled-pack-fields": "bundled-pack-fields.lazy.ts" };
+  return {
+    name: "aoost-lazy-block-packs",
+    enforce: "pre",
+    resolveId(source, importer) {
+      if (process.env.VITEST || !swap[source] || !importer?.includes("/src/components/")) return null;
+      return fileURLToPath(new URL(`./src/components/${swap[source]}`, import.meta.url));
+    },
+  };
+}
+
+/**
+ * The block packs' own modules, and the Aerobotics page templates built from their content (only the
+ * load-later template panels use those): never in the start-up file. (aoost/frames.ts is shared.)
+ */
+const PACKS = /\/src\/components\/(aoost\/(?!frames\.ts$)|aerobotics\/|TrueFruitSeason\/)|\/src\/editor\/templates\/(aerobotics-templates|campaign-brief)\.ts$/;
+
 /** The modules of the parts that load after the board (src/editor/parts.ts). */
 const LATER = /\/src\/editor\/(ui\/(UploadTray|PagesPanel|NewPageModal|GlobalPanel|OverlayPanel|PageSettings|EventSchedule|HistoryPanel|MediaLibrary|NavPanel|ThemePanel|FontsPanel|LibraryPanel)|insert\/(InsertPanel|DrawTiles)|workspace\/(PublishSheet|PublishToast|CompareView)|commands\/ProblemsDialog)\.tsx$|\/src\/editor\/ui\/upload-label\.ts$|\/src\/editor\/media-upload\.ts$|\/src\/editor\/workspace\/checks\.ts$|\/src\/editor\/comments\/(CommentLayer|CommentsPanel)\.tsx$|\/src\/editor\/comments\/store\.ts$|\/src\/editor\/workspace\/DemoBar\.tsx$|\/src\/editor\/canvas\/(AdjustImage\.tsx|section-resize\.ts)$|\/src\/editor\/workspace\/(VariantBand|BrowserZoomNotice)\.tsx$|\/src\/editor\/templates\/(TemplatesPanel|DesignsBoard)\.tsx$|\/src\/editor\/variants\/(PickSheet|VersionRows|VersionsButton)\.tsx$|\/src\/editor\/templates\/(templates|site-templates)\.ts$|\/src\/editor\/trim\.ts$|\/src\/editor\/QuickEdit\.tsx$|\/src\/editor\/workspace\/ClaudePill\.tsx$|\/src\/editor\/presence\/(store\.ts|PresenceLayer\.tsx|Activity\.tsx)$|\/src\/components\/aoost\/runtime\/(dots|lens)\.js$|\/src\/editor\/rich\/RichEditing\.tsx$|\/src\/editor\/insights\/InsightsModal\.tsx$|\/src\/editor\/drive\.ts$|\/src\/model\/events\.ts$|\/src\/model\/notify\.ts$|\/src\/editor\/notify\/NotificationsModal\.tsx$|\/src\/editor\/ui\/liquid\.ts$|\/src\/editor\/rich\/FieldEditing\.tsx$|\/src\/editor\/play\/PlayView\.tsx$|\/src\/editor\/ui\/WireThumb\.tsx$|\/src\/editor\/menu\/ContextMenu\.tsx$|\/src\/model\/structures\.ts$|\/src\/editor\/links\/(LinksSheet|LinksApp|LinksEditor|ItemList|Preview|PictureInput|FrameAdjust)\.tsx$|\/src\/editor\/links\/(use-links|use-doc|links-api)\.ts$|\/src\/editor\/cards\/[\w-]+\.(tsx?|css)$|\/src\/render\/card-(page|labels)\.ts$|\/src\/model\/cards\.ts$|\/src\/render\/links-page\.ts$|\/src\/model\/links\.ts$|\/src\/editor\/board\/(DrawLayer\.tsx|ArrangeBar\.tsx|draw-place\.ts|draw-geometry\.ts)$|\/src\/editor\/diag\/(diag|rules|report)\.ts$|\/src\/editor\/collections\/(CollectionsView\.tsx|ConnectPanel\.tsx|DesignBand\.tsx|actions\.ts|examples\.ts)$/;
 
@@ -32,7 +56,7 @@ export default defineConfig({
   // Scripts and styles find each other by relative address, so the same build also runs at /demo/
   // (the public demo editor, outside the paths Cloudflare Access guards).
   experimental: { renderBuiltUrl: (_file: string, { hostType }: { hostType: string }) => (hostType === "html" ? undefined : { relative: true }) },
-  plugins: [react(), serviceWorker()],
+  plugins: [react(), serviceWorker(), lazyBlockPacks()],
   build: {
     outDir: "dist/admin",
     emptyOutDir: true,
@@ -45,7 +69,7 @@ export default defineConfig({
       output: {
         codeSplitting: {
           groups: [
-            { name: "editor", test: (id: string) => /\/src\//.test(id) && !LATER.test(id), priority: 1 },
+            { name: "editor", test: (id: string) => /\/src\//.test(id) && !LATER.test(id) && !PACKS.test(id), priority: 1 },
           ],
         },
       },

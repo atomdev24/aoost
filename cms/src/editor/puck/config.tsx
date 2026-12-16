@@ -2,7 +2,7 @@ import type { ComponentConfig, Config, PuckContext } from "@puckeditor/core";
 import { blockDefault } from "../../model/saved-blocks";
 import { getState } from "../store";
 import { contentFields } from "../../components/fields";
-import { components } from "../../components/registry";
+import { components, onComponentsAdded } from "../../components/registry";
 import type { ComponentDef } from "../../components/types";
 import { DEFAULT_FRAME_FIT } from "../../schema";
 import { EditorNode } from "./EditorNode";
@@ -48,19 +48,26 @@ function nodeConfig(def: ComponentDef): ComponentConfig {
 
 const byCategory = (category: string) => components.filter((c) => c.category === category).map((c) => c.type);
 
-/** The Puck config: three section kinds plus every registered component. */
+const categories = (): Config["categories"] => ({
+  sections: { title: "Sections", components: ["FlowSection", "GridSection", "CanvasSection"], defaultExpanded: true },
+  basic: { title: "Basics", components: byCategory("basic") },
+  media: { title: "Media", components: byCategory("media") },
+  embed: { title: "Embeds and code", components: byCategory("embed") },
+  site: { title: "Site", components: byCategory("site") },
+  aoost: { title: "aoost (homepage blocks)", components: byCategory("aoost") },
+});
+const blockConfigs = () => ({ ...sectionComponents, ...Object.fromEntries(components.map((c) => [c.type, nodeConfig(c)])) });
+
+/**
+ * The Puck config: three section kinds plus every registered component. A block pack that loads
+ * later (src/editor/packs.ts) is added here; Editor.tsx hands Puck a fresh copy when that happens.
+ */
 export const puckConfig: Config = {
   root: { render: Root, fields: {} },
-  categories: {
-    sections: { title: "Sections", components: ["FlowSection", "GridSection", "CanvasSection"], defaultExpanded: true },
-    basic: { title: "Basics", components: byCategory("basic") },
-    media: { title: "Media", components: byCategory("media") },
-    embed: { title: "Embeds and code", components: byCategory("embed") },
-    site: { title: "Site", components: byCategory("site") },
-    aoost: { title: "aoost (homepage blocks)", components: byCategory("aoost") },
-  },
-  components: {
-    ...sectionComponents,
-    ...Object.fromEntries(components.map((c) => [c.type, nodeConfig(c)])),
-  },
+  categories: categories(),
+  components: blockConfigs(),
 };
+onComponentsAdded(() => {
+  puckConfig.categories = categories();
+  puckConfig.components = blockConfigs();
+});

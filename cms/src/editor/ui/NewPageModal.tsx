@@ -2,6 +2,8 @@ import { useId, useState } from "react";
 import { createPage, slugify } from "../../model/pages";
 import { getState, setPage, update, useEditor } from "../store";
 import { Button, Modal } from "./kit";
+import { loadAllPacks } from "../packs";
+
 import { openWriter } from "../writer/writer-open";
 import { addCampaignFromBrief, BRIEF_ASKS, BRIEF_PRODUCTS, briefText, type BriefAsk, type BriefProduct } from "../templates/campaign-brief";
 import { getAuthor, newId, send } from "../comments/store";
@@ -9,6 +11,9 @@ import { DEMO } from "../demo";
 import { LEGACY_PAGE_TEMPLATES, STRUCTURES, structure } from "../../model/structures";
 import { siteTemplate } from "../templates/site-templates";
 import { WireThumb } from "./WireThumb";
+
+// Templates and briefs can use any site's blocks: have them all ready by the time one is picked.
+void loadAllPacks().catch(() => undefined);
 
 /** New page: name → automatic URL, a template, "show in navigation" and "place it". */
 export function NewPageModal({ onClose }: { onClose: () => void }) {
