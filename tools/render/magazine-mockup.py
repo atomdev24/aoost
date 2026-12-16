@@ -9,7 +9,7 @@ REPO=os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..'))
 S=float(sys.argv[-1]) if sys.argv[-1].replace('.','').isdigit() else 64
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene
-W,H,T=0.210,0.275,0.003   # magazine: 210 x 275 mm, ~2.2 mm thick
+W,H,T=0.210,0.275,0.003   # magazine: 210 x 275 mm, ~3 mm thick
 def mat(name):
     m=bpy.data.materials.new(name);m.use_nodes=True;return m,m.node_tree.nodes,m.node_tree.links
 # ---- cover (top sheet, gently bowed toward the fore-edge, bottom-right corner lifting) ----
