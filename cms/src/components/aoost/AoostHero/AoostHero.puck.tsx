@@ -13,6 +13,16 @@ const onOff = (label: string) => ({
   ],
 });
 
+const heightField = (label: string) => ({
+  type: "radio" as const,
+  label,
+  options: [
+    { label: "Tall", value: "tall" },
+    { label: "Medium", value: "medium" },
+    { label: "Short", value: "short" },
+  ],
+});
+
 export const fields: Fields<AoostHeroContent> = {
   label: { type: "text", label: "Label over the artwork (top left)" },
   reel: {
@@ -23,11 +33,14 @@ export const fields: Fields<AoostHeroContent> = {
       title: { type: "text", label: "Title (shown by the text over the artwork)" },
       date: { type: "text", label: "Date (e.g. 2026 or Nov 2026)" },
       alt: { type: "text", label: "Description (shown full screen, for screen readers)" },
+      phoneSrc: mediaField("Phone picture (shown on phones instead; a tall version works best)", "image"),
       tone: { type: "text", label: "Overlay colour (hex, e.g. #FF4FA3; empty = taken from the artwork)" },
     },
     defaultItemProps: { src: "", alt: "" },
     getItemSummary: (item, i) => withThumb(item.src, item.alt || pictureName(item.src) || `Artwork ${(i ?? 0) + 1}`),
   },
+  heightPhone: heightField("Height on phones"),
+  heightWide: heightField("Height on bigger screens"),
   reelSeconds: { type: "number", label: "Seconds per artwork", min: 1, max: 60 },
   artDim: { type: "number", label: "Darken the artwork (0–0.8, default 0.15)", min: 0, max: 0.8, step: 0.05 },
   intro: {
