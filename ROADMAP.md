@@ -106,6 +106,10 @@ needs three GLBs (glTF Transform 4.5, meshopt + WebP): `spekboom-NN.glb` (deskto
 `-m.glb` (phones: 2K, soil colour 1K) and `-s.glb` (preview loaded first: `resize --width 512
 --height 512`, then `simplify --ratio 0.18 --error 0.003`, then `optimize --compress meshopt
 --texture-compress webp --simplify false`).
+Since 17 Dec it is a CMS page (`content/pages/nursery.json`, address `/nursery`) with one Nursery
+block: title, text, each plant's number, name, scientific name, status and scan date, and the hint
+are edited in the editor. Plants are matched by shelf order, so a new plant also needs its entry
+in the block's Plants list.
 
 ## Done (16 Dec 2026): journal page pictures
 
