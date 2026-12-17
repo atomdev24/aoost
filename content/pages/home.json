@@ -623,11 +623,12 @@
                   },
                   {
                     "id": "mag-p4",
-                    "image": "/art/mag/window-spread.webp",
+                    "image": "/media/2026/blobs-1-5b6v.png",
                     "spread": true
                   },
                   {
-                    "paper": "blank"
+                    "paper": "blank",
+                    "image": "/media/2026/branches-8-omvn.png"
                   },
                   {
                     "image": "/art/mag/skulls-page.webp"
