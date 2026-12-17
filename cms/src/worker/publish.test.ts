@@ -100,4 +100,18 @@ describe("build status", () => {
     expect(await buildStatus("abc1234", { ...opts, fetcher: runs([]) })).toBe("unknown");
     expect(await buildStatus("abc1234", { ...opts, fetcher: runs([], false) })).toBe("unknown");
   });
+
+  it("follows a newer deploy when GitHub cancelled this commit's run", async () => {
+    const opts = { repo: "a/b", token: "t" };
+    const cancelled = { id: 1, workflow_id: 9, created_at: "2026-12-17T20:42:23Z", status: "completed", conclusion: "cancelled" };
+    const fake = (newer: object[]) =>
+      (async (url: string) =>
+        new Response(JSON.stringify({ workflow_runs: url.includes("/workflows/9/runs") ? [...newer, cancelled] : [cancelled] }))) as unknown as Parameters<typeof buildStatus>[1]["fetcher"];
+    const later = (status: string, conclusion: string | null) => ({ id: 2, workflow_id: 9, created_at: "2026-12-17T20:44:26Z", status, conclusion });
+    expect(await buildStatus("abc1234", { ...opts, fetcher: fake([later("in_progress", null)]) })).toBe("running");
+    expect(await buildStatus("abc1234", { ...opts, fetcher: fake([later("completed", "success")]) })).toBe("success");
+    expect(await buildStatus("abc1234", { ...opts, fetcher: fake([later("completed", "failure")]) })).toBe("failure");
+    // Stopped by hand, nothing newer: report it.
+    expect(await buildStatus("abc1234", { ...opts, fetcher: fake([]) })).toBe("failure");
+  });
 });

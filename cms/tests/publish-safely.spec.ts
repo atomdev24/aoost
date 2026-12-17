@@ -54,6 +54,8 @@ for (const width of [1440, 390]) {
       expect(posts[1]).toContain("Undo publish");
       // The edits are back as unpublished changes.
       await expect(page.locator(".ed-publish-n")).toBeVisible({ timeout: 20_000 });
+      // When the rebuild is done, a toast says so (the sheet with the details is closed by then).
+      await expect(page.locator(".ed-publish-toast")).toContainText("Published.", { timeout: 45_000 });
     });
   });
 }

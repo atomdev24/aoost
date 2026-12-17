@@ -179,8 +179,8 @@ export function Editor() {
   );
 }
 
-/** The "Undo publish" toast loads only once there is a publish to undo. */
+/** The publish toasts ("Undo publish", then how it ended) load only once there is one to show. */
 function PublishUndo() {
-  const undo = usePublish((s) => !!s.undo);
-  return undo ? <PublishToast /> : null;
+  const show = usePublish((s) => !!s.undo || !!s.notice);
+  return show ? <PublishToast /> : null;
 }

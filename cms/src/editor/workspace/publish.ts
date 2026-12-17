@@ -28,12 +28,19 @@ export type PublishState = {
    * seconds (UNDO_MS). `count` is how many changes went live, for the toast.
    */
   undo: { before: Site; until: number; count: number } | null;
+  /**
+   * How the publish ended, shown for a few seconds in a toast (NOTICE_MS), since the sheet that
+   * holds `note` is closed by then: "Your changes are live", "Nothing new to publish".
+   */
+  notice: string | null;
 };
 
 /** How long "Undo publish" is offered after publishing. */
 export const UNDO_MS = 10_000;
+/** How long the end-of-publish toast stays. */
+export const NOTICE_MS = 8000;
 
-let state: PublishState = { phase: "idle", failed: null, error: null, note: null, sheet: false, published: null, undo: null };
+let state: PublishState = { phase: "idle", failed: null, error: null, note: null, sheet: false, published: null, undo: null, notice: null };
 const listeners = new Set<() => void>();
 const set = (patch: Partial<PublishState>) => {
   state = { ...state, ...patch };
@@ -50,6 +57,18 @@ export function usePublish<T>(sel: (s: PublishState) => T): T {
   );
 }
 export const openSheet = () => set({ sheet: true });
+
+let noticeTimer: ReturnType<typeof setTimeout> | undefined;
+/** Say how the publish ended, in the toast, for NOTICE_MS. */
+function announce(text: string) {
+  clearTimeout(noticeTimer);
+  set({ notice: text });
+  noticeTimer = setTimeout(() => set({ notice: null }), NOTICE_MS);
+}
+export const dropNotice = () => {
+  clearTimeout(noticeTimer);
+  if (state.notice) set({ notice: null });
+};
 export const closeSheet = () => set({ sheet: false });
 
 /** Load what is live (once, and again after each publish). */
@@ -83,11 +102,14 @@ async function watchRebuild(sha: string) {
     if (s === "failure") return set({ phase: "error", failed: "rebuild", error: "The site rebuild failed on GitHub. The content was saved; open the repository's Actions tab to see why, then retry.", sheet: true });
     if (s === "unknown" && ++unknown >= UNKNOWN_LIMIT) return finishLive("GitHub didn't report the rebuild. It usually takes about a minute.");
   }
-  set({ phase: "idle", note: "Still rebuilding after five minutes. Check the repository's Actions tab." });
+  const note = "Still rebuilding after five minutes. Check the repository's Actions tab.";
+  set({ phase: "idle", note });
+  announce(note);
 }
 
 function finishLive(note: string | null) {
   set({ phase: "live", note });
+  announce(note ? `Published. ${note}` : "Published. The live site is up to date.");
   setTimeout(() => getPublish().phase === "live" && set({ phase: "idle" }), LIVE_MS);
 }
 
@@ -100,6 +122,7 @@ export async function pushStaging() {
     void loadPublished();
     if (!result.commit) {
       set({ phase: "idle", note: "Staging matched what is live: nothing new to push." });
+      announce("Staging matched what is live: nothing new to push.");
       return;
     }
     set({ phase: "rebuilding" });
@@ -120,6 +143,7 @@ export const getVersionName = () => versionName;
 /** Publish the draft. `count` (changes going live) is only for the undo toast's wording. */
 export async function publish(count = 0) {
   if (state.phase === "github" || state.phase === "rebuilding") return;
+  dropNotice();
   set({ phase: "github", failed: null, error: null, note: null, undo: null });
   try {
     if (!(await flush())) throw new Error(`The draft couldn't be saved${getState().saveError ? `: ${getState().saveError}` : ""}.`);
@@ -135,6 +159,7 @@ export async function publish(count = 0) {
     set({ published: site, sheet: false });
     if (!result.commit) {
       set({ phase: "idle", note: "Nothing new to publish." });
+      announce("Nothing new to publish: the live site already has these changes.");
       return;
     }
     if (before) set({ undo: { before, until: Date.now() + UNDO_MS, count } });
