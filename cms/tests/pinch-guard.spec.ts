@@ -55,8 +55,20 @@ test.describe("pinch guard", () => {
   test("if the browser's own zoom is on anyway, a notice says how to undo it, and a pinch goes to the browser so pinching out works", async ({ page }) => {
     await signIn(page, password!);
     await page.goto("/admin/?page=home");
-    await page.waitForSelector(".ed-island-right");
+    await page.waitForSelector(".bd-frame-active iframe");
     await expect(page.locator(".ed-zoom-notice")).toHaveCount(0);
+    // The board fits the page once its frames have drawn (and once more as notes join the top
+    // dock): let that finish first, or a late fit looks like the pinch moving the board.
+    const zoombar = page.locator(".bd-zoombar");
+    let lastZoom = "";
+    await expect
+      .poll(async () => {
+        const t = await zoombar.innerText();
+        const same = t === lastZoom;
+        lastZoom = t;
+        return same;
+      }, { intervals: [600], timeout: 15_000 })
+      .toBe(true);
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("Emulation.setPageScaleFactor", { pageScaleFactor: 1.7 });
     const notice = page.locator(".ed-zoom-notice");
@@ -92,13 +104,27 @@ test.describe("pinch guard", () => {
     expect(await hint()).toBe("auto");
     const bd = (await page.locator(".bd").boundingBox())!;
     await page.mouse.move(bd.x + bd.width / 2, bd.y + bd.height / 2);
+    // Record the hint on every frame in the page: sampling it from here after each wheel took
+    // longer than the board's 220 ms settle under load, so it had already gone back to "auto".
+    await page.evaluate(() => {
+      const w = window as unknown as { __hints: Set<string>; __rec: boolean };
+      w.__hints = new Set();
+      w.__rec = true;
+      const world = document.querySelector(".bd-world")!;
+      const tick = () => {
+        w.__hints.add(getComputedStyle(world).willChange);
+        if (w.__rec) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
     await page.keyboard.down("Control");
-    const during: string[] = [];
-    for (let i = 0; i < 10; i++) {
-      await page.mouse.wheel(0, -10);
-      during.push(await hint());
-    }
+    for (let i = 0; i < 10; i++) await page.mouse.wheel(0, -10);
     await page.keyboard.up("Control");
+    const during = await page.evaluate(() => {
+      const w = window as unknown as { __hints: Set<string>; __rec: boolean };
+      w.__rec = false;
+      return [...w.__hints];
+    });
     expect(during).toContain("transform");
     await expect.poll(hint, { timeout: 3000 }).toBe("auto");
   });
