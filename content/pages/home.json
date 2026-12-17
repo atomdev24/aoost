@@ -201,7 +201,7 @@
                     "scale": 1.49
                   }
                 },
-                "hidden": false
+                "hidden": true
               },
               {
                 "image": "/media/2026/aoost-hero-skullcactus-10-window-wide-jade-pair-2bqi.png",
@@ -272,7 +272,24 @@
                 }
               },
               {
-                "image": ""
+                "image": "/media/2026/blobs-1-49dv.png"
+              },
+              {
+                "image": "/media/2026/blobs-1-2xdz.png",
+                "frame": {
+                  "base": {
+                    "fit": "fill",
+                    "focalX": 50,
+                    "focalY": 50,
+                    "zoom": 1,
+                    "panX": 0,
+                    "panY": 0
+                  },
+                  "desktop": {
+                    "focalX": 37,
+                    "focalY": 45
+                  }
+                }
               }
             ],
             "note": {
@@ -503,29 +520,22 @@
                     "image": "/art/mag/p-paper.webp"
                   }
                 ],
-                "cover": "/media/2026/blobs-1-6b9w.png",
-                "mockup": ""
-              },
-              {
-                "title": "sketchbook 3",
-                "year": "2026",
-                "cover": "/art/j-star2.jpg",
-                "band": "#1B2BA0",
-                "tilt": -2,
-                "pages": [],
-                "hidden": true
-              },
-              {
-                "title": "sketchbook 4",
-                "year": "2026",
-                "coverColor": "#141516",
-                "material": "leather",
-                "sticker": "/art/j-monkey.png",
-                "band": "#7C5CFF",
-                "dark": true,
-                "tilt": 6,
-                "pages": [],
-                "hidden": true
+                "cover": "/media/2026/aoost-hero-skull-scuffed-chrome-2400x1000-57ui.png",
+                "mockup": "",
+                "frame": {
+                  "base": {
+                    "fit": "fill",
+                    "focalX": 50,
+                    "focalY": 50,
+                    "zoom": 1,
+                    "panX": 0,
+                    "panY": 0
+                  },
+                  "desktop": {
+                    "focalX": 55
+                  }
+                },
+                "material": "none"
               }
             ],
             "windowLight": true
