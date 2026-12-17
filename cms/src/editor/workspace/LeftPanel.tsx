@@ -3,17 +3,18 @@ import { useSimple } from "./mode";
 import { PhoneTabs } from "./PhoneTabs";
 import { usePhone } from "../touch/device";
 import { Puck } from "@puckeditor/core";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { addSection, createSection, locate } from "../../model/page-ops";
 import type { Section } from "../../schema";
 import { selectBlock } from "../board/bridge";
 import { currentPage, getState, updatePage, useEditor } from "../store";
 import { LayersPanel } from "../ui/LayersPanel";
 import { anchorOf, Popover, type Anchor } from "../ui/Popover";
-import { CollectionsView, CommentsPanel, FontsPanel, HistoryPanel, InsertPanel, LibraryPanel, LinksSheet, CardsSheet, MediaLibrary, NavPanel, PagesPanel, TemplatesPanel, ThemePanel } from "../parts";
+import { CollectionsView, CommentsPanel, FontsPanel, HistoryPanel, InsertPanel, LibraryPanel, LinksSheet, CardsSheet, ShapesSheet, MediaLibrary, NavPanel, PagesPanel, TemplatesPanel, ThemePanel } from "../parts";
 import { openCollections } from "../collections/collections-open";
 import { toggleLinks, useLinksOpen } from "../links/open";
 import { toggleCards, useCardsOpen } from "../cards/open";
+import { toggleShapes, useShapesOpen } from "../shapes/open";
 import { DEMO } from "../demo";
 import type { Part } from "../lazy";
 import {
@@ -232,53 +233,69 @@ const SITE_HINT: Partial<Record<PanelId, string>> = {
   history: "Earlier versions of the site",
 };
 
-/** Links: the link-in-bio page, which opens over the workspace (it isn't a page of the site's draft). */
-function LinksButton() {
-  const open = useLinksOpen();
+/**
+ * Rail buttons for the screens that open over the workspace (they aren't pages of the site's
+ * draft): Links (link in bio), Cards (staff cards) and Shapes (the shape studio).
+ */
+function SheetButton({ open, onClick, prefetch, label, title, short, icon }: { open: boolean; onClick: () => void; prefetch: () => void; label: string; title: string; short: string; icon: ReactNode }) {
   return (
-    <button
-      type="button"
-      className={`ed-rail-btn${open ? " is-active" : ""}`}
-      aria-label="Link in bio"
-      aria-pressed={open}
-      title="Link in bio: the page your socials link to"
-      onClick={toggleLinks}
-      onPointerEnter={() => void LinksSheet.prefetch()}
-    >
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" aria-hidden="true">
-        <rect x="3" y="2.5" width="10" height="3" rx="1.5" />
-        <rect x="3" y="6.5" width="10" height="3" rx="1.5" />
-        <rect x="3" y="10.5" width="10" height="3" rx="1.5" />
+    <button type="button" className={`ed-rail-btn${open ? " is-active" : ""}`} aria-label={label} aria-pressed={open} title={title} onClick={onClick} onPointerEnter={prefetch}>
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        {icon}
       </svg>
       <span className="ed-rail-label" aria-hidden="true">
-        Links
+        {short}
       </span>
     </button>
   );
 }
 
-/** Cards: staff business cards, which open over the workspace like Links. */
-function CardsButton() {
-  const open = useCardsOpen();
+function SheetButtons() {
+  const links = useLinksOpen();
+  const cards = useCardsOpen();
+  const shapes = useShapesOpen();
   return (
-    <button
-      type="button"
-      className={`ed-rail-btn${open ? " is-active" : ""}`}
-      aria-label="Staff cards"
-      aria-pressed={open}
-      title="Staff cards: digital business cards with a QR code"
-      onClick={toggleCards}
-      onPointerEnter={() => void CardsSheet.prefetch()}
-    >
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" aria-hidden="true">
-        <rect x="1.5" y="3.5" width="13" height="9" rx="1.5" />
-        <circle cx="5.5" cy="7" r="1.4" />
-        <path d="M3.5 10.5c.4-1 1.1-1.5 2-1.5s1.6.5 2 1.5M9.5 6.5h3M9.5 9h2" />
-      </svg>
-      <span className="ed-rail-label" aria-hidden="true">
-        Cards
-      </span>
-    </button>
+    <>
+      <SheetButton
+        open={links}
+        onClick={toggleLinks}
+        prefetch={() => void LinksSheet.prefetch()}
+        label="Link in bio"
+        title="Link in bio: the page your socials link to"
+        short="Links"
+        icon={
+          <>
+            <rect x="3" y="2.5" width="10" height="3" rx="1.5" />
+            <rect x="3" y="6.5" width="10" height="3" rx="1.5" />
+            <rect x="3" y="10.5" width="10" height="3" rx="1.5" />
+          </>
+        }
+      />
+      <SheetButton
+        open={cards}
+        onClick={toggleCards}
+        prefetch={() => void CardsSheet.prefetch()}
+        label="Staff cards"
+        title="Staff cards: digital business cards with a QR code"
+        short="Cards"
+        icon={
+          <>
+            <rect x="1.5" y="3.5" width="13" height="9" rx="1.5" />
+            <circle cx="5.5" cy="7" r="1.4" />
+            <path d="M3.5 10.5c.4-1 1.1-1.5 2-1.5s1.6.5 2 1.5M9.5 6.5h3M9.5 9h2" />
+          </>
+        }
+      />
+      <SheetButton
+        open={shapes}
+        onClick={toggleShapes}
+        prefetch={() => void ShapesSheet.prefetch()}
+        label="Shapes"
+        title="Shapes: make organic shapes for covers and art"
+        short="Shapes"
+        icon={<path d="M5 3c2-1 3 1 5 0s4 1 3 4 1 4-1 6-3 0-5 1-4-1-4-3 1-3 0-5 0-2 2-3z" />}
+      />
+    </>
   );
 }
 
@@ -459,8 +476,7 @@ export function LeftPanel() {
         ) : null}
         <div className="ed-rail-group">
           {TOP_PANELS.map(renderPanelButton)}
-          <LinksButton />
-          <CardsButton />
+          <SheetButtons />
         </div>
         {simple ? null : (
           <>

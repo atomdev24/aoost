@@ -13,6 +13,7 @@ import { LINKS_FILE, LINKS_PATH, validateLinks } from "../src/model/links";
 import { buildCards } from "../src/render/card-page";
 import { CARDS_FILE, validateCards } from "../src/model/cards";
 import { SIGNATURE_FILE, validateSignature } from "../src/model/signature";
+import { SHAPES_FILE, validateShapes } from "../src/model/shapes";
 import { STATIC_WIDTHS, staticVariant } from "../src/render/media";
 import { siteToFiles } from "../src/schema";
 import { loadSite } from "../src/schema/load-node";
@@ -72,6 +73,15 @@ if (existsSync(signatureFile)) {
   const parsed = validateSignature(JSON.parse(text));
   if (!parsed.ok) throw new Error(`${SIGNATURE_FILE} is invalid: ${JSON.stringify(parsed.issues)}`);
   writeFileSync(resolve(dist, "_signature.json"), text);
+}
+
+// Shapes (EDITOR-SHAPES.md): recipes only, no page; the live copy the shape studio starts from.
+const shapesFile = resolve(repo, SHAPES_FILE);
+if (existsSync(shapesFile)) {
+  const text = readFileSync(shapesFile, "utf8");
+  const parsed = validateShapes(JSON.parse(text));
+  if (!parsed.ok) throw new Error(`${SHAPES_FILE} is invalid: ${JSON.stringify(parsed.issues)}`);
+  writeFileSync(resolve(dist, "_shapes.json"), text);
 }
 
 // The published content, for the draft store to start from and compare against (not publicly served).

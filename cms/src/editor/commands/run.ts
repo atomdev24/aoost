@@ -2,6 +2,7 @@ import { startRichEdit } from "../rich/edit-store";
 import { toggleLinks } from "../links/open";
 import { toggleCards } from "../cards/open";
 import { toggleSignature } from "../signature/open";
+import { toggleShapes } from "../shapes/open";
 import { openDesigns } from "../templates/designs-open";
 import { propose } from "../variants/actions";
 import { resetTips } from "../tips/tips";
@@ -160,6 +161,7 @@ export const RUNNERS: Record<ActionId, () => boolean | void> = {
   "panel.links": () => toggleLinks(),
   "panel.cards": () => toggleCards(),
   "panel.signature": () => toggleSignature(),
+  "panel.shapes": () => toggleShapes(),
   "insert.quick": () => !isAdjusting() && (openQuickInsert(), true),
   "history.undo": undo,
   "history.redo": redo,
