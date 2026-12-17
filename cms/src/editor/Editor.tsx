@@ -2,6 +2,7 @@ import { loadRole, useCan } from "./team/role";
 import { useLinksOpen } from "./links/open";
 import { useCardsOpen } from "./cards/open";
 import { useSignatureOpen } from "./signature/open";
+import { useShapesOpen } from "./shapes/open";
 import { mergeTranslatedEdit, withoutFit } from "../model/i18n";
 import { FeedbackToast } from "./workspace/FeedbackToast";
 import { BlogWriter } from "./writer/BlogWriter";
@@ -33,7 +34,7 @@ import { Inspector } from "./workspace/Inspector";
 import { LeftPanel } from "./workspace/LeftPanel";
 import { SyncNotice } from "./workspace/SyncNotice";
 import { UploadTrayHost } from "./ui/UploadTrayHost";
-import { CollectionsView, LinksSheet, CardsSheet, SignatureSheet, CompareView, BrowserZoomNotice, DesignBand, DesignsBoard, PickSheet, PublishToast, VariantBand, ContextMenuHost, RadialMenu } from "./parts";
+import { CollectionsView, LinksSheet, CardsSheet, SignatureSheet, ShapesSheet, CompareView, BrowserZoomNotice, DesignBand, DesignsBoard, PickSheet, PublishToast, VariantBand, ContextMenuHost, RadialMenu } from "./parts";
 import { usePublish } from "./workspace/publish";
 import { useCollectionsOpen } from "./collections/collections-open";
 import { useRadial } from "./tryouts/radial-store";
@@ -89,6 +90,7 @@ export function Editor() {
   const linksOpen = useLinksOpen();
   const cardsOpen = useCardsOpen();
   const signatureOpen = useSignatureOpen();
+  const shapesOpen = useShapesOpen();
   const designsOpen = !!useDesignsOpen();
   const collectionsOpen = !!useCollectionsOpen();
   const picking = !!usePickOpen();
@@ -155,6 +157,7 @@ export function Editor() {
           {linksOpen ? <LinksSheet /> : null}
           {cardsOpen ? <CardsSheet /> : null}
           {signatureOpen ? <SignatureSheet /> : null}
+          {shapesOpen ? <ShapesSheet /> : null}
           {designsOpen ? <DesignsBoard /> : null}
           {collectionsOpen ? <CollectionsView /> : null}
           {picking ? <PickSheet /> : null}

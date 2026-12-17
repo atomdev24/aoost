@@ -1,0 +1,445 @@
+/* The shape studio (EDITOR-SHAPES.md): the picture first, controls beside it (below on phones),
+   saved shapes in a strip. Uses the link-in-bio editor's top bar, buttons and fields. */
+
+.shp-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "stage controls"
+    "library controls";
+}
+
+/* Stage: the picture, its bar, variations and export */
+.shp-stage {
+  grid-area: stage;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 20px 12px;
+  background:
+    radial-gradient(circle, var(--ed-dot) 1px, transparent 1.2px) 0 0 / 18px 18px,
+    var(--ed-canvas);
+}
+.shp-preview {
+  flex: 1;
+  min-height: 240px;
+  display: grid;
+  place-items: center;
+}
+.shp-preview canvas {
+  display: block;
+  border-radius: 4px;
+  box-shadow: var(--ed-glass-shadow);
+}
+.shp-preview canvas.is-clear {
+  background: repeating-conic-gradient(var(--ed-input) 0 25%, var(--ed-canvas) 0 50%) 0 0 / 16px 16px;
+}
+.shp-error {
+  margin: 0;
+  color: var(--ed-red-text);
+  font-size: var(--ed-fs-label);
+  text-align: center;
+}
+.shp-bar,
+.shp-export {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.shp-bar-gap {
+  flex: 1;
+}
+.shp-name {
+  min-width: 0;
+  flex: 0 1 220px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--ed-line);
+  border-radius: var(--ed-r-btn);
+  background: var(--ed-input);
+  color: var(--ed-text);
+  font: 500 var(--ed-fs-field) / 1 var(--ed-font);
+}
+.shp-name:focus {
+  outline: none;
+  border-color: var(--ed-accent);
+}
+.shp-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ed-sub);
+  font-size: var(--ed-fs-label);
+}
+.shp-inline select {
+  min-height: 32px;
+  padding: 0 6px;
+  border: 1px solid var(--ed-line);
+  border-radius: var(--ed-r-btn);
+  background: var(--ed-input);
+  color: var(--ed-text);
+  font: inherit;
+}
+
+.shp-vars {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.shp-vars-label {
+  flex: none;
+  color: var(--ed-hint);
+  font-size: var(--ed-fs-label);
+}
+.shp-vars-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px;
+}
+.shp-var {
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+  transition: transform var(--ed-dur-fast) var(--ed-ease-out);
+}
+.shp-var:hover {
+  transform: translateY(-2px);
+}
+.shp-thumb {
+  display: block;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--ed-input);
+}
+.shp-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Controls */
+.shp-controls {
+  grid-area: controls;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--ed-line);
+  background: var(--ed-panel-solid);
+}
+.shp-tabs {
+  flex: none;
+  display: flex;
+  gap: 4px;
+  margin: 12px 12px 0;
+  padding: 3px;
+  border-radius: var(--ed-r-btn);
+  background: var(--ed-input);
+}
+.shp-tabs button,
+.shp-choice button {
+  flex: 1;
+  min-height: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: calc(var(--ed-r-btn) - 2px);
+  background: transparent;
+  color: var(--ed-sub);
+  font: 500 var(--ed-fs-label) / 1.1 var(--ed-font);
+  cursor: pointer;
+}
+.shp-tabs button.is-on,
+.shp-choice button.is-on {
+  background: var(--ed-seg-on);
+  color: var(--ed-text);
+}
+.shp-panel {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 16px 40px;
+}
+.shp-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--ed-line);
+}
+.shp-group:last-child {
+  border-bottom: 0;
+}
+.shp-group h3 {
+  margin: 0;
+  color: var(--ed-hint);
+  font: 600 var(--ed-fs-hint) / 1.2 var(--ed-font);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.shp-choice {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--ed-r-btn);
+  background: var(--ed-input);
+}
+.shp-presets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.shp-preset {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ed-sub);
+  font: 400 var(--ed-fs-hint) / 1.2 var(--ed-font);
+  text-align: center;
+  cursor: pointer;
+}
+.shp-preset .shp-thumb {
+  width: 100%;
+  height: auto !important;
+}
+.shp-preset:hover {
+  color: var(--ed-text);
+}
+
+.shp-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.shp-slider-top {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ed-sub);
+  font-size: var(--ed-fs-label);
+}
+.shp-slider output {
+  color: var(--ed-hint);
+  font: 400 var(--ed-fs-hint) / 1.3 "JetBrains Mono", ui-monospace, monospace;
+}
+.shp-slider input {
+  width: 100%;
+  height: 22px;
+  margin: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+.shp-slider input::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: var(--ed-r-chip);
+  background: linear-gradient(to right, var(--ed-accent) var(--p), var(--ed-line-strong) var(--p));
+}
+.shp-slider input::-moz-range-track {
+  height: 4px;
+  border-radius: var(--ed-r-chip);
+  background: linear-gradient(to right, var(--ed-accent) var(--p), var(--ed-line-strong) var(--p));
+}
+.shp-slider input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ed-text);
+  box-shadow: var(--ed-glass-shadow);
+}
+.shp-slider input::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ed-text);
+}
+
+.shp-palettes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.shp-palette {
+  display: flex;
+  height: 26px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--ed-line);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.shp-palette span {
+  flex: 1;
+}
+.shp-palette:hover {
+  border-color: var(--ed-line-strong);
+}
+.shp-colors {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.shp-color {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--ed-sub);
+  font-size: var(--ed-fs-hint);
+}
+.shp-color input {
+  width: 100%;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--ed-line);
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+}
+.shp-color input::-webkit-color-swatch-wrapper {
+  padding: 2px;
+}
+.shp-color input::-webkit-color-swatch {
+  border: 0;
+  border-radius: 4px;
+}
+
+/* Saved shapes */
+.shp-library {
+  grid-area: library;
+  min-width: 0;
+  padding: 10px 20px 14px;
+  border-top: 1px solid var(--ed-line);
+  background: var(--ed-panel-solid);
+}
+.shp-library h2 {
+  margin: 0 0 8px;
+  font: 600 var(--ed-fs-label) / 1.2 var(--ed-font);
+}
+.shp-library h2 span {
+  margin-left: 4px;
+  color: var(--ed-hint);
+  font-weight: 400;
+}
+.shp-library .lk-hint {
+  margin: 0;
+}
+.shp-library ul {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 2px;
+  overflow-x: auto;
+  list-style: none;
+}
+.shp-library li {
+  position: relative;
+  flex: none;
+}
+.shp-saved {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ed-sub);
+  font: 400 var(--ed-fs-hint) / 1.2 var(--ed-font);
+  text-align: left;
+  cursor: pointer;
+}
+.shp-saved span:last-child {
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shp-library li.is-open .shp-thumb {
+  outline: 2px solid var(--ed-accent);
+  outline-offset: 2px;
+}
+.shp-library li.is-open .shp-saved {
+  color: var(--ed-text);
+}
+.shp-del {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ed-panel-solid);
+  color: var(--ed-text);
+  font-size: var(--ed-fs-field);
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+}
+.shp-library li:hover .shp-del,
+.shp-del:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .shp-del {
+    opacity: 1;
+  }
+}
+
+/* Phones: one column: picture, controls, then the saved shapes. */
+@media (max-width: 899px) {
+  .shp-body {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .shp-stage,
+  .shp-controls,
+  .shp-library {
+    flex: none;
+  }
+  .shp .lk-addr {
+    display: none;
+  }
+  .shp-stage {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--ed-line);
+  }
+  .shp-preview {
+    flex: none;
+    height: 48vh;
+    height: 48dvh;
+    min-height: 200px;
+  }
+  .shp-controls {
+    border-left: 0;
+  }
+  .shp-panel {
+    overflow: visible;
+  }
+  .shp-library {
+    padding: 10px 12px 24px;
+  }
+  .lk-top-actions .lk-status {
+    display: none;
+  }
+}

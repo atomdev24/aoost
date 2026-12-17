@@ -85,6 +85,12 @@ sample (nav badge), section2-3 (5), plus the four older ones (annotations, resiz
 image-shade). Some may be real bugs, not drift: projects-table and projects-journals placement first.
 Next: rewrite them in small batches; the Thursday night audit lists what's left.
 
+## Done (17 Dec 2026): shapes
+
+Organic shape generator in the CMS (EDITOR-SHAPES.md): six forms, six finishes, colours, warp and
+print effects, a saved library (content/shapes.json), and "Add to media" for pictures on any page.
+Next if wanted: a live Shape block on the site, animated loops, SVG export.
+
 ## Done (17 Dec 2026): nursery page
 `/nursery/`: Alex's plant scans on a worn black steel shelf, labels under each pot (name, scientific
 name, alive), hover lifts a plant, click brings it forward to turn. Source and Blender scripts in

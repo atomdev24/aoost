@@ -27,9 +27,12 @@ const cardsOnly = /^\/admin\/cards\/?$/.test(location.pathname);
 /** /admin/signature: the email signature banner on its own (EDITOR-SIGNATURE-BANNER.md). */
 const SignatureApp = lazy(() => import("./signature/SignatureApp").then((m) => ({ default: m.SignatureApp })));
 const signatureOnly = /^\/admin\/signature\/?$/.test(location.pathname);
+/** /admin/shapes: the shape studio on its own (EDITOR-SHAPES.md). */
+const ShapesApp = lazy(() => import("./shapes/ShapesApp").then((m) => ({ default: m.ShapesApp })));
+const shapesOnly = /^\/admin\/shapes\/?$/.test(location.pathname);
 
 // The open site's block pack downloads alongside the draft, not after it (src/editor/packs.ts).
-if (!linksOnly && !cardsOnly) for (const id of sitePacks()) void loadPack(id).catch(() => undefined);
+if (!linksOnly && !cardsOnly && !shapesOnly) for (const id of sitePacks()) void loadPack(id).catch(() => undefined);
 
 export function App() {
   if (linksOnly)
@@ -48,6 +51,12 @@ export function App() {
     return (
       <Suspense fallback={<div className="ed-splash">Loading…</div>}>
         <SignatureApp />
+      </Suspense>
+    );
+  if (shapesOnly)
+    return (
+      <Suspense fallback={<div className="ed-splash">Loading…</div>}>
+        <ShapesApp />
       </Suspense>
     );
   return <SiteEditor />;

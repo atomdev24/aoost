@@ -47,7 +47,7 @@ export type DocApi<D> = {
 };
 
 /** The editor API's routes for one kind of separate document: /links, /cards or /signature. */
-export function docApi<D>(kind: "links" | "cards" | "signature"): DocApi<D> {
+export function docApi<D>(kind: "links" | "cards" | "signature" | "shapes"): DocApi<D> {
   return {
     get: () => call<DocState<D>>(`/${kind}`),
     put: (doc, version) => call<{ version: number; unpublished: boolean }>(`/${kind}`, { method: "PUT", body: JSON.stringify({ doc, version }) }),

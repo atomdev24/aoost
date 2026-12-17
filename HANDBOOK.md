@@ -102,6 +102,9 @@ against `wrangler dev`).
   leave it alone (`SEPARATE_FILES`). Edited from the rail's Links button (a sheet) or at
   `/admin/links`, where the `links` role (Team → "Link in bio") is kept. The page is static HTML
   from `render/links-page.ts`, which also draws the editor's phone preview.
+- **Shapes** (EDITOR-SHAPES.md): an organic shape generator (rail "Shapes", ⌘K, `/admin/shapes`).
+  Shapes are seeded recipes (`model/shapes.ts`) drawn by one WebGL 2 shader (`editor/shapes/`);
+  the library is its own file, `content/shapes.json`, and pictures reach pages through "Add to media".
 - **Strip style (hero).** The strip under the hero is either the scrolling ticker or a dot board
   (`tickerStyle: "scroll" | "dots"`, Hero block → "Strip style"). The dot board
   (`runtime/dots.js`) draws each line on a canvas as a grid of square dots that grow in with a
