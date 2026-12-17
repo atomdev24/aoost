@@ -14,6 +14,8 @@ import { currentPage, getState } from "../store";
 import { locate } from "../../model/page-ops";
 import { getRichEdit, startRichEdit, typeIntoRichEdit } from "../rich/edit-store";
 import { showTip } from "../tips/tips";
+import { closeRadial, getRadial, holdRadial, notePointer, releaseRadial } from "../tryouts/radial-store";
+import { tryoutOn } from "../tryouts/settings";
 
 /**
  * Keyboard for the whole workspace, attached to the editor's document and to
@@ -75,6 +77,15 @@ function selectedText(): string | null {
 
 export function attachKeys(doc: Document): () => void {
   const down = (e: KeyboardEvent) => {
+    // The radial menu is open: Esc closes it, its own keys (arrows, Enter) go to it, nothing else runs.
+    if (getRadial()) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        closeRadial();
+      } else if (e.key.toLowerCase() === "q") e.preventDefault();
+      return;
+    }
     // Typing must never turn into shortcuts (commands/typing-guard.ts).
     const inField = typing(doc) || !!(doc.activeElement as HTMLElement | null)?.closest?.("[data-rich-editing]");
     const burst = !inField && inTypingBurst(e);
@@ -112,6 +123,13 @@ export function attachKeys(doc: Document): () => void {
     if (typing(doc) && !sc.whileTyping && !(HISTORY.has(sc.id) && pageField(doc))) return;
     // The cheat sheet is up: only ? (and its own Esc) reach the editor.
     if (getPalette().cheat && sc.id !== "help.shortcuts" && sc.id !== "palette.open") return;
+    // Holding Q opens the radial menu (a try-out); letting go runs what's under the pointer.
+    if (sc.id === "radial.hold") {
+      if (!tryoutOn("radial")) return;
+      e.preventDefault();
+      if (!e.repeat) holdRadial();
+      return;
+    }
     if (sc.id === "canvas.pan") {
       e.preventDefault();
       if (!e.repeat) setSpaceDown(true);
@@ -147,16 +165,31 @@ export function attachKeys(doc: Document): () => void {
   };
   const up = (e: KeyboardEvent) => {
     if (e.code === "Space" && getBoard().spaceDown) setSpaceDown(false);
+    if (e.key.toLowerCase() === "q") releaseRadial();
   };
-  const blur = () => setSpaceDown(false);
+  const blur = () => {
+    setSpaceDown(false);
+    if (doc === document) closeRadial();
+  };
+  // Inside a page frame the pointer is in the frame's own pixels, and the frame is zoomed with the board: pass on where it is here.
+  const frame = doc !== document;
+  const frameEl = frame ? (doc.defaultView?.frameElement as HTMLElement | null) : null;
+  const move = (e: PointerEvent) => {
+    if (!frameEl || !e.isTrusted) return;
+    const r = frameEl.getBoundingClientRect();
+    const k = r.width / (frameEl.clientWidth || r.width);
+    notePointer(r.left + e.clientX * k, r.top + e.clientY * k);
+  };
   doc.addEventListener("keydown", down, true);
   doc.addEventListener("keyup", up, true);
   doc.addEventListener("pointerdown", endBurst, true);
+  if (frame) doc.defaultView?.addEventListener("pointermove", move, { capture: true, passive: true });
   doc.defaultView?.addEventListener("blur", blur);
   return () => {
     doc.removeEventListener("keydown", down, true);
     doc.removeEventListener("keyup", up, true);
     doc.removeEventListener("pointerdown", endBurst, true);
+    doc.defaultView?.removeEventListener("pointermove", move, true);
     doc.defaultView?.removeEventListener("blur", blur);
   };
 }

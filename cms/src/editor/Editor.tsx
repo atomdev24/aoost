@@ -33,9 +33,10 @@ import { Inspector } from "./workspace/Inspector";
 import { LeftPanel } from "./workspace/LeftPanel";
 import { SyncNotice } from "./workspace/SyncNotice";
 import { UploadTrayHost } from "./ui/UploadTrayHost";
-import { CollectionsView, LinksSheet, CardsSheet, SignatureSheet, CompareView, BrowserZoomNotice, DesignBand, DesignsBoard, PickSheet, PublishToast, VariantBand, ContextMenuHost } from "./parts";
+import { CollectionsView, LinksSheet, CardsSheet, SignatureSheet, CompareView, BrowserZoomNotice, DesignBand, DesignsBoard, PickSheet, PublishToast, VariantBand, ContextMenuHost, RadialMenu } from "./parts";
 import { usePublish } from "./workspace/publish";
 import { useCollectionsOpen } from "./collections/collections-open";
+import { useRadial } from "./tryouts/radial-store";
 import { usePickOpen } from "./variants/pick-open";
 import { useContextMenu } from "./menu/context-store";
 import { openDesigns } from "./templates/designs-open";
@@ -92,6 +93,7 @@ export function Editor() {
   const collectionsOpen = !!useCollectionsOpen();
   const picking = !!usePickOpen();
   const contextOpen = !!useContextMenu();
+  const radialOpen = !!useRadial();
   // A review link (?page=…&review=1, from Review's "Copy review link") opens Review for that page.
   useEffect(() => {
     if (new URLSearchParams(location.search).get("review") === "1") openDesigns();
@@ -157,6 +159,7 @@ export function Editor() {
           {collectionsOpen ? <CollectionsView /> : null}
           {picking ? <PickSheet /> : null}
           {contextOpen ? <ContextMenuHost /> : null}
+          {radialOpen ? <RadialMenu /> : null}
           <LeftPanel />
           <Board />
           <Inspector />
