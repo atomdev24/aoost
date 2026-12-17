@@ -57,9 +57,11 @@ const shelf = new THREE.Mesh(new THREE.PlaneGeometry(1.32, SHELF_DEPTH), catcher
 shelf.rotation.x = -Math.PI / 2; shelf.position.set(0, 0, -SHELF_DEPTH / 2); shelf.receiveShadow = true; scene.add(shelf);
 const brackets = new THREE.Group();
 // At rest the page shows a Cycles render with the plants in it (real contact shadows and bounce
-// light). As soon as anyone hovers or opens a plant, it cross-fades to the live 3D plants.
-const rest = document.createElement('div'); rest.id = 'rest'; stage.prepend(rest);
-let restA = 0, restReady = false, touched = false;
+// light). It sits on top of the live 3D, which stays fully opaque underneath, so a fade between the
+// two never lets the wall show through the plants. Only the plant someone touches leaves the render:
+// a soft hole opens in it around that plant, and closes again once the plant is back in place.
+const rest = document.createElement('div'); rest.id = 'rest'; renderer.domElement.after(rest);
+let restG = 1, restReady = false, restMask = '';
 let restDone; const whenRest = new Promise((r) => (restDone = r)); setTimeout(() => restDone(), 4000);   // until someone touches a plant, the rest render shows at once
 function setPlate() {
   stage.style.backgroundImage = `url(${BASE}plate_${shelfKind}_${plateKey}.jpg)`;
@@ -87,7 +89,7 @@ leafSun.position.copy(AIM).addScaledVector(SUN, 6); leafSun.target.position.copy
 leafSun.map = gobo; leafSun.castShadow = true;           // three needs castShadow for a light map...
 leafSun.shadow.camera.layers.set(30);                      // ...but nothing is on layer 30, so it casts none
 scene.add(leafSun, leafSun.target);
-scene.add(new THREE.HemisphereLight('#c9d6f2', '#cfc3b2', 0.42));
+scene.add(new THREE.HemisphereLight('#c9d6f2', '#cfc3b2', 1.2));   // sky fill, set to match the render's pots
 
 // veil for inspect mode
 const veil = new THREE.Mesh(new THREE.PlaneGeometry(2, 2),
@@ -113,14 +115,16 @@ PLANTS.forEach((p, i) => {
   const holder = new THREE.Group();          // moves (lift, inspect)
   const spinner = new THREE.Group();         // turns
   holder.add(spinner); scene.add(holder);
-  const home = new THREE.Vector3((i - n0) * SPACING, 0, -SHELF_DEPTH / 2 + 0.01);
+  const hx = (i - n0) * SPACING;
+  // the steel shelf sags a few millimetres in the middle; the Blender render sits the pots on it, so here too
+  const home = new THREE.Vector3(hx, -0.004 * (1 - (2 * hx / 1.32) ** 2), -SHELF_DEPTH / 2 + 0.01);
   holder.position.copy(home);
-  const it = { p, i, holder, spinner, home, lift: 0, liftT: 0, ready: false, height: 0.3, pitch: 0 };
+  const it = { p, i, holder, spinner, home, lift: 0, liftT: 0, ready: false, height: 0.3, pitch: 0, hole: 0 };
   it.rest = THREE.MathUtils.degToRad(-p.labelDeg + (i % 2 ? -14 : 14)); it.yaw = it.rest;
   spinner.rotation.y = it.yaw;
   // soft contact shadow where the pot meets the shelf
   it.blob = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.17), new THREE.MeshBasicMaterial({ color: '#0d0e12', alphaMap: blobTex, transparent: true, opacity: 0.75, depthWrite: false }));
-  it.blob.rotation.x = -Math.PI / 2; it.blob.position.set(home.x, 0.0015, home.z); scene.add(it.blob);
+  it.blob.rotation.x = -Math.PI / 2; it.blob.position.set(home.x, home.y + 0.0015, home.z); scene.add(it.blob);
   items.push(it);
   // A light preview model (512px textures, fewer triangles, under 0.5 MB) loads at once, so the
   // plants can be lifted and turned within a second or two. Once both previews are in, the full
@@ -282,20 +286,41 @@ function frame() {
     it.label.classList.toggle('on', hovered);
   }
   const allReady = items.every((x) => x.ready);
-  // until both models are in, the still render stays up (and taps wait)
-  const calm = restReady && (!allReady || (!active && !hover && !hoverLabel && items.every((x) =>
-    x.lift < 0.002 && x.holder.position.distanceTo(x.home) < 0.002 && x.holder.scale.x < 1.002 &&
-    Math.abs(Math.atan2(Math.sin(x.rest - x.yaw), Math.cos(x.rest - x.yaw))) < 0.02)));
-  if (allReady && (active || hover || hoverLabel)) touched = true;
-  restA = calm && !touched ? 1 : restA + ((calm ? 1 : 0) - restA) * (reduce.matches ? 1 : 1 - Math.exp(-dt * (calm ? 4 : 14)));
-  rest.style.opacity = restA.toFixed(3);
-  renderer.domElement.style.opacity = (1 - restA).toFixed(3);
+  // Until both models are in, the still render stays up (and taps wait).
+  const settle = reduce.matches ? 0 : 0.7, opening = reduce.matches ? 0 : 0.22;   // seconds
+  const ease = (u) => u * u * (3 - 2 * u);
+  const holes = [];
+  for (const it of items) {
+    const home = it.lift < 0.002 && it.holder.position.distanceTo(it.home) < 0.002 && it.holder.scale.x < 1.002 &&
+      Math.abs(Math.atan2(Math.sin(it.rest - it.yaw), Math.cos(it.rest - it.yaw))) < 0.015;
+    const out = allReady && restReady && (active === it || (!active && (hover === it || hoverLabel === it)) || !home);
+    it.hole = out ? (opening ? Math.min(1, it.hole + dt / opening) : 1) : (settle ? Math.max(0, it.hole - dt / settle) : 0);
+    if (it.hole > 0.001) {
+      // a soft oval over the pot, the plant and its shadow on the wall (the sun is low on the left)
+      tmp.set(it.home.x, it.home.y, it.home.z).project(camera); const bx = (tmp.x * 0.5 + 0.5) * W, by = (-tmp.y * 0.5 + 0.5) * H;
+      tmp.set(it.home.x, it.home.y + it.height, it.home.z).project(camera); const h = by - (-tmp.y * 0.5 + 0.5) * H;
+      const a = (1 - ease(it.hole)).toFixed(3);
+      holes.push(`radial-gradient(${(h * 0.95).toFixed(0)}px ${(h * 0.95).toFixed(0)}px at ${(bx + h * 0.1).toFixed(0)}px ${(by - h * 0.45).toFixed(0)}px, rgba(0,0,0,${a}) 62%, #000 100%)`);
+    }
+  }
+  // Inspecting fades the whole render away (the veil covers the rest); it only comes back once the veil has gone.
+  const gWant = active ? 0 : veil.visible ? Math.min(restG, 1) : 1;
+  restG = gWant < restG ? (opening ? Math.max(0, restG - dt / opening) : 0) : gWant > restG ? (settle ? Math.min(1, restG + dt / settle) : 1) : restG;
+  if (!restReady) restG = 1;
+  rest.style.opacity = restReady ? ease(restG).toFixed(3) : '0';
+  const mask = holes.join(',');
+  if (mask !== restMask) {
+    restMask = mask;
+    rest.style.webkitMaskImage = rest.style.maskImage = mask || 'none';
+    rest.style.webkitMaskComposite = 'source-in'; rest.style.maskComposite = 'intersect';   // two holes at once both stay open
+  }
+  const covered = restReady && restG > 0.999 && !holes.length;
   const vo = active ? 0.9 : 0;
   veil.material.opacity += (vo - veil.material.opacity) * k;
   if (!active && veil.material.opacity < 0.01) veil.visible = false;
   // Nothing to draw while the still render covers everything, or when the shelf is off screen.
   // Before the still render is up the plain plate shows behind an empty canvas: no drawing yet either.
-  if ((restA > 0.999 && calm) || (!restReady && !active) || !onScreen || document.hidden) { requestAnimationFrame(frame); return; }
+  if (covered || (!restReady && !active) || !onScreen || document.hidden) { requestAnimationFrame(frame); return; }
   renderer.clear();
   renderer.render(scene, camera);
   const top = active || (veil.visible ? items.find((x) => x.holder.scale.x > 1.01) : null);
