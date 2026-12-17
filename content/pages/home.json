@@ -128,8 +128,8 @@
                     "scale": 1
                   },
                   "desktop": {
-                    "x": 0.2529,
-                    "y": 0.1641,
+                    "x": 0.1154,
+                    "y": 0.177,
                     "scale": 1.06
                   }
                 }
@@ -153,8 +153,8 @@
                   },
                   "desktop": {
                     "scale": 0.55,
-                    "x": 0.8552,
-                    "y": 0.5536
+                    "x": 0.8133,
+                    "y": 0.4691
                   }
                 }
               },
@@ -165,8 +165,8 @@
                     "scale": 1
                   },
                   "desktop": {
-                    "x": 0.8427,
-                    "y": 0.2104,
+                    "x": 0.5492,
+                    "y": 0.5891,
                     "scale": 0.96
                   }
                 }
@@ -179,8 +179,8 @@
                   },
                   "desktop": {
                     "scale": 0.68,
-                    "x": 0.137,
-                    "y": 0.4361
+                    "x": 0.1297,
+                    "y": 0.7202
                   }
                 },
                 "sticker": false,
@@ -268,12 +268,23 @@
                     "scale": 1
                   },
                   "desktop": {
-                    "scale": 0.81
+                    "scale": 0.81,
+                    "x": 0.7374,
+                    "y": 0.7505
                   }
                 }
               },
               {
-                "image": "/media/2026/blobs-1-49dv.png"
+                "image": "/media/2026/blobs-1-49dv.png",
+                "size": {
+                  "base": {
+                    "scale": 1
+                  },
+                  "desktop": {
+                    "x": 0.4526,
+                    "y": 0.745
+                  }
+                }
               },
               {
                 "image": "/media/2026/blobs-1-2xdz.png",
@@ -290,10 +301,28 @@
                     "focalX": 37,
                     "focalY": 45
                   }
+                },
+                "size": {
+                  "base": {
+                    "scale": 1
+                  },
+                  "desktop": {
+                    "x": 0.2982,
+                    "y": 0.5497
+                  }
                 }
               },
               {
-                "image": "/media/2026/story-full-q1-top-left-r0eo.jpg"
+                "image": "/media/2026/story-full-q1-top-left-r0eo.jpg",
+                "size": {
+                  "base": {
+                    "scale": 1
+                  },
+                  "desktop": {
+                    "x": 0.4375,
+                    "y": 0.2466
+                  }
+                }
               },
               {
                 "image": "/media/2026/story-full-q2-top-right-wtll.jpg",
@@ -302,8 +331,8 @@
                     "scale": 1
                   },
                   "desktop": {
-                    "x": 0.7187,
-                    "y": 0.4884
+                    "x": 0.6335,
+                    "y": 0.2474
                   }
                 }
               }
@@ -370,8 +399,8 @@
                   },
                   "desktop": {
                     "scale": 1,
-                    "x": null,
-                    "y": null
+                    "x": 0.9301,
+                    "y": 0.7718
                   }
                 }
               }
