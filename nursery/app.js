@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 const PLANTS = [
@@ -54,7 +55,8 @@ let restDone; const whenRest = new Promise((r) => (restDone = r)); setTimeout(()
 function setPlate() {
   stage.style.backgroundImage = `url(plate_${shelfKind}_${plateKey}.jpg)`;
   const src = `plate_${shelfKind}_${plateKey}_rest.jpg`; restReady = false;
-  const im = new Image(); im.onload = () => { rest.style.backgroundImage = `url(${src})`; restReady = true; loading.hidden = true; restDone(); }; im.src = src;
+  const im = new Image(); im.onload = () => { if (src !== `plate_${shelfKind}_${plateKey}_rest.jpg`) return;   // a later size won
+    rest.style.backgroundImage = `url(${src})`; restReady = true; loading.hidden = true; restDone(); }; im.src = src;
 }
 for (const b of document.querySelectorAll('[data-shelf]')) b.addEventListener('click', () => {
   shelfKind = b.dataset.shelf; setPlate();
@@ -87,7 +89,7 @@ const veilCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 renderer.autoClear = false;
 
 // plants
-const loader = new GLTFLoader();
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const items = [];
 const total = PLANTS.length;
 const n0 = (total - 1) / 2;
@@ -122,7 +124,7 @@ PLANTS.forEach((p, i) => {
       for (const k of ['map', 'normalMap']) { const t = o.material[k]; if (t) { t.anisotropy = maxAniso; t.needsUpdate = true; } } } });
     it.height = box.max.y - box.min.y;
     spinner.add(m); it.ready = true;
-    if (items.every((x) => x.ready)) loading.hidden = true;
+    if (pending === it) { loading.hidden = true; open(it); }
   }));
   const lab = document.createElement('button');
   lab.className = 'label';
@@ -196,8 +198,10 @@ cv.addEventListener('pointerup', (e) => {
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && active) close(); });
 document.getElementById('close').addEventListener('click', () => close());
 
+let pending = null;
 function open(it) {
-  if (!it.ready) return;      // its 3D model is still loading
+  if (!it.ready) { pending = it; loading.textContent = 'loading plant'; loading.hidden = false; return; }   // opens as soon as its model is in
+  pending = null;
   active = it; it.vyaw = 0;
   veil.visible = true;
   panel.querySelector('.no').textContent = it.p.no;
