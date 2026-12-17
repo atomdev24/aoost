@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { resolve } from "node:path";
 import { filesToSite, Length, Site, siteToFiles, Slug, validateSite } from "./index";
-import { loadSite } from "./load-node";
+import { loadSite, readContentFiles } from "./load-node";
 import { fixtureSite as seedSite } from "../seed/fixture";
 
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v));
@@ -36,6 +36,15 @@ describe("content schema", () => {
   it("the committed content/ folder is valid", () => {
     const site = loadSite(resolve(__dirname, "../../.."));
     expect(site.pages.length).toBeGreaterThanOrEqual(10);
+  });
+
+  it("the committed content/ folder is in the editor's own format", () => {
+    // A file edited by hand (in a PR) should read exactly as the editor would write it, so the
+    // next publish from the editor doesn't rewrite it (e.g. a new page missing from pageOrder).
+    const root = resolve(__dirname, "../../..");
+    const files = readContentFiles(root);
+    const written = siteToFiles(loadSite(root));
+    for (const path of Object.keys(files)) expect(written[path], path).toBe(files[path]);
   });
 
   it("validates slugs", () => {
