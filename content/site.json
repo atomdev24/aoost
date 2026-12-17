@@ -161,11 +161,10 @@
       },
       {
         "id": "nav_nursery01",
-        "type": "external",
-        "label": "Nursery",
+        "type": "page",
         "target": {
-          "kind": "url",
-          "url": "/nursery/"
+          "kind": "page",
+          "pageId": "nursery"
         },
         "showOn": "both",
         "hover": "tint"

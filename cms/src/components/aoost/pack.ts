@@ -9,5 +9,6 @@ import { AoostDrawingWall } from "./AoostDrawingWall/AoostDrawingWall";
 import { AoostRodeo } from "./AoostRodeo/AoostRodeo";
 import { AoostFooter } from "./AoostFooter/AoostFooter";
 import { AoostAbout } from "./AoostAbout/AoostAbout";
+import { AoostNursery } from "./AoostNursery/AoostNursery";
 
-export const aoostComponents = [AoostHero, AoostProjects, AoostViewer, AoostJournals, AoostTools, AoostPlaylistBand, AoostDrawingWall, AoostRodeo, AoostFooter, AoostAbout];
+export const aoostComponents = [AoostHero, AoostProjects, AoostViewer, AoostJournals, AoostTools, AoostPlaylistBand, AoostDrawingWall, AoostRodeo, AoostFooter, AoostAbout, AoostNursery];
