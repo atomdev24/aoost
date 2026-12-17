@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { components } from "../../components/registry";
-import { pageCss, PageBody } from "../../render/document";
+import { pageCss, PageBody } from "../../render/page";
 import { updateNavItem } from "../../model/nav";
 import { BREAKPOINT_LABEL, type Breakpoint, type Page, type Site } from "../../schema";
 import { currentPage, getState, megaItemId, setBreakpoint, useEditor } from "../store";

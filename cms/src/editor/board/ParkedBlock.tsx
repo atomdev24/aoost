@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { pageCss, PageBody } from "../../render/document";
+import { pageCss, PageBody } from "../../render/page";
 import type { RefItem } from "../../model/refs";
 import type { Breakpoint, Node, Page, Section } from "../../schema";
 import { currentPage, useEditor } from "../store";
