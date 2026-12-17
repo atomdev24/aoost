@@ -47,7 +47,34 @@ function grain(size, amp, rep) {
   for (let i = 0; i < a.length; i += 4) { const v = 128 + (Math.random() - 0.5) * amp; a[i] = a[i + 1] = a[i + 2] = v; a[i + 3] = 255; }
   g.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); return t;
 }
-let paperBump = null;
+let paperBump = null, coverWave = null;
+
+/* the cover's gentle waviness: a print on thin card is never perfectly flat, so its gloss bends a little */
+function wave(size) {
+  const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d');
+  g.fillStyle = '#808080'; g.fillRect(0, 0, size, size);
+  for (let i = 0; i < 40; i++) {
+    const x = Math.random() * size, y = Math.random() * size, r = size * (0.12 + Math.random() * 0.25), v = Math.random() < 0.5 ? 0 : 255;
+    const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${v},${v},${v},.08)`); gr.addColorStop(1, `rgba(${v},${v},${v},0)`);
+    g.fillStyle = gr; g.fillRect(0, 0, size, size);
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; return t;
+}
+
+/* a studio for the shelf: a dark room with one big soft window up to the left and a faint fill
+   strip opposite, so the glossy cover reflects a soft highlight instead of a grey wash */
+function studio() {
+  const sc = new THREE.Scene();
+  const room = new THREE.Mesh(new THREE.BoxGeometry(10, 10, 10), new THREE.MeshBasicMaterial({ color: '#0b0b0c', side: THREE.BackSide }));
+  sc.add(room);
+  const box = (w, h, x, y, z, c, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); sc.add(m); };
+  // a big soft panel overhead whose edge falls across the cover, so the gloss shows as a broad sheen
+  const top = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 4), new THREE.MeshBasicMaterial({ color: new THREE.Color('#fff4e8').multiplyScalar(2.4), side: THREE.DoubleSide }));
+  top.rotation.x = Math.PI / 2; top.rotation.z = 0.5; top.position.set(-1.55, 4.6, -0.9); sc.add(top);
+  box(3.2, 2.2, -2.6, 3.2, -2.2, '#fff3e4', 3);     // the window
+  box(4, 0.6, 2.8, 2.4, 2.4, '#dfe8ff', 0.6);       // a faint cool bounce
+  return sc;
+}
 
 /* the journals wall: the site's dark cutting mat (grid every 100 css px ≈ 4 cm here) */
 function wallTexture(aniso) {
@@ -77,8 +104,9 @@ function makeScene(renderer, mag, { transparent }) {
   if (!paperBump) paperBump = grain(256, 90, [6, 8]);
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; pmrem.dispose();
-  scene.environmentIntensity = transparent ? 0.3 : 0.18;
+  scene.environment = pmrem.fromScene(transparent ? studio() : new RoomEnvironment(), 0.04).texture; pmrem.dispose();
+  scene.environmentIntensity = transparent ? 0.55 : 0.18;
+  if (!coverWave) coverWave = wave(256);
   let dirty = true;
   const touch = () => { dirty = true; };
 
@@ -90,14 +118,22 @@ function makeScene(renderer, mag, { transparent }) {
 
   // light: the window sun from the upper left (as on the wall), a cool room fill
   const SUN = new THREE.Vector3(-0.58, 0.62, -0.52).normalize();
-  const win = new THREE.SpotLight('#ffe3c8', transparent ? 9 : 8, 0, THREE.MathUtils.degToRad(transparent ? 4.2 : 6), 0.05, 0);
+  if (transparent) {
+    const key = new THREE.DirectionalLight('#fff6ec', 1.25);
+    key.position.set(-0.5, 1.6, -0.6); key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 8; key.shadow.blurSamples = 16;
+    key.shadow.bias = -0.0004; key.shadow.normalBias = 0.004;
+    Object.assign(key.shadow.camera, { left: -0.3, right: 0.3, top: 0.3, bottom: -0.3, near: 0.5, far: 3 });
+    scene.add(key);
+  }
+  const win = new THREE.SpotLight('#ffe3c8', transparent ? 3.2 : 8, 0, THREE.MathUtils.degToRad(transparent ? 4.2 : 6), 0.05, 0);
   win.position.copy(SUN).multiplyScalar(3); win.castShadow = true;
   win.shadow.mapSize.set(SMALL ? 1024 : 2048, SMALL ? 1024 : 2048);
   win.shadow.bias = -0.0006; win.shadow.normalBias = 0.01; win.shadow.radius = 3;
   win.shadow.camera.near = 2; win.shadow.camera.far = 4.5;
   scene.add(win, win.target);
   const gobo = windowGobo(mag.light).then((t) => { if (t) { win.map = t; touch(); } });
-  scene.add(new THREE.HemisphereLight('#c9d6f2', '#2a2622', transparent ? 0.45 : 0.4));
+  scene.add(new THREE.HemisphereLight('#e9eef8', '#2a2622', transparent ? 0.35 : 0.4));
 
   // page faces: drawn once to a canvas (picture cover-fitted, folio text in the site's mono)
   const PX = SMALL ? 768 : 1200, PY = Math.round(PX * H / W);
@@ -120,7 +156,7 @@ function makeScene(renderer, mag, { transparent }) {
     return tex;
   }
   const material = (p, map, side) => new THREE.MeshPhysicalMaterial(Object.assign(p.gloss
-    ? { map, roughness: 0.34, clearcoat: 0.55, clearcoatRoughness: 0.22, bumpMap: paperBump, bumpScale: 0.15 }
+    ? { map, roughness: 0.55, metalness: 0, specularIntensity: 0.35, clearcoat: 1, clearcoatRoughness: 0.09, clearcoatNormalMap: null, bumpMap: coverWave, bumpScale: 0.6 }
     : { map, roughness: 0.82, sheen: 0.25, sheenRoughness: 0.8, sheenColor: new THREE.Color('#ffffff'), bumpMap: paperBump, bumpScale: 0.35 }, { side }));
 
   function leafGeometry() {
@@ -147,13 +183,18 @@ function makeScene(renderer, mag, { transparent }) {
     return { front, back, geo, stiff: i === 0 || i === N - 1 ? 0.35 : 1 };
   });
   const state = leaves.map(() => 0);
+  if (transparent) {
+    const t = (N - 1) * LEAF_T, edge = new THREE.MeshStandardMaterial({ color: '#efebe2', roughness: 0.9 });
+    const block = new THREE.Mesh(new THREE.BoxGeometry(W - 0.0008, t, H - 0.0012), edge);
+    block.position.set(W / 2 - 0.0002, t / 2, 0); block.castShadow = block.receiveShadow = true; book.add(block);
+  }
 
   /* a = 0 lies on the right, 1 on the left. In between it lifts and its free edge lags, so the sheet
      bends; at rest it curves up into the gutter. */
   function shape(l, i, a, open) {
     const p = l.geo.attributes.position.array, th = Math.PI * a, curl = 0.95 * l.stiff * Math.sin(th);
     const hR = (N - 1 - i) * LEAF_T, hL = i * LEAF_T, h = hR + (hL - hR) * a + 0.0004;
-    const gutter = open ? 0.32 : 0.04;
+    const gutter = open ? 0.32 : 0;
     let x = 0, y = h; const ds = W / SEG;
     for (let s = 0; s <= SEG; s++) {
       const u = s / SEG, rest = gutter * Math.exp(-u * 9);
@@ -202,8 +243,10 @@ export function shelf(host, mag) {
   const PAD = 1.5;
   function size() {
     const w = cv.clientWidth || 1, h = cv.clientHeight || 1; r.setSize(w, h, false); camera.aspect = w / h;
-    const dist = (H * PAD) / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    camera.position.set(0, dist, 0.0001); camera.up.set(0, 0, -1); camera.lookAt(0, 0, 0); camera.updateProjectionMatrix();
+    // fit the cover inside its slot, whichever way the slot is narrower
+    const dist = Math.max(H * PAD, (W * PAD) / camera.aspect) / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    camera.position.set(0, dist * 0.985, dist * 0.17); camera.up.set(0, 0, -1);   // a touch from the front, so the page edges show
+    camera.lookAt(0, 0, 0); camera.updateProjectionMatrix();
     s.dirty = true;
   }
   let tilt = { x: 0, y: 0 }, want = { x: 0, y: 0 }, raf = 0;
@@ -247,9 +290,11 @@ const css = `
 .mag3d button:disabled{opacity:.25;cursor:default}
 .mag3d button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.mag3d{transition:none}}
-.mag3d-shelf{position:absolute;left:-25%;top:-25%;width:150%;height:150%;pointer-events:none;opacity:0;transition:opacity .4s ease;filter:drop-shadow(6px 14px 14px rgba(0,0,0,.32))}
+.mag3d-shelf{position:absolute;left:-25%;top:-25%;width:150%;height:150%;pointer-events:none;opacity:0;transition:opacity .4s ease;filter:drop-shadow(2px 3px 2px rgba(0,0,0,.45)) drop-shadow(8px 18px 20px rgba(0,0,0,.5))}
 .mag3d-shelf.is-on{opacity:1}
 .mag3d-ready>img{opacity:0}
+.ao .jr-cv.mag3d-ready{background:none!important;box-shadow:none!important;overflow:visible!important}
+.ao .jr-cv.mag3d-ready::before,.ao .jr-cv.mag3d-ready::after{display:none!important}
 `;
 let styled = false;
 function style() { if (styled) return; styled = true; const s = document.createElement('style'); s.textContent = css; document.head.appendChild(s); }

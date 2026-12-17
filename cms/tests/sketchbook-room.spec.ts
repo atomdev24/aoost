@@ -111,7 +111,9 @@ test.describe("sketchbook: spread in the dark room", () => {
       await expect(room.locator(".jvr-leaf")).toHaveCount(0, { timeout: 2000 });
       // every page shows a picture or plain paper: no "work in progress" left, and a two-page picture shows whole
       await expect(room.locator(".jv-pg .wip")).toHaveCount(0);
-      for (let i = 0; i < (n === 2 ? 1 : 2); i++) {
+      // turn on until the two-page picture comes up (where it sits depends on the published pages)
+      for (let i = 0; i < 12 && (await room.locator(".jv-pg img.sp-scan").count()) < n; i++) {
+        if (await room.locator(".jvr-nx").isDisabled()) break;
         await room.locator(".jvr-nx").click();
         await expect(room.locator(".jvr-leaf")).toHaveCount(0, { timeout: 2000 });
       }
