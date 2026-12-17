@@ -125,3 +125,11 @@ describe("AoostJournals magazine mockup", () => {
     expect(html).not.toContain("jr-magcv");
   });
 });
+
+describe("AoostJournals size on the shelf", () => {
+  it("a journal's size scales its slot; 100 or none leaves it as it was", () => {
+    const html = renderNode("AoostJournals", { ...d, journals: [{ title: "a", size: 87, pages: [] }, { title: "b", size: 100, pages: [] }, { title: "c", pages: [] }] });
+    expect(html.match(/--sc:0\.87/g)?.length).toBe(1);
+    expect(html).not.toMatch(/--sc:1\b/);
+  });
+});

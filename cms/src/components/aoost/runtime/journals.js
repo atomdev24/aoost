@@ -42,7 +42,7 @@ function fromFields(j,n){
   if(o.ribbon)props.ribbon=o.ribbon;if(o.wear&&o.wear!=='none')props.wear=o.wear;if(o.titleStamp)props.title_stamp=true;if(o.coverText==='light')props.cover_text='light';if(o.sound)props.sound=true;if(o.backCover)props.back_cover_url=o.backCover;
   const cov=Array.isArray(j.coverItems)?j.coverItems:[],side=back=>cov.filter(i=>((isObj(i.props)?i.props:{}).side==='back')===back);
   const mat=j.material==='kraft'||j.material==='leather'?j.material:'',mag=j.kind==='magazine';
-  return {id:j.id||('j'+n),title:j.title||'',year:j.year||'',cover:j.cover||null,mockup:j.mockup||null,cbg:j.coverColor||(mag?MAG_PAPER:mat==='kraft'?'#A47A4E':'#222'),mat,mag,sticker:j.sticker||null,band:j.band||'#141516',dark:!!j.dark,r:+j.tilt||0,link:j.link||'',
+  return {id:j.id||('j'+n),title:j.title||'',year:j.year||'',cover:j.cover||null,mockup:j.mockup||null,cbg:j.coverColor||(mag?MAG_PAPER:mat==='kraft'?'#A47A4E':'#222'),mat,mag,sticker:j.sticker||null,band:j.band||'#141516',dark:!!j.dark,r:+j.tilt||0,sc:+j.size>0&&+j.size!==100?+j.size/100:0,link:j.link||'',
     props,citems:side(false),bitems:side(true),pages:all};}
 
 /* a magazine (kind 'magazine'): its cover image, or a blank paper cover marked work in progress; white pages, no band */
@@ -126,10 +126,31 @@ const ribbon=j=>{const r=(j.props||{}).ribbon;return r&&r!=='none'?`<span class=
 
 function shelfButton(j,i){const b=document.createElement('button');b.type='button';b.className='jr';b.style.setProperty('--r',(j.r||0)+'deg');
   b.setAttribute('aria-label',`Open journal: ${j.title}`);
-  b.style.setProperty('--i',i);if(j.mag&&!j.mockup){b.classList.add('jr-mag');b.setAttribute('aria-label',`Open magazine: ${j.title}`);b.innerHTML=`<span class="jr-cv jr-magcv"${j.cover?` style="${coverStyle(j)}"`:''}>${j.cover?'':magCover()}</span><span class="jr-n">0${i+1}</span><span class="jr-cap"><i>0${i+1}</i><b>${esc(j.title)}</b><span>${j.pages.length} pages · ${j.year||''}</span></span>`;}else if(j.mockup){b.classList.add('jr-hasmock');if(j.mag)b.setAttribute('aria-label',`Open magazine: ${j.title}`);b.innerHTML=`<span class="jr-cv jr-mock"><img ${sourceAttrs(j.mockup,'(max-width: 640px) 45vw, 220px',esc)} alt="" draggable="false"></span><span class="jr-n">0${i+1}</span><span class="jr-cap"><i>0${i+1}</i><b>${esc(j.title)}</b><span>${j.pages.length} pages · ${j.year||''}</span></span>`;}else b.innerHTML=`${ribbon(j)}<span class="jr-cv cvx${matCls(j)}" style="${coverStyle(j)}">${coverInner(j)}</span><span class="jr-n">0${i+1}</span><span class="jr-cap"><i>0${i+1}</i><b>${esc(j.title)}</b><span>${j.pages.length} pages · ${j.year||''}</span></span>`;
+  b.style.setProperty('--i',i);if(j.sc)b.style.setProperty('--sc',j.sc);if(j.mag&&!j.mockup){b.classList.add('jr-mag');b.setAttribute('aria-label',`Open magazine: ${j.title}`);b.innerHTML=`<span class="jr-cv jr-magcv"${j.cover?` style="${coverStyle(j)}"`:''}>${j.cover?'':magCover()}</span><span class="jr-n">0${i+1}</span><span class="jr-cap"><i>0${i+1}</i><b>${esc(j.title)}</b><span>${j.pages.length} pages · ${j.year||''}</span></span>`;}else if(j.mockup){b.classList.add('jr-hasmock');if(j.mag)b.setAttribute('aria-label',`Open magazine: ${j.title}`);b.innerHTML=`<span class="jr-cv jr-mock"><img ${sourceAttrs(j.mockup,'(max-width: 640px) 45vw, 220px',esc)} alt="" draggable="false"></span><span class="jr-n">0${i+1}</span><span class="jr-cap"><i>0${i+1}</i><b>${esc(j.title)}</b><span>${j.pages.length} pages · ${j.year||''}</span></span>`;}else b.innerHTML=`${ribbon(j)}<span class="jr-cv cvx${matCls(j)}" style="${coverStyle(j)}">${coverInner(j)}</span><span class="jr-n">0${i+1}</span><span class="jr-cap"><i>0${i+1}</i><b>${esc(j.title)}</b><span>${j.pages.length} pages · ${j.year||''}</span></span>`;
   const l=b.querySelector('.it-l');if(l){fillLayer(l,j.citems);l.querySelectorAll('[data-src]').forEach(m=>{m.src=m.dataset.src;if(m.tagName==='VIDEO'){m.autoplay=true;m.play&&m.play().catch(()=>{});}});}
   if(j.mockup)fitMock(b);
-  b.addEventListener('click',()=>PREVIEW?openJ(j,b):openRoom(j,b));return b;}
+  if(j.mag&&j.cover&&!PREVIEW)mag3d(j,b);
+  b.addEventListener('click',()=>{if(PREVIEW)return openJ(j,b);if(j.mag&&window.aoostMag3d&&window.aoostMag3d.open(magData(j),b))return;openRoom(j,b);});return b;}
+/* the magazine in 3D (magazine/app.js, built to /magazine/mag3d.js): loaded once the shelf is near,
+   drawn into its slot in the window light; tapping it opens it in 3D. Without WebGL or the file, the
+   picture and the flat room stay as they are. */
+let mag3dLoad=null;
+const loadMag3d=()=>mag3dLoad||(mag3dLoad=new Promise((ok,no)=>{if(window.aoostMag3d)return ok(window.aoostMag3d);const s=document.createElement('script');s.src='/magazine/mag3d.js';s.async=true;s.onload=()=>window.aoostMag3d?ok(window.aoostMag3d):no();s.onerror=no;document.head.appendChild(s);}));
+function magData(j){
+  const light=(document.querySelector('.jr-light')||{dataset:{}}).dataset.sun||'/art/aoost_mat_window2_sunlight_3000x1650.webp';
+  const pages=[];let carry=null;
+  j.pages.forEach(p=>{
+    if(carry){pages.push(carry);carry=null;return;}
+    if(typeof p==='string')return pages.push({img:p});
+    const pr=p.props||{},img=p.scan||p.full||null;
+    const texts=(p.items||[]).filter(it=>it.kind==='text').map(it=>{const q=isObj(it.props)?it.props:{};return {text:String(q.text||''),x:+it.x||0,y:+it.y||0,size:+q.size||.024,color:typeof q.color==='string'?q.color:''};});
+    const pg={img,dark:pr.paper==='black',texts};
+    if(pr.spread&&img){pg.half=0;carry={img,half:1,texts:[]};}
+    pages.push(pg);});
+  if(carry)pages.push(carry);
+  return {title:j.title,cover:j.cover,light,pages};}
+function mag3d(j,b){
+  loadMag3d().then(M=>{const host=b.querySelector('.jr-cv');if(host&&b.isConnected)M.shelf(host,magData(j));}).catch(()=>{});}
 /* a mockup keeps its own shape: same height on the shelf, width from the picture */
 function fitMock(b){const im=b.querySelector('.jr-mock img');if(!im)return;const fit=()=>{if(im.naturalWidth&&im.naturalHeight)b.style.setProperty('--ar',(im.naturalWidth/im.naturalHeight).toFixed(4));};if(im.complete)fit();im.addEventListener('load',fit);}
 JOURNALS.forEach((j,i)=>shelf.appendChild(shelfButton(j,i)));

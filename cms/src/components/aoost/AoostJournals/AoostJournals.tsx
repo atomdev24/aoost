@@ -61,6 +61,8 @@ export const AoostJournal = z.object({
   dark: z.boolean().optional(),
   /** How many degrees the book is tilted on the shelf. */
   tilt: z.number().min(-20).max(20).optional(),
+  /** Size on the shelf, in percent of the usual size (a mockup photo with more or less around the book). */
+  size: z.number().min(50).max(150).optional(),
   /** Optional link: the journal's title in the viewer leads there. */
   link: z.string().optional(),
   pages: z.array(AoostJournalPage),
@@ -105,6 +107,10 @@ const MAG_PAPER = "#F4F3EF";
 
 const materialOf = (j: AoostJournal) => (j.material === "kraft" || j.material === "leather" ? j.material : "");
 
+/** The shelf slot: its tilt, its place in the row and, when set, its size (percent). */
+const shelfStyle = (j: AoostJournal, i: number) =>
+  ({ "--r": `${j.tilt ?? 0}deg`, "--i": i, ...(j.size && j.size !== 100 ? { "--sc": j.size / 100 } : {}) }) as CSSProperties;
+
 /** A mockup keeps its own shape: every one is the same height on the shelf, its width follows the picture. */
 const fitMock = (im: HTMLImageElement | null) => {
   if (im?.naturalWidth && im.naturalHeight) (im.closest(".jr") as HTMLElement | null)?.style.setProperty("--ar", (im.naturalWidth / im.naturalHeight).toFixed(4));
@@ -130,7 +136,7 @@ function ShelfBook({ j, i }: { j: AoostJournal; i: number }) {
   );
   if (j.kind === "magazine" && !j.mockup)
     return (
-      <button type="button" className="jr jr-mag" aria-label={`Open magazine: ${j.title}`} style={{ "--r": `${j.tilt ?? 0}deg`, "--i": i } as CSSProperties}>
+      <button type="button" className="jr jr-mag" aria-label={`Open magazine: ${j.title}`} style={shelfStyle(j, i)}>
         <span className="jr-cv jr-magcv" style={j.cover ? ({ "--cbg": `url('${j.cover.replace(/'/g, "%27")}') center/cover no-repeat,${j.coverColor || MAG_PAPER}`, "--tone": "#333", "--band": j.band || "#141516" } as CSSProperties) : undefined}>
           {j.cover ? null : <span className="jr-wip">work in progress</span>}
         </span>
@@ -139,7 +145,7 @@ function ShelfBook({ j, i }: { j: AoostJournal; i: number }) {
     );
   if (j.mockup)
     return (
-      <button type="button" className="jr jr-hasmock" aria-label={`Open ${j.kind === "magazine" ? "magazine" : "journal"}: ${j.title}`} style={{ "--r": `${j.tilt ?? 0}deg`, "--i": i } as CSSProperties}>
+      <button type="button" className="jr jr-hasmock" aria-label={`Open ${j.kind === "magazine" ? "magazine" : "journal"}: ${j.title}`} style={shelfStyle(j, i)}>
         <span className="jr-cv jr-mock">
           <img {...imageSources(j.mockup)} sizes="(max-width: 640px) 60vw, 480px" alt="" draggable={false} ref={fitMock} onLoad={(e) => fitMock(e.currentTarget)} />
         </span>
@@ -154,7 +160,7 @@ function ShelfBook({ j, i }: { j: AoostJournal; i: number }) {
       </button>
     );
   return (
-    <button type="button" className="jr" aria-label={`Open journal: ${j.title}`} style={{ "--r": `${j.tilt ?? 0}deg`, "--i": i } as CSSProperties}>
+    <button type="button" className="jr" aria-label={`Open journal: ${j.title}`} style={shelfStyle(j, i)}>
       {o.ribbon && o.ribbon !== "none" ? <span className="jrib" style={{ "--rib": o.ribbon } as CSSProperties} /> : null}
       <span className={`jr-cv cvx${mat ? ` cv-${mat}${j.cover ? " cv-img" : ""}` : ""}`} style={cover}>
         {mat ? <span className="jmat" /> : null}

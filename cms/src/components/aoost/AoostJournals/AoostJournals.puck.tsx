@@ -36,6 +36,7 @@ export const fields: Fields<AoostJournalsContent> = {
       sticker: mediaField("Sticker on the cover", "image"),
       band: hexField("Elastic band colour"),
       tilt: { type: "number", label: "Tilt on the shelf (degrees)", min: -20, max: 20 },
+      size: { type: "number", label: "Size on the shelf (%, 100 = usual)", min: 50, max: 150 },
       dark: onOff("Dark pages"),
       link: { type: "text", label: "Link (optional)" },
       pages: {
