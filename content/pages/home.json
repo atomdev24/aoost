@@ -125,7 +125,9 @@
                 "image": "/art/storefront.png",
                 "size": {
                   "base": {
-                    "scale": 1
+                    "scale": 1,
+                    "x": 0.1461,
+                    "y": 0.1104
                   },
                   "desktop": {
                     "x": 0.1154,
@@ -149,7 +151,9 @@
                 },
                 "size": {
                   "base": {
-                    "scale": 1
+                    "scale": 1,
+                    "x": 0.1493,
+                    "y": 0.8673
                   },
                   "desktop": {
                     "scale": 0.55,
@@ -162,7 +166,9 @@
                 "image": "/art/flower-skull.png",
                 "size": {
                   "base": {
-                    "scale": 1
+                    "scale": 1,
+                    "x": 0.4879,
+                    "y": 0.4882
                   },
                   "desktop": {
                     "x": 0.5492,
@@ -175,7 +181,9 @@
                 "image": "/art/hear-no-evil-ring.png",
                 "size": {
                   "base": {
-                    "scale": 1
+                    "scale": 1,
+                    "x": 0.7764,
+                    "y": 0.0938
                   },
                   "desktop": {
                     "scale": 0.68,
@@ -265,7 +273,9 @@
                 "image": "/media/2026/story-multi-p3-tumble-1eq2.jpg",
                 "size": {
                   "base": {
-                    "scale": 1
+                    "scale": 1,
+                    "x": 0.8072,
+                    "y": 0.792
                   },
                   "desktop": {
                     "scale": 0.81,
@@ -278,7 +288,9 @@
                 "image": "/media/2026/blobs-1-49dv.png",
                 "size": {
                   "base": {
-                    "scale": 1
+                    "scale": 1,
+                    "x": 0.5799,
+                    "y": 0.7198
                   },
                   "desktop": {
                     "x": 0.4526,
@@ -304,7 +316,9 @@
                 },
                 "size": {
                   "base": {
-                    "scale": 1
+                    "scale": 1,
+                    "x": 0.28,
+                    "y": 0.6622
                   },
                   "desktop": {
                     "x": 0.2982,
@@ -316,7 +330,9 @@
                 "image": "/media/2026/story-full-q1-top-left-r0eo.jpg",
                 "size": {
                   "base": {
-                    "scale": 1
+                    "scale": 1,
+                    "x": 0.331,
+                    "y": 0.3127
                   },
                   "desktop": {
                     "x": 0.4375,
@@ -328,7 +344,9 @@
                 "image": "/media/2026/story-full-q2-top-right-wtll.jpg",
                 "size": {
                   "base": {
-                    "scale": 1
+                    "scale": 1,
+                    "x": 0.6649,
+                    "y": 0.3157
                   },
                   "desktop": {
                     "x": 0.6335,
@@ -354,25 +372,69 @@
                 "x": 4,
                 "y": 36,
                 "width": 210,
-                "rotate": -8
+                "rotate": -8,
+                "size": {
+                  "base": {
+                    "scale": 1,
+                    "x": 0.0521,
+                    "y": 0.2865
+                  },
+                  "desktop": {
+                    "x": null,
+                    "y": null
+                  }
+                }
               },
               {
                 "image": "/media/2026/aoost-skull-resin-transparent-wide-1-bjma.png",
                 "x": 4,
                 "y": 6,
-                "width": 200
+                "width": 200,
+                "size": {
+                  "base": {
+                    "scale": 1,
+                    "x": 0.0576,
+                    "y": 0.06
+                  },
+                  "desktop": {
+                    "x": null,
+                    "y": null
+                  }
+                }
               },
               {
                 "image": "/media/2026/aoost-skull-side-black-transparent-wide-1-p8mv.png",
                 "x": 4,
                 "y": 63,
-                "width": 200
+                "width": 200,
+                "size": {
+                  "base": {
+                    "scale": 1,
+                    "x": 0.0562,
+                    "y": 0.5013
+                  },
+                  "desktop": {
+                    "x": null,
+                    "y": null
+                  }
+                }
               },
               {
                 "image": "/media/2026/aoost-cactus-transparent-wide-1-33uc.png",
                 "x": 8,
                 "y": 100,
-                "width": 243
+                "width": 243,
+                "size": {
+                  "base": {
+                    "scale": 1,
+                    "x": 0.07,
+                    "y": 0.7157
+                  },
+                  "desktop": {
+                    "x": null,
+                    "y": null
+                  }
+                }
               },
               {
                 "image": "/media/2026/aoost-sticky-stack-transparent-wide-1-bd0p.png",
@@ -395,7 +457,7 @@
                   "base": {
                     "scale": 1.9,
                     "x": 1,
-                    "y": 0.5873
+                    "y": 0.6373
                   },
                   "desktop": {
                     "scale": 1,
