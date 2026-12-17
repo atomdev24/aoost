@@ -118,7 +118,8 @@
                     "x": 0.1831,
                     "y": 0.0975
                   }
-                }
+                },
+                "hidden": true
               },
               {
                 "image": "/art/storefront.png",
@@ -127,9 +128,9 @@
                     "scale": 1
                   },
                   "desktop": {
-                    "scale": 0.66,
-                    "x": 0.1605,
-                    "y": 0.4123
+                    "x": 0.2529,
+                    "y": 0.1641,
+                    "scale": 1.06
                   }
                 }
               },
@@ -164,9 +165,9 @@
                     "scale": 1
                   },
                   "desktop": {
-                    "scale": 0.61,
                     "x": 0.8427,
-                    "y": 0.2104
+                    "y": 0.2104,
+                    "scale": 0.96
                   }
                 }
               },
@@ -178,8 +179,8 @@
                   },
                   "desktop": {
                     "scale": 0.68,
-                    "x": 0.2153,
-                    "y": 0.7875
+                    "x": 0.137,
+                    "y": 0.4361
                   }
                 },
                 "sticker": false,
@@ -288,6 +289,21 @@
                   "desktop": {
                     "focalX": 37,
                     "focalY": 45
+                  }
+                }
+              },
+              {
+                "image": "/media/2026/story-full-q1-top-left-r0eo.jpg"
+              },
+              {
+                "image": "/media/2026/story-full-q2-top-right-wtll.jpg",
+                "size": {
+                  "base": {
+                    "scale": 1
+                  },
+                  "desktop": {
+                    "x": 0.7187,
+                    "y": 0.4884
                   }
                 }
               }
