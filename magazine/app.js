@@ -47,7 +47,35 @@ function grain(size, amp, rep) {
   for (let i = 0; i < a.length; i += 4) { const v = 128 + (Math.random() - 0.5) * amp; a[i] = a[i + 1] = a[i + 2] = v; a[i + 3] = 255; }
   g.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); return t;
 }
-let paperBump = null, coverWave = null;
+let paperBump = null, coverWave = null, fibres = null;
+
+/* uncoated paper, as on a printed zine: warm off-white with soft tooth and a few long fibres.
+   Laid over every printed page (multiply), so the ink sits in the paper rather than on glass. */
+function paperFibres() {
+  const S = 512, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+  g.fillStyle = '#fbf8f1'; g.fillRect(0, 0, S, S);
+  const d = g.getImageData(0, 0, S, S), a = d.data;
+  for (let i = 0; i < a.length; i += 4) { const n = (Math.random() - 0.5) * 14; a[i] += n; a[i + 1] += n; a[i + 2] += n * 0.9; }
+  g.putImageData(d, 0, 0);
+  g.filter = 'blur(0.6px)'; g.drawImage(c, 0, 0); g.filter = 'none';     // soften the tooth so it reads as paper, not digital noise
+  g.lineCap = 'round';
+  for (let i = 0; i < 260; i++) {                                         // fibres: short, faint, a little curved
+    const x = Math.random() * S, y = Math.random() * S, l = 6 + Math.random() * 22, t = Math.random() * Math.PI;
+    g.strokeStyle = `rgba(${Math.random() < 0.5 ? '120,105,85' : '255,255,250'},${0.05 + Math.random() * 0.08})`; g.lineWidth = 0.6 + Math.random() * 0.6;
+    g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(t + 0.4) * l * 0.5, y + Math.sin(t + 0.4) * l * 0.5, x + Math.cos(t) * l, y + Math.sin(t) * l); g.stroke();
+  }
+  return c;
+}
+/* ink on uncoated stock: blacks come up a little and go warm, colours lose a touch of punch,
+   and the paper's grain shows through everything */
+function printOnPaper(g, w, h) {
+  if (!fibres) fibres = paperFibres();
+  g.save();
+  g.globalCompositeOperation = 'screen'; g.fillStyle = 'rgb(26,26,25)'; g.fillRect(0, 0, w, h);
+  g.globalCompositeOperation = 'saturation'; g.fillStyle = 'rgba(128,128,128,.14)'; g.fillRect(0, 0, w, h);
+  g.globalCompositeOperation = 'multiply'; g.fillStyle = g.createPattern(fibres, 'repeat'); g.fillRect(0, 0, w, h);
+  g.restore();
+}
 
 /* the cover's gentle waviness: a print on thin card is never perfectly flat, so its gloss bends a little */
 function wave(size) {
@@ -69,9 +97,9 @@ function studio() {
   sc.add(room);
   const box = (w, h, x, y, z, c, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); sc.add(m); };
   // a big soft panel overhead whose edge falls across the cover, so the gloss shows as a broad sheen
-  const top = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 4), new THREE.MeshBasicMaterial({ color: new THREE.Color('#fff4e8').multiplyScalar(2.4), side: THREE.DoubleSide }));
+  const top = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 4), new THREE.MeshBasicMaterial({ color: new THREE.Color('#fbf8f4').multiplyScalar(2.4), side: THREE.DoubleSide }));
   top.rotation.x = Math.PI / 2; top.rotation.z = 0.5; top.position.set(-1.55, 4.6, -0.9); sc.add(top);
-  box(3.2, 2.2, -2.6, 3.2, -2.2, '#fff3e4', 3);     // the window
+  box(3.2, 2.2, -2.6, 3.2, -2.2, '#fbf8f4', 3);     // the window
   box(4, 0.6, 2.8, 2.4, 2.4, '#dfe8ff', 0.6);       // a faint cool bounce
   return sc;
 }
@@ -119,14 +147,14 @@ function makeScene(renderer, mag, { transparent }) {
   // light: the window sun from the upper left (as on the wall), a cool room fill
   const SUN = new THREE.Vector3(-0.58, 0.62, -0.52).normalize();
   if (transparent) {
-    const key = new THREE.DirectionalLight('#fff6ec', 1.25);
+    const key = new THREE.DirectionalLight('#fffaf5', 1.25);
     key.position.set(-0.5, 1.6, -0.6); key.castShadow = true;
     key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 8; key.shadow.blurSamples = 16;
     key.shadow.bias = -0.0004; key.shadow.normalBias = 0.004;
     Object.assign(key.shadow.camera, { left: -0.3, right: 0.3, top: 0.3, bottom: -0.3, near: 0.5, far: 3 });
     scene.add(key);
   }
-  const win = new THREE.SpotLight('#ffe3c8', transparent ? 3.2 : 8, 0, THREE.MathUtils.degToRad(transparent ? 4.2 : 6), 0.05, 0);
+  const win = new THREE.SpotLight(transparent ? '#fff3e8' : '#ffe3c8', transparent ? 3.2 : 8, 0, THREE.MathUtils.degToRad(transparent ? 4.2 : 6), 0.05, 0);
   win.position.copy(SUN).multiplyScalar(3); win.castShadow = true;
   win.shadow.mapSize.set(SMALL ? 1024 : 2048, SMALL ? 1024 : 2048);
   win.shadow.bias = -0.0006; win.shadow.normalBias = 0.01; win.shadow.radius = 3;
@@ -151,12 +179,13 @@ function makeScene(renderer, mag, { transparent }) {
       g.fillStyle = t.color || '#8E8F91'; g.font = `${Math.round(PX * (t.size || 0.024) * 0.72)}px "JetBrains Mono", ui-monospace, monospace`;
       g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText(t.text, t.x * PX, t.y * PY);
     }
+    printOnPaper(g, PX, PY);
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = aniso;
     if (mirror) { tex.wrapS = THREE.RepeatWrapping; tex.repeat.x = -1; tex.offset.x = 1; }   // a left-hand page reads from the spine out
     return tex;
   }
   const material = (p, map, side) => new THREE.MeshPhysicalMaterial(Object.assign(p.gloss
-    ? { map, roughness: 0.55, metalness: 0, specularIntensity: 0.35, clearcoat: 1, clearcoatRoughness: 0.09, clearcoatNormalMap: null, bumpMap: coverWave, bumpScale: 0.6 }
+    ? { map, roughness: 0.9, specularIntensity: 0.3, sheen: 0.2, sheenRoughness: 0.9, sheenColor: new THREE.Color('#ffffff'), bumpMap: paperBump, bumpScale: 0.18 }
     : { map, roughness: 0.82, sheen: 0.25, sheenRoughness: 0.8, sheenColor: new THREE.Color('#ffffff'), bumpMap: paperBump, bumpScale: 0.35 }, { side }));
 
   function leafGeometry() {
@@ -187,6 +216,12 @@ function makeScene(renderer, mag, { transparent }) {
     const t = (N - 1) * LEAF_T, edge = new THREE.MeshStandardMaterial({ color: '#efebe2', roughness: 0.9 });
     const block = new THREE.Mesh(new THREE.BoxGeometry(W - 0.0008, t, H - 0.0012), edge);
     block.position.set(W / 2 - 0.0002, t / 2, 0); block.castShadow = block.receiveShadow = true; book.add(block);
+    // two staples through the spine, as on a saddle-stitched zine
+    const steel = new THREE.MeshStandardMaterial({ color: '#b9bcc0', metalness: 1, roughness: 0.35 });
+    for (const z of [-H * 0.3, H * 0.3]) {
+      const st = new THREE.Mesh(new THREE.BoxGeometry(0.0012, 0.0005, 0.013), steel);
+      st.position.set(0.0035, t + 0.0007, z); st.castShadow = true; book.add(st);
+    }
   }
 
   /* a = 0 lies on the right, 1 on the left. In between it lifts and its free edge lags, so the sheet
