@@ -1,6 +1,7 @@
 import { CLIENT_TTL, oauthIdentity, oauthRoute, resourceMetadataUrl } from "./oauth";
 import { expiredResponse } from "./expiry";
 import { authenticate, login, logout } from "./auth";
+import { blocked, note, TOO_MANY } from "./guard";
 import { editorApi, historyPage, livePage, preview, roleOf, staging } from "./api";
 import { demoEnv, demoStub, draftStub, type Env } from "./env";
 import { pickRoom } from "./demo-room";
@@ -11,13 +12,14 @@ import { healthTick } from "./health";
 import { eventTick } from "./events";
 import { sendWeeklyReport } from "./report";
 import { translationTick } from "./translation-watch";
-import { error, html, json, somethingWrong } from "./http";
+import { error, html, json, secure, somethingWrong } from "./http";
 import { loginPage } from "./login-page";
 import { mcp } from "./mcp";
 import { serveMedia } from "./media";
 import { capeDay, hitKey, scanKey } from "../model/counts";
 import { demoCard } from "./cards";
 import { snapshotResponse } from "./snapshots";
+import { signaturePublic } from "./signature";
 
 export { DraftStore } from "./draft-store";
 export { DemoStore } from "./demo-store";
@@ -35,7 +37,7 @@ export default {
     // Frozen pages for the Page snapshot block are served so they can never run code (snapshots.ts).
     if (new URL(request.url).pathname.startsWith("/snapshots/")) return snapshotResponse(await env.ASSETS.fetch(request));
     // Public pages and files go straight to the static site (no sign-in work on every visit).
-    if (!/^\/(admin|api|mcp|media|preview|staging|demo|hit|_published\.json|_links\.json|_cards\.json|_expires\.json|\.well-known|oauth)(\/|$)/.test(new URL(request.url).pathname)) {
+    if (!/^\/(admin|api|mcp|media|preview|staging|demo|hit|_published\.json|_links\.json|_cards\.json|_signature\.json|sig|_expires\.json|\.well-known|oauth)(\/|$)/.test(new URL(request.url).pathname)) {
       // A page opened from a printed QR code or an NFC tag (?src=qr / nfc): counted for the weekly report.
       const u = new URL(request.url);
       const scan = request.method === "GET" ? scanKey(u.pathname, u.searchParams.get("src")) : null;
@@ -45,13 +47,13 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
     try {
-      return await route(request, env, url, path);
+      return secure(await route(request, env, url, path), url);
     } catch (e) {
       // The details go to the Worker's log only: an error's own text can name files, keys or
       // internals. The reference ties what the person sees to the log line.
       const ref = crypto.randomUUID().slice(0, 8);
       console.error(`[${ref}]`, e);
-      return path.startsWith("/api/") || path.startsWith("/mcp") ? error(500, somethingWrong(ref), { ref }) : new Response(somethingWrong(ref), { status: 500 });
+      return secure(path.startsWith("/api/") || path.startsWith("/mcp") ? error(500, somethingWrong(ref), { ref }) : new Response(somethingWrong(ref), { status: 500 }), url);
     }
   },
   // At 03:00 in Cape Town the demo editor goes back to its sample site: every night, on Mondays or
@@ -75,6 +77,13 @@ export default {
   },
 } satisfies ExportedHandler<Env>;
 
+/** The same request minus its bearer token, for checking the sign-in cookie alone. */
+function withoutBearer(request: Request): Request {
+  const headers = new Headers(request.headers);
+  headers.delete("Authorization");
+  return new Request(request.url, { headers });
+}
+
 const PWA_FILES = /^\/admin\/(manifest\.webmanifest|sw\.js|app-icon-\d+\.png)$/;
 
 async function route(request: Request, env: Env, url: URL, path: string): Promise<Response> {
@@ -88,7 +97,9 @@ async function route(request: Request, env: Env, url: URL, path: string): Promis
   }
   if (path === "/api/login" && request.method === "POST") return login(request, env);
   if (path === "/api/logout" && request.method === "POST") return logout(request, env);
-  if (path === "/_published.json" || path === "/_links.json" || path === "/_cards.json" || path === "/_expires.json") return new Response("Not found", { status: 404 });
+  if (path === "/_published.json" || path === "/_links.json" || path === "/_cards.json" || path === "/_signature.json" || path === "/_expires.json") return new Response("Not found", { status: 404 });
+  // The email signature banner: two fixed addresses every signature points at (worker/signature.ts).
+  if (path === "/sig" || path.startsWith("/sig/")) return (await signaturePublic(env, path)) ?? new Response("Not found", { status: 404 });
 
   if (path.startsWith("/media/")) return serveMedia(request, env, url);
   // A staging share link: public on purpose (like a Framer staging link); the long random token is the key.
@@ -101,7 +112,17 @@ async function route(request: Request, env: Env, url: URL, path: string): Promis
   const oauth = await oauthRoute(request, env, url);
   if (oauth) return oauth;
 
-  const who = await authenticate(request, env);
+  // A bearer token may be a password guess: wrong ones are counted per network address, and past
+  // the limit the password isn't checked at all. Sign-in cookies and the connector's own tokens
+  // (long random keys, not guessable) keep working, so a block can't lock out real editing.
+  const bearer = /^Bearer\s+\S/i.test(request.headers.get("Authorization") ?? "");
+  const tooMany = bearer && (await blocked(request, env));
+  const who = await authenticate(tooMany ? withoutBearer(request) : request, env);
+  if (bearer && !who && !/^\/mcp\/?$/.test(path)) {
+    // (/mcp checks the connector's tokens first, below)
+    if (tooMany) return error(429, TOO_MANY);
+    await note(request, env);
+  }
 
   if (path === "/api/session") return json({ ok: !!who, authMode: env.AUTH_MODE, passwordSet: env.AUTH_MODE === "access" || !!env.EDITOR_PASSWORD });
 
@@ -116,6 +137,8 @@ async function route(request: Request, env: Env, url: URL, path: string): Promis
   if (path === "/mcp" || path === "/mcp/") {
     if (linksOnly) return error(403, "This sign-in can only change the link-in-bio page.");
     const agent = who ?? (await oauthIdentity(request, env));
+    if (!agent && tooMany) return error(429, TOO_MANY);
+    if (!agent && bearer) await note(request, env);
     if (!agent)
       return new Response(JSON.stringify({ jsonrpc: "2.0", id: null, error: { code: -32001, message: "Unauthorized. Connect through OAuth, or send the editor password as a bearer token." } }), {
         status: 401,

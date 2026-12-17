@@ -100,7 +100,7 @@ export const HubSpotForm = defineComponent<HubSpotFormContent>({
       );
     }
     const target = `hsf-${node.id}`;
-    const create = `(function(){function go(){window.hbspt.forms.create(${JSON.stringify({ region: content.region, portalId: content.portalId, formId: content.formId, target: `#${target}` })})}if(window.hbspt)return go();var s=document.querySelector('script[data-hsforms]');if(!s){s=document.createElement('script');s.src='https://js.hsforms.net/forms/embed/v2.js';s.async=true;s.setAttribute('data-hsforms','');document.head.appendChild(s)}s.addEventListener('load',go)})();`;
+    const create = `(function(){function go(){window.hbspt.forms.create(${JSON.stringify({ region: content.region, portalId: content.portalId, formId: content.formId, target: `#${target}` }).replace(/</g, "\\u003c")})}if(window.hbspt)return go();var s=document.querySelector('script[data-hsforms]');if(!s){s=document.createElement('script');s.src='https://js.hsforms.net/forms/embed/v2.js';s.async=true;s.setAttribute('data-hsforms','');document.head.appendChild(s)}s.addEventListener('load',go)})();`;
     return (
       <div className="hsf">
         {heading}

@@ -46,8 +46,8 @@ export type DocApi<D> = {
   buildState: (sha: string) => Promise<{ state: "queued" | "running" | "success" | "failure" | "unknown" }>;
 };
 
-/** The editor API's routes for one kind of separate document: /links or /cards. */
-export function docApi<D>(kind: "links" | "cards"): DocApi<D> {
+/** The editor API's routes for one kind of separate document: /links, /cards or /signature. */
+export function docApi<D>(kind: "links" | "cards" | "signature"): DocApi<D> {
   return {
     get: () => call<DocState<D>>(`/${kind}`),
     put: (doc, version) => call<{ version: number; unpublished: boolean }>(`/${kind}`, { method: "PUT", body: JSON.stringify({ doc, version }) }),

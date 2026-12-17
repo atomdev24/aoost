@@ -17,8 +17,8 @@ import { appendProblems, cleanProblems, type StoredProblem } from "../model/prob
 /** base: the live copy the draft was saved against (left out by drafts saved before it was kept). */
 export type LinksDraft = { text: string; version: number; by: string; at: number; base?: string | null };
 /** What was last published from here, until the deploy catches up: the text, the live text it replaced, when, who and the commit. */
-/** The documents published on their own: link in bio and staff cards. */
-export type SeparateKind = "links" | "cards";
+/** The documents published on their own: link in bio, staff cards and the signature banner. */
+export type SeparateKind = "links" | "cards" | "signature";
 export type LinksPub = { text: string; base: string | null; at: number; by: string; commit: string | null };
 
 const same = (a: ContentFiles, b: ContentFiles) => {
