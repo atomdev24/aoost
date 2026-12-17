@@ -32,24 +32,6 @@
             "timeZone": "Africa/Johannesburg",
             "reel": [
               {
-                "src": "/media/2026/blobs-1-5b6v.png",
-                "alt": "",
-                "frame": {
-                  "base": {
-                    "fit": "fill",
-                    "focalX": 50,
-                    "focalY": 50,
-                    "zoom": 1,
-                    "panX": 0,
-                    "panY": 0
-                  },
-                  "desktop": {
-                    "focalX": 46,
-                    "focalY": 48
-                  }
-                }
-              },
-              {
                 "src": "/media/2026/aoost-hero-skull-scuffed-chrome-2400x1000-57ui.png",
                 "alt": "",
                 "date": "22.11.26"
