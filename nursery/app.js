@@ -15,7 +15,9 @@ const panel = document.getElementById('panel');
 const loading = document.getElementById('loading');
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio, 1.5), 3));
+// Phones: the still render covers the resting view, so the live 3D only needs to be sharp enough to hold.
+const SMALL = matchMedia('(max-width: 700px)').matches;
+renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio, 1.5), SMALL ? 1.75 : 2.5));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NeutralToneMapping;
 renderer.shadowMap.enabled = true;
@@ -47,11 +49,12 @@ const brackets = new THREE.Group();
 // At rest the page shows a Cycles render with the plants in it (real contact shadows and bounce
 // light). As soon as anyone hovers or opens a plant, it cross-fades to the live 3D plants.
 const rest = document.createElement('div'); rest.id = 'rest'; stage.prepend(rest);
-let restA = 0, restReady = false, touched = false;   // until someone touches a plant, the rest render shows at once
+let restA = 0, restReady = false, touched = false;
+let restDone; const whenRest = new Promise((r) => (restDone = r)); setTimeout(() => restDone(), 4000);   // until someone touches a plant, the rest render shows at once
 function setPlate() {
   stage.style.backgroundImage = `url(plate_${shelfKind}_${plateKey}.jpg)`;
   const src = `plate_${shelfKind}_${plateKey}_rest.jpg`; restReady = false;
-  const im = new Image(); im.onload = () => { rest.style.backgroundImage = `url(${src})`; restReady = true; }; im.src = src;
+  const im = new Image(); im.onload = () => { rest.style.backgroundImage = `url(${src})`; restReady = true; loading.hidden = true; restDone(); }; im.src = src;
 }
 for (const b of document.querySelectorAll('[data-shelf]')) b.addEventListener('click', () => {
   shelfKind = b.dataset.shelf; setPlate();
@@ -63,7 +66,7 @@ const SUN = new THREE.Vector3(-0.55, 0.52, 0.65).normalize();
 const AIM = new THREE.Vector3(0, 0.15, -0.12);
 const sun = new THREE.DirectionalLight('#ffffff', 0.01);   // only casts the plants' shadows
 sun.position.copy(AIM).addScaledVector(SUN, 3); sun.target.position.copy(AIM);
-sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+sun.castShadow = true; sun.shadow.mapSize.set(SMALL ? 1024 : 2048, SMALL ? 1024 : 2048);
 Object.assign(sun.shadow.camera, { left: -1.2, right: 1.2, top: 1, bottom: -0.6, near: 0.5, far: 6 });
 sun.shadow.radius = 5; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.01;
 scene.add(sun, sun.target);
@@ -108,7 +111,9 @@ PLANTS.forEach((p, i) => {
   it.blob = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.17), new THREE.MeshBasicMaterial({ color: '#0d0e12', alphaMap: blobTex, transparent: true, opacity: 0.75, depthWrite: false }));
   it.blob.rotation.x = -Math.PI / 2; it.blob.position.set(home.x, 0.0015, home.z); scene.add(it.blob);
   items.push(it);
-  loader.load(typeof SITE !== 'undefined' || location.hostname === 'localhost' ? p.local : p.file, (g) => {
+  // phones get lighter models (2K textures); start loading only after the still render is up
+  const url = (typeof SITE !== 'undefined' || location.hostname === 'localhost') ? (SMALL ? p.local.replace('.glb', '-m.glb') : p.local) : p.file;
+  whenRest.then(() => loader.load(url, (g) => {
     const m = g.scene;
     const box = new THREE.Box3().setFromObject(m);
     const c = box.getCenter(new THREE.Vector3());
@@ -118,7 +123,7 @@ PLANTS.forEach((p, i) => {
     it.height = box.max.y - box.min.y;
     spinner.add(m); it.ready = true;
     if (items.every((x) => x.ready)) loading.hidden = true;
-  });
+  }));
   const lab = document.createElement('button');
   lab.className = 'label';
   lab.type = 'button';
@@ -192,6 +197,7 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape' && active) close(); 
 document.getElementById('close').addEventListener('click', () => close());
 
 function open(it) {
+  if (!it.ready) return;      // its 3D model is still loading
   active = it; it.vyaw = 0;
   veil.visible = true;
   panel.querySelector('.no').textContent = it.p.no;
@@ -213,6 +219,8 @@ function close() {
 // animate
 const clock = new THREE.Clock();
 const tmp = new THREE.Vector3(); const front = new THREE.Vector3();
+let onScreen = true;
+new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }).observe(stage);
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.05);
   const k = reduce.matches ? 1 : 1 - Math.exp(-dt * 9);
@@ -244,16 +252,20 @@ function frame() {
     it.label.style.transform = `translate(${(tmp.x * 0.5 + 0.5) * W}px, ${(-tmp.y * 0.5 + 0.5) * H + 14}px) translateX(-50%)`;
     it.label.classList.toggle('on', hovered);
   }
-  const calm = restReady && items.every((x) => x.ready) && !active && !hover && !hoverLabel && items.every((x) =>
+  const allReady = items.every((x) => x.ready);
+  // until both models are in, the still render stays up (and taps wait)
+  const calm = restReady && (!allReady || (!active && !hover && !hoverLabel && items.every((x) =>
     x.lift < 0.002 && x.holder.position.distanceTo(x.home) < 0.002 && x.holder.scale.x < 1.002 &&
-    Math.abs(Math.atan2(Math.sin(x.rest - x.yaw), Math.cos(x.rest - x.yaw))) < 0.02);
-  if (active || hover || hoverLabel) touched = true;
+    Math.abs(Math.atan2(Math.sin(x.rest - x.yaw), Math.cos(x.rest - x.yaw))) < 0.02)));
+  if (allReady && (active || hover || hoverLabel)) touched = true;
   restA = calm && !touched ? 1 : restA + ((calm ? 1 : 0) - restA) * (reduce.matches ? 1 : 1 - Math.exp(-dt * (calm ? 4 : 14)));
   rest.style.opacity = restA.toFixed(3);
   renderer.domElement.style.opacity = (1 - restA).toFixed(3);
   const vo = active ? 0.9 : 0;
   veil.material.opacity += (vo - veil.material.opacity) * k;
   if (!active && veil.material.opacity < 0.01) veil.visible = false;
+  // Nothing to draw while the still render covers everything, or when the shelf is off screen.
+  if ((restA > 0.999 && calm) || !onScreen || document.hidden) { requestAnimationFrame(frame); return; }
   renderer.clear();
   renderer.render(scene, camera);
   const top = active || (veil.visible ? items.find((x) => x.holder.scale.x > 1.01) : null);
