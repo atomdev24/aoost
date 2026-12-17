@@ -101,16 +101,6 @@
     padding: 0 6px;
     font-size: 12px;
   }
-  /* Short labels so all four sizes fit: Wide, Desk, Tab, Mob. */
-  .ed-tool-bp[data-short]::before {
-    content: attr(data-short);
-  }
-  .ed-tool-bp[data-short] {
-    font-size: 0;
-  }
-  .ed-tool-bp[data-short]::before {
-    font-size: 12px;
-  }
   .ed-btn {
     min-height: 40px;
   }
@@ -510,3 +500,15 @@
   cursor: pointer;
 }
 .ed-draw-tile:active { background: var(--ed-raised-2); }
+
+/* Short labels so all four sizes fit: Wide, Desk, Tab, Mob. Phones, tablets and narrower desktop
+   windows (below 1280px the long names don't fit beside Publish; see workspace.css). */
+@media (max-width: 1279px) {
+  .ed-tool-bp[data-short] {
+    font-size: 0;
+  }
+  .ed-tool-bp[data-short]::before {
+    content: attr(data-short);
+    font-size: 12px;
+  }
+}

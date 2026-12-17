@@ -12,6 +12,7 @@ import { renderLinksPage } from "../src/render/links-page";
 import { LINKS_FILE, LINKS_PATH, validateLinks } from "../src/model/links";
 import { buildCards } from "../src/render/card-page";
 import { CARDS_FILE, validateCards } from "../src/model/cards";
+import { SIGNATURE_FILE, validateSignature } from "../src/model/signature";
 import { STATIC_WIDTHS, staticVariant } from "../src/render/media";
 import { siteToFiles } from "../src/schema";
 import { loadSite } from "../src/schema/load-node";
@@ -62,6 +63,15 @@ if (existsSync(cardsFile)) {
     mkdirSync(dirname(resolve(dist, out)), { recursive: true });
     writeFileSync(resolve(dist, out), body);
   }
+}
+
+// The email signature banner: no page, only the live file the Worker reads for /sig/banner and /sig/link (EDITOR-SIGNATURE-BANNER.md).
+const signatureFile = resolve(repo, SIGNATURE_FILE);
+if (existsSync(signatureFile)) {
+  const text = readFileSync(signatureFile, "utf8");
+  const parsed = validateSignature(JSON.parse(text));
+  if (!parsed.ok) throw new Error(`${SIGNATURE_FILE} is invalid: ${JSON.stringify(parsed.issues)}`);
+  writeFileSync(resolve(dist, "_signature.json"), text);
 }
 
 // The published content, for the draft store to start from and compare against (not publicly served).
