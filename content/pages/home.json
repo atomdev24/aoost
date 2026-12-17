@@ -35,6 +35,10 @@
                 "src": "/media/2026/aoost-hero-skull-scuffed-chrome-2400x1000-57ui.png",
                 "alt": "",
                 "date": "22.11.26"
+              },
+              {
+                "src": "",
+                "alt": ""
               }
             ],
             "reelSeconds": 3,
@@ -152,8 +156,8 @@
                 "size": {
                   "base": {
                     "scale": 1,
-                    "x": 0.1493,
-                    "y": 0.8673
+                    "x": 0.1511,
+                    "y": 0.6576
                   },
                   "desktop": {
                     "scale": 0.55,
@@ -167,8 +171,8 @@
                 "size": {
                   "base": {
                     "scale": 1,
-                    "x": 0.4879,
-                    "y": 0.4882
+                    "x": 0.4575,
+                    "y": 0.4642
                   },
                   "desktop": {
                     "x": 0.5492,
@@ -274,8 +278,8 @@
                 "size": {
                   "base": {
                     "scale": 1,
-                    "x": 0.8072,
-                    "y": 0.792
+                    "x": 0.8401,
+                    "y": 0.6104
                   },
                   "desktop": {
                     "scale": 0.81,
@@ -289,8 +293,8 @@
                 "size": {
                   "base": {
                     "scale": 1,
-                    "x": 0.5799,
-                    "y": 0.7198
+                    "x": 0.6565,
+                    "y": 0.5736
                   },
                   "desktop": {
                     "x": 0.4526,
@@ -317,8 +321,8 @@
                 "size": {
                   "base": {
                     "scale": 1,
-                    "x": 0.28,
-                    "y": 0.6622
+                    "x": 0.1957,
+                    "y": 0.4867
                   },
                   "desktop": {
                     "x": 0.2982,
@@ -351,6 +355,20 @@
                   "desktop": {
                     "x": 0.6335,
                     "y": 0.2474
+                  }
+                }
+              },
+              {
+                "image": "/media/2026/untitled-8r73.png",
+                "size": {
+                  "base": {
+                    "scale": 1,
+                    "x": 0.4634,
+                    "y": 0.7027
+                  },
+                  "desktop": {
+                    "x": null,
+                    "y": null
                   }
                 }
               }
@@ -455,9 +473,7 @@
                 "width": 332,
                 "size": {
                   "base": {
-                    "scale": 1.9,
-                    "x": 1,
-                    "y": 0.6373
+                    "scale": 1.9
                   },
                   "desktop": {
                     "scale": 1,
@@ -504,9 +520,6 @@
                 "band": "#141516",
                 "tilt": -5,
                 "pages": [
-                  {
-                    "image": "/media/2026/story-multi-p3-tumble-1eq2.jpg"
-                  },
                   {
                     "id": "194db5e7-f4cc-474c-b8f9-048c2c703197",
                     "paper": "black",
@@ -623,20 +636,20 @@
                   },
                   {
                     "id": "mag-p4",
-                    "image": "/art/mag/window-spread.webp",
+                    "image": "/media/2026/blobs-1-5b6v.png",
                     "spread": true
                   },
                   {
                     "paper": "blank"
                   },
                   {
+                    "image": "/media/2026/branches-8-omvn.png"
+                  },
+                  {
                     "image": "/art/mag/skulls-page.webp"
                   },
                   {
                     "image": "/art/mag/grill.webp"
-                  },
-                  {
-                    "image": "/art/mag/p-paper.webp"
                   }
                 ],
                 "cover": "/media/2026/aoost-hero-skull-scuffed-chrome-2400x1000-57ui.png",
