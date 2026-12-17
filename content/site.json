@@ -158,6 +158,17 @@
         },
         "showOn": "both",
         "hover": "tint"
+      },
+      {
+        "id": "nav_nursery01",
+        "type": "external",
+        "label": "Nursery",
+        "target": {
+          "kind": "url",
+          "url": "/nursery/"
+        },
+        "showOn": "both",
+        "hover": "tint"
       }
     ]
   },
