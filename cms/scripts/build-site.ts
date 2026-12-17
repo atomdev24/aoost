@@ -16,8 +16,7 @@ import { SIGNATURE_FILE, validateSignature } from "../src/model/signature";
 import { SHAPES_FILE, validateShapes } from "../src/model/shapes";
 import { POSES_FILE, validatePoses } from "../src/model/poses";
 import { STATIC_WIDTHS, staticVariant } from "../src/render/media";
-import { siteToFiles } from "../src/schema";
-import { loadSite } from "../src/schema/load-node";
+import { loadSite, readContentFiles } from "../src/schema/load-node";
 import * as pagefind from "pagefind";
 
 const cms = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -95,7 +94,9 @@ if (existsSync(posesFile)) {
 }
 
 // The published content, for the draft store to start from and compare against (not publicly served).
-writeFileSync(resolve(dist, "_published.json"), JSON.stringify(siteToFiles(site)));
+// The files exactly as they are in git, not re-serialized: publishing checks the draft's base against
+// the branch byte for byte, so a file written by hand (in a PR) must not look like newer content.
+writeFileSync(resolve(dist, "_published.json"), JSON.stringify(readContentFiles(repo)));
 
 cpSync(resolve(cms, "static"), dist, { recursive: true });
 if (existsSync(resolve(repo, "art"))) {
