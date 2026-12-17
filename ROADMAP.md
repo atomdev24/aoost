@@ -87,6 +87,11 @@ name, alive), hover lifts a plant, click brings it forward to turn. Source and B
 `aoostDiag` in the editor, `npm run compare` (editor frames next to the site, with differences),
 ⋯ → Save a diagnostic report, frame problems in "Report a problem", `PW_CHROME` in the Playwright
 config. Brief: `EDITOR-DIAGNOSTICS.md`.
+## Done (15 Dec 2026): signature banner
+- `/sig/banner` and `/sig/link`: the picture and link under everyone's email signature, chosen in
+  the CMS (⌘K "Signature banner" or /admin/signature). The Gemini gem still makes the signatures
+  and points at these two addresses. Default banner plus dated banners for events. See
+  EDITOR-SIGNATURE-BANNER.md.
 
 ## Done (15 Dec 2026): staff cards
 - `/card/<name>`: a digital business card per person with Save contact (with photo), call,
