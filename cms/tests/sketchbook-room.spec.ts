@@ -92,6 +92,8 @@ test.describe("sketchbook: spread in the dark room", () => {
     const shown = (homeBlock("AoostJournals").journals as { hidden?: boolean; kind?: string }[]).filter((j) => !j.hidden);
     const k = shown.findIndex((j) => j.kind === "magazine");
     test.skip(k < 0, "no magazine on the published shelf");
+    // the flat room is what opens without the 3D magazine (no WebGL, or its file didn't load)
+    await page.route("**/magazine/mag3d.js", (r) => r.abort());
     for (const [width, height, n] of [[1440, 900, 2], [390, 844, 1]] as const) {
       await page.setViewportSize({ width, height });
       const room = await openBook(page, k + 1);
@@ -119,6 +121,32 @@ test.describe("sketchbook: spread in the dark room", () => {
       await page.screenshot({ path: resolve(shots, `magazine-${width}.png`) });
       await page.keyboard.press("Escape");
       await expect(page.locator(".jv")).toHaveCount(0, { timeout: 4000 });
+    }
+  });
+  test("the magazine in 3D: drawn into its shelf slot, opens over the page, turns and closes", async ({ page }) => {
+    const shown = (homeBlock("AoostJournals").journals as { hidden?: boolean; kind?: string; cover?: string }[]).filter((j) => !j.hidden);
+    const k = shown.findIndex((j) => j.kind === "magazine" && j.cover);
+    test.skip(k < 0, "no magazine with a cover on the published shelf");
+    for (const [width, height] of [[1440, 900], [390, 844]] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto("/");
+      const slot = page.locator(".jr-shelf > .jr").nth(k);
+      await slot.scrollIntoViewIfNeeded();
+      const cv = slot.locator("canvas.mag3d-shelf");
+      const has3d = await page.evaluate(() => !!document.createElement("canvas").getContext("webgl2"));
+      test.skip(!has3d, "no WebGL in this browser");
+      await expect(cv).toHaveClass(/is-on/, { timeout: 15000 });
+      await slot.click();
+      const dlg = page.locator(".mag3d[role=dialog]");
+      await expect(dlg).toHaveAttribute("aria-label", /^Magazine: /);
+      await expect(dlg.locator(".mag3d-ct")).toHaveText("cover");
+      await page.keyboard.press("ArrowRight");
+      await expect(dlg.locator(".mag3d-ct")).toHaveText("p. 1");
+      await dlg.locator(".mag3d-nx").click();
+      await expect(dlg.locator(".mag3d-ct")).toHaveText("p. 2–3");
+      await page.keyboard.press("Escape");
+      await expect(dlg).toHaveCount(0, { timeout: 4000 });
+      await expect(page.locator(".jv")).toHaveCount(0);
     }
   });
 });
