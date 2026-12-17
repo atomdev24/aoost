@@ -545,7 +545,8 @@
                     "image": "/art/mag/p-paper.webp"
                   }
                 ],
-                "cover": "/art/mag/cover.webp"
+                "cover": "/art/mag/cover.webp",
+                "mockup": "/art/mag/magazine-mockup.webp"
               },
               {
                 "title": "sketchbook 3",

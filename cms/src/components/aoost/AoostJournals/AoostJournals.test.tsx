@@ -116,3 +116,12 @@ describe("AoostJournals magazine", () => {
     expect(ok("zine")).toBe(false);
   });
 });
+
+describe("AoostJournals magazine mockup", () => {
+  it("a magazine with a mockup photo stands on the shelf like the sketchbook photos", () => {
+    const html = renderNode("AoostJournals", { ...d, journals: [{ title: "magazine", kind: "magazine", cover: "/art/mag/cover.webp", mockup: "/art/mag/magazine-mockup.webp", pages: [] }] });
+    expect(html).toContain('class="jr jr-hasmock" aria-label="Open magazine: magazine"');
+    expect(html).toMatch(/src="\/art\/mag\/magazine-mockup[^"]*\.webp"/);
+    expect(html).not.toContain("jr-magcv");
+  });
+});

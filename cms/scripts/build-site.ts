@@ -71,7 +71,8 @@ cpSync(resolve(cms, "static"), dist, { recursive: true });
 if (existsSync(resolve(repo, "art"))) {
   cpSync(resolve(repo, "art"), resolve(dist, "art"), { recursive: true });
   // The repo's own artwork gets resized WebP copies (never enlarged), like uploads do in the editor.
-  for (const file of readdirSync(resolve(repo, "art")).filter((f) => /\.(jpe?g|png|webp|avif)$/i.test(f))) {
+  // Folders too (art/mag/…): imageSources gives every /art/ picture a srcset.
+  for (const file of readdirSync(resolve(repo, "art"), { recursive: true, encoding: "utf8" }).filter((f) => /\.(jpe?g|png|webp|avif)$/i.test(f) && !/\.\d+\.webp$/i.test(f))) {
     for (const width of STATIC_WIDTHS) {
       await sharp(resolve(repo, "art", file)).resize({ width, withoutEnlargement: true }).webp({ quality: 80 }).toFile(resolve(dist, "art", staticVariant(file, width)));
     }

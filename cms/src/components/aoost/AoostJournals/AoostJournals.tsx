@@ -128,7 +128,7 @@ function ShelfBook({ j, i }: { j: AoostJournal; i: number }) {
       </span>
     </>
   );
-  if (j.kind === "magazine")
+  if (j.kind === "magazine" && !j.mockup)
     return (
       <button type="button" className="jr jr-mag" aria-label={`Open magazine: ${j.title}`} style={{ "--r": `${j.tilt ?? 0}deg`, "--i": i } as CSSProperties}>
         <span className="jr-cv jr-magcv" style={j.cover ? ({ "--cbg": `url('${j.cover.replace(/'/g, "%27")}') center/cover no-repeat,${j.coverColor || MAG_PAPER}`, "--tone": "#333", "--band": j.band || "#141516" } as CSSProperties) : undefined}>
@@ -139,7 +139,7 @@ function ShelfBook({ j, i }: { j: AoostJournal; i: number }) {
     );
   if (j.mockup)
     return (
-      <button type="button" className="jr jr-hasmock" aria-label={`Open journal: ${j.title}`} style={{ "--r": `${j.tilt ?? 0}deg`, "--i": i } as CSSProperties}>
+      <button type="button" className="jr jr-hasmock" aria-label={`Open ${j.kind === "magazine" ? "magazine" : "journal"}: ${j.title}`} style={{ "--r": `${j.tilt ?? 0}deg`, "--i": i } as CSSProperties}>
         <span className="jr-cv jr-mock">
           <img {...imageSources(j.mockup)} sizes="(max-width: 640px) 60vw, 480px" alt="" draggable={false} ref={fitMock} onLoad={(e) => fitMock(e.currentTarget)} />
         </span>
