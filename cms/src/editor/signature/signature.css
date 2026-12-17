@@ -1,0 +1,133 @@
+/* The signature banner (EDITOR-SIGNATURE-BANNER.md): what it adds to the link-in-bio editor's styles. */
+.sg-body {
+  grid-template-columns: minmax(0, 720px);
+  justify-content: center;
+}
+.sg-sample {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border-radius: var(--ed-r-row);
+  background: var(--ed-input);
+  color: var(--ed-text);
+  font: 13px/1.4 Arial, sans-serif;
+}
+.sg-sample-sig {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sg-sample-photo {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--ed-line-strong);
+}
+.sg-sample-lines {
+  display: flex;
+  flex-direction: column;
+}
+.sg-sample-lines span {
+  color: var(--ed-accent-hi);
+}
+.sg-sample-banner {
+  display: block;
+  width: 100%;
+  max-width: 600px;
+  height: auto;
+}
+.sg-sample-empty {
+  padding: 18px;
+  border: 1px dashed var(--ed-line-strong);
+  color: var(--ed-sub);
+  text-align: center;
+}
+.sg-sample-link {
+  color: var(--ed-sub);
+  font-size: var(--ed-fs-label);
+  overflow-wrap: anywhere;
+}
+.sg-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sg-item {
+  border: 1px solid var(--ed-line);
+  border-radius: var(--ed-r-row);
+}
+.sg-item.is-now {
+  border-color: var(--ed-accent);
+}
+.sg-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 6px;
+}
+.sg-row-main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 6px 10px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.sg-thumb {
+  flex: none;
+  width: 72px;
+  height: 18px;
+  border-radius: var(--ed-r-chip);
+  overflow: hidden;
+  background: var(--ed-input);
+}
+.sg-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sg-row-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.sg-row-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sg-row-sub {
+  color: var(--ed-sub);
+  font-size: var(--ed-fs-label);
+}
+.sg-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 12px 14px;
+}
+.sg-dates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.sg-snippet {
+  margin: 0;
+  padding: 10px;
+  border-radius: var(--ed-r-row);
+  background: var(--ed-input);
+  font: 11px/1.5 ui-monospace, Menlo, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

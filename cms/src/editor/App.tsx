@@ -24,6 +24,9 @@ const linksOnly = /^\/admin\/links\/?$/.test(location.pathname);
 /** /admin/cards: the staff cards editor on its own (EDITOR-STAFF-CARDS.md). */
 const CardsApp = lazy(() => import("./cards/CardsApp").then((m) => ({ default: m.CardsApp })));
 const cardsOnly = /^\/admin\/cards\/?$/.test(location.pathname);
+/** /admin/signature: the email signature banner on its own (EDITOR-SIGNATURE-BANNER.md). */
+const SignatureApp = lazy(() => import("./signature/SignatureApp").then((m) => ({ default: m.SignatureApp })));
+const signatureOnly = /^\/admin\/signature\/?$/.test(location.pathname);
 
 // The open site's block pack downloads alongside the draft, not after it (src/editor/packs.ts).
 if (!linksOnly && !cardsOnly) for (const id of sitePacks()) void loadPack(id).catch(() => undefined);
@@ -39,6 +42,12 @@ export function App() {
     return (
       <Suspense fallback={<div className="ed-splash">Loading…</div>}>
         <CardsApp />
+      </Suspense>
+    );
+  if (signatureOnly)
+    return (
+      <Suspense fallback={<div className="ed-splash">Loading…</div>}>
+        <SignatureApp />
       </Suspense>
     );
   return <SiteEditor />;
