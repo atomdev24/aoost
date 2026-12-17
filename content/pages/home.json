@@ -679,8 +679,7 @@
             ]
           },
           "style": {
-            "base": {},
-            "desktop": {
+            "base": {
               "hidden": true
             }
           }
