@@ -627,7 +627,9 @@
                     "spread": true
                   },
                   {
-                    "paper": "blank",
+                    "paper": "blank"
+                  },
+                  {
                     "image": "/media/2026/branches-8-omvn.png"
                   },
                   {
@@ -635,9 +637,6 @@
                   },
                   {
                     "image": "/art/mag/grill.webp"
-                  },
-                  {
-                    "image": "/art/mag/p-paper.webp"
                   }
                 ],
                 "cover": "/media/2026/aoost-hero-skull-scuffed-chrome-2400x1000-57ui.png",
