@@ -203,7 +203,16 @@ test.describe("editor section 1", () => {
     // Dragging didn't make Mobile the active frame (a press without movement does).
     await expect(page.locator(".ed-island-bps").getByRole("button", { name: "Desktop" })).toHaveAttribute("aria-pressed", "true");
 
-    await page.waitForTimeout(400); // positions are saved after a short pause
+    // Positions are saved a moment after the board stops (board/store.ts): wait for the save, not a
+    // fixed time, which a busy machine could overrun.
+    await expect
+      .poll(() =>
+        page.evaluate(
+          (left) => Object.keys(localStorage).some((k) => k.startsWith("aoost.board.") && `${JSON.parse(localStorage.getItem(k) ?? "{}").positions?.mobile?.x}px` === left),
+          after.left,
+        ),
+      )
+      .toBe(true);
     await page.reload();
     await expect(editable(page).locator("[data-puck-component]").first()).toBeVisible();
     await expect.poll(() => frame.evaluate((el) => ({ left: (el as HTMLElement).style.left, top: (el as HTMLElement).style.top }))).toEqual(after);
