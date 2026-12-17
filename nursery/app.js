@@ -72,7 +72,7 @@ sun.castShadow = true; sun.shadow.mapSize.set(SMALL ? 1024 : 2048, SMALL ? 1024 
 Object.assign(sun.shadow.camera, { left: -1.2, right: 1.2, top: 1, bottom: -0.6, near: 0.5, far: 6 });
 sun.shadow.radius = 5; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.01;
 scene.add(sun, sun.target);
-const gobo = tex.load('gobo.png'); gobo.colorSpace = THREE.SRGBColorSpace;
+const gobo = tex.load('gobo.jpg'); gobo.colorSpace = THREE.SRGBColorSpace;
 const leafSun = new THREE.SpotLight('#ffc78c', 10, 0, THREE.MathUtils.degToRad(7), 0, 0);
 leafSun.position.copy(AIM).addScaledVector(SUN, 6); leafSun.target.position.copy(AIM);
 leafSun.map = gobo; leafSun.castShadow = true;           // three needs castShadow for a light map...
@@ -113,9 +113,13 @@ PLANTS.forEach((p, i) => {
   it.blob = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.17), new THREE.MeshBasicMaterial({ color: '#0d0e12', alphaMap: blobTex, transparent: true, opacity: 0.75, depthWrite: false }));
   it.blob.rotation.x = -Math.PI / 2; it.blob.position.set(home.x, 0.0015, home.z); scene.add(it.blob);
   items.push(it);
-  // phones get lighter models (2K textures); start loading only after the still render is up
-  const url = (typeof SITE !== 'undefined' || location.hostname === 'localhost') ? (SMALL ? p.local.replace('.glb', '-m.glb') : p.local) : p.file;
-  whenRest.then(() => loader.load(url, (g) => {
+  // A light preview model (512px textures, fewer triangles, under 0.5 MB) loads at once, so the
+  // plants can be lifted and turned within a second or two. Once both previews are in, the full
+  // model (2K textures on phones) loads behind it and takes its place.
+  const local = typeof SITE !== 'undefined' || location.hostname === 'localhost';
+  const full = local ? (SMALL ? p.local.replace('.glb', '-m.glb') : p.local) : p.file;
+  const preview = local ? p.local.replace('.glb', '-s.glb') : p.file;
+  const place = (g) => {
     const m = g.scene;
     const box = new THREE.Box3().setFromObject(m);
     const c = box.getCenter(new THREE.Vector3());
@@ -123,9 +127,19 @@ PLANTS.forEach((p, i) => {
     m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.userData.item = it;
       for (const k of ['map', 'normalMap']) { const t = o.material[k]; if (t) { t.anisotropy = maxAniso; t.needsUpdate = true; } } } });
     it.height = box.max.y - box.min.y;
-    spinner.add(m); it.ready = true;
+    return m;
+  };
+  it.loadFull = () => { if (full !== preview) loader.load(full, (g) => {
+    const m = place(g), old = it.model;
+    spinner.add(m); it.model = m;
+    if (old) { spinner.remove(old); old.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); for (const t of Object.values(o.material)) if (t && t.isTexture) t.dispose(); o.material.dispose(); } }); }
+  }); };
+  loader.load(preview, (g) => {
+    const m = place(g);
+    spinner.add(m); it.model = m; it.ready = true;
     if (pending === it) { loading.hidden = true; open(it); }
-  }));
+    if (items.length === PLANTS.length && items.every((x) => x.ready)) whenRest.then(() => items.forEach((x) => x.loadFull()));
+  });
   const lab = document.createElement('button');
   lab.className = 'label';
   lab.type = 'button';
@@ -154,8 +168,7 @@ function resize() {
   camera.lookAt(look);
   camera.updateProjectionMatrix();
 }
-setPlate();
-new ResizeObserver(resize).observe(stage); resize();
+new ResizeObserver(resize).observe(stage); plateKey = ''; resize();   // resize picks the plate for this screen (no wasted desk download on phones)
 
 // interaction
 const ray = new THREE.Raycaster(); const ptr = new THREE.Vector2();
@@ -269,7 +282,8 @@ function frame() {
   veil.material.opacity += (vo - veil.material.opacity) * k;
   if (!active && veil.material.opacity < 0.01) veil.visible = false;
   // Nothing to draw while the still render covers everything, or when the shelf is off screen.
-  if ((restA > 0.999 && calm) || !onScreen || document.hidden) { requestAnimationFrame(frame); return; }
+  // Before the still render is up the plain plate shows behind an empty canvas: no drawing yet either.
+  if ((restA > 0.999 && calm) || (!restReady && !active) || !onScreen || document.hidden) { requestAnimationFrame(frame); return; }
   renderer.clear();
   renderer.render(scene, camera);
   const top = active || (veil.visible ? items.find((x) => x.holder.scale.x > 1.01) : null);

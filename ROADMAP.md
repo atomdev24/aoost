@@ -89,7 +89,11 @@ Next: rewrite them in small batches; the Thursday night audit lists what's left.
 `/nursery/`: Alex's plant scans on a worn black steel shelf, labels under each pot (name, scientific
 name, alive), hover lifts a plant, click brings it forward to turn. Source and Blender scripts in
 `nursery/` (see `nursery/build.sh`). Adding a plant: scan, de-light, add it to `PLANTS` in
-`nursery/app.js`, re-render the rest plates with `nursery/blender/nursery_scene.py`.
+`nursery/app.js`, re-render the rest plates with `nursery/blender/nursery_scene.py`. Each plant
+needs three GLBs (glTF Transform 4.5, meshopt + WebP): `spekboom-NN.glb` (desktop, 4K),
+`-m.glb` (phones: 2K, soil colour 1K) and `-s.glb` (preview loaded first: `resize --width 512
+--height 512`, then `simplify --ratio 0.18 --error 0.003`, then `optimize --compress meshopt
+--texture-compress webp --simplify false`).
 
 ## Done (16 Dec 2026): journal page pictures
 
