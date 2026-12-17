@@ -1,14 +1,14 @@
 import { useEffect } from "react";
-import { ShapesEditor } from "./ShapesEditor";
+import { Studio } from "./Studio";
 
-/** /admin/shapes on its own: the shape studio without the rest of the CMS. */
+/** /admin/shapes and /admin/pose on their own: the studio without the rest of the CMS. */
 export function ShapesApp() {
   useEffect(() => {
-    document.title = "Shapes";
+    document.title = /^\/admin\/pose/.test(location.pathname) ? "3D pose" : "Shapes";
   }, []);
   return (
     <div className="lk-app">
-      <ShapesEditor
+      <Studio
         aside={
           <a className="lk-btn is-quiet" href="/admin/">
             Full editor

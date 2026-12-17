@@ -105,6 +105,10 @@ against `wrangler dev`).
 - **Shapes** (EDITOR-SHAPES.md): an organic shape generator (rail "Shapes", ⌘K, `/admin/shapes`).
   Shapes are seeded recipes (`model/shapes.ts`) drawn by one WebGL 2 shader (`editor/shapes/`);
   the library is its own file, `content/shapes.json`, and pictures reach pages through "Add to media".
+- **3D pose** (EDITOR-POSE.md): the studio's 3D side (Shapes | 3D, ⌘K "3D pose", `/admin/pose`).
+  Models in `cms/public/pose/` (made with `pose/export_model.py`), drawn with three.js plus one
+  shader for ink, hatching and sticker borders (`editor/shapes/pose/`); saved views are
+  `content/poses.json`.
 - **Strip style (hero).** The strip under the hero is either the scrolling ticker or a dot board
   (`tickerStyle: "scroll" | "dots"`, Hero block → "Strip style"). The dot board
   (`runtime/dots.js`) draws each line on a canvas as a grid of square dots that grow in with a

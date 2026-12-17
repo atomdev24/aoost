@@ -1,6 +1,34 @@
 /* The shape studio (EDITOR-SHAPES.md): the picture first, controls beside it (below on phones),
    saved shapes in a strip. Uses the link-in-bio editor's top bar, buttons and fields. */
 
+/* The switch between Shapes and 3D pose (Studio.tsx) */
+.shp-modes {
+  display: flex;
+  gap: 2px;
+  margin-left: 12px;
+  padding: 3px;
+  border-radius: var(--ed-r-btn);
+  background: var(--ed-input);
+}
+.shp-modes button {
+  min-height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: calc(var(--ed-r-btn) - 2px);
+  background: transparent;
+  color: var(--ed-sub);
+  font: 500 var(--ed-fs-label) / 1 var(--ed-font);
+  cursor: pointer;
+}
+.shp-modes button.is-on {
+  background: var(--ed-seg-on);
+  color: var(--ed-text);
+}
+.shp-modes button:focus-visible {
+  outline: 2px solid var(--ed-accent);
+  outline-offset: 1px;
+}
+
 .shp-body {
   flex: 1;
   min-height: 0;

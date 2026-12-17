@@ -1,0 +1,104 @@
+/* 3D pose (EDITOR-POSE.md): the shape studio's layout (shapes.css), plus the model stage. */
+
+.pose-preview {
+  position: relative;
+}
+.pose-preview canvas {
+  touch-action: none;
+  cursor: grab;
+}
+.pose-preview canvas:active {
+  cursor: grabbing;
+}
+.pose-preview canvas.is-locked {
+  cursor: default;
+}
+.pose-loading {
+  position: absolute;
+  inset: auto 0 12px;
+  margin: 0;
+  color: var(--ed-hint);
+  font-size: var(--ed-fs-label);
+  text-align: center;
+  pointer-events: none;
+}
+.pose-help {
+  margin: -4px 0 0;
+  color: var(--ed-hint);
+  font-size: var(--ed-fs-hint);
+}
+.pose-lock {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pose-lock.is-on {
+  border-color: var(--ed-accent);
+  color: var(--ed-text);
+}
+.pose-models {
+  grid-template-columns: repeat(3, 1fr);
+}
+.pose-file {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 30px;
+  padding: 0 8px;
+  border-radius: calc(var(--ed-r-btn) - 2px);
+  color: var(--ed-sub);
+  font: 500 var(--ed-fs-label) / 1.1 var(--ed-font);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.pose-file.is-on {
+  background: var(--ed-seg-on);
+  color: var(--ed-text);
+}
+.pose-file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.pose-file:focus-within {
+  outline: 2px solid var(--ed-accent);
+}
+.pose-views,
+.pose-looks {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.pose-fields {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.pose-fields:disabled {
+  opacity: 0.45;
+}
+.pose-fields .shp-group {
+  border-bottom: 1px solid var(--ed-line);
+}
+.pose-centre {
+  align-self: flex-start;
+}
+.shp-thumb.is-clear {
+  background: repeating-conic-gradient(var(--ed-input) 0 25%, var(--ed-canvas) 0 50%) 0 0 / 10px 10px;
+}
+
+@media (max-width: 899px) {
+  .pose-help {
+    display: none;
+  }
+}
+
+@media (max-width: 899px) {
+  .pose .lk-top h1 {
+    white-space: nowrap;
+  }
+}
