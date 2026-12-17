@@ -32,6 +32,7 @@ const one = (action: ActionId, group: Group, label: string, key: string, extra: 
 
 export const SHORTCUTS: Shortcut[] = [
   { id: "palette.open", action: "palette.open", group: "Palette and help", label: "Search and commands", keys: ["mod", "K"], combos: [{ key: "k", mod: true }], whileTyping: true },
+  { id: "radial.hold", group: "Palette and help", label: "Radial menu (hold, try-out)", keys: ["Q"], combos: [{ key: "q" }] },
   { id: "help.shortcuts", action: "help.shortcuts", group: "Palette and help", label: "Keyboard shortcuts", keys: ["?"], combos: [{ key: "?", shift: "any" }] },
 
   one("tool.select", "Tools", "Select", "v"),
