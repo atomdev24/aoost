@@ -14,6 +14,7 @@ import { buildCards } from "../src/render/card-page";
 import { CARDS_FILE, validateCards } from "../src/model/cards";
 import { SIGNATURE_FILE, validateSignature } from "../src/model/signature";
 import { SHAPES_FILE, validateShapes } from "../src/model/shapes";
+import { POSES_FILE, validatePoses } from "../src/model/poses";
 import { STATIC_WIDTHS, staticVariant } from "../src/render/media";
 import { siteToFiles } from "../src/schema";
 import { loadSite } from "../src/schema/load-node";
@@ -82,6 +83,15 @@ if (existsSync(shapesFile)) {
   const parsed = validateShapes(JSON.parse(text));
   if (!parsed.ok) throw new Error(`${SHAPES_FILE} is invalid: ${JSON.stringify(parsed.issues)}`);
   writeFileSync(resolve(dist, "_shapes.json"), text);
+}
+
+// 3D views (EDITOR-POSE.md): saved poses only, no page; the live copy the pose studio starts from.
+const posesFile = resolve(repo, POSES_FILE);
+if (existsSync(posesFile)) {
+  const text = readFileSync(posesFile, "utf8");
+  const parsed = validatePoses(JSON.parse(text));
+  if (!parsed.ok) throw new Error(`${POSES_FILE} is invalid: ${JSON.stringify(parsed.issues)}`);
+  writeFileSync(resolve(dist, "_poses.json"), text);
 }
 
 // The published content, for the draft store to start from and compare against (not publicly served).

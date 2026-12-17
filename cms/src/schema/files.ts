@@ -54,5 +54,5 @@ export function filesToSite(files: ContentFiles): unknown {
  * otherwise delete them, or call the draft stale because of them): the link-in-bio page and the
  * staff cards and the email signature banner.
  */
-export const SEPARATE_FILES = ["content/links.json", "content/cards.json", "content/signature.json", "content/shapes.json"];
+export const SEPARATE_FILES = ["content/links.json", "content/cards.json", "content/signature.json", "content/shapes.json", "content/poses.json"];
 export const isSiteFile = (path: string) => !SEPARATE_FILES.includes(path);

@@ -63,6 +63,7 @@ export const ACTION_IDS = [
   "panel.cards",
   "panel.signature",
   "panel.shapes",
+  "panel.pose",
   "insert.quick",
   "history.undo",
   "history.redo",
@@ -161,6 +162,7 @@ export const ACTIONS: ActionMeta[] = [
   { id: "panel.cards", title: "Staff cards", group: "Panels", keywords: "business card contact vcard qr nfc team people" },
   { id: "panel.signature", title: "Signature banner", group: "Panels", keywords: "email signature banner gem event campaign" },
   { id: "panel.shapes", title: "Shapes", group: "Panels", keywords: "shape generator organic blob art cover magazine generative warp" },
+  { id: "panel.pose", title: "3D pose", group: "Panels", keywords: "3d model skull clover rotate pose view sticker line art sketch png transparent drawing reference" },
   { id: "insert.quick", title: "Quick insert", group: "Panels", keywords: "add block", common: true },
 
   { id: "history.undo", title: "Undo", group: "History and publishing" },

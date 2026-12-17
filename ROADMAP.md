@@ -85,6 +85,12 @@ sample (nav badge), section2-3 (5), plus the four older ones (annotations, resiz
 image-shade). Some may be real bugs, not drift: projects-table and projects-journals placement first.
 Next: rewrite them in small batches; the Thursday night audit lists what's left.
 
+## Done (17 Dec 2026): 3D pose
+
+Beside Shapes (the Shapes | 3D switch, /admin/pose, EDITOR-POSE.md): turn the skull or the clover,
+lock the view, keep it (content/poses.json), and export it as metal, clay, line art, a pencil
+sketch or a sticker, with no background. Next if wanted: SVG line art, more models.
+
 ## Done (17 Dec 2026): shapes
 
 Organic shape generator in the CMS (EDITOR-SHAPES.md): six forms, six finishes, colours, warp and

@@ -29,7 +29,7 @@ const SignatureApp = lazy(() => import("./signature/SignatureApp").then((m) => (
 const signatureOnly = /^\/admin\/signature\/?$/.test(location.pathname);
 /** /admin/shapes: the shape studio on its own (EDITOR-SHAPES.md). */
 const ShapesApp = lazy(() => import("./shapes/ShapesApp").then((m) => ({ default: m.ShapesApp })));
-const shapesOnly = /^\/admin\/shapes\/?$/.test(location.pathname);
+const shapesOnly = /^\/admin\/(shapes|pose)\/?$/.test(location.pathname);
 
 // The open site's block pack downloads alongside the draft, not after it (src/editor/packs.ts).
 if (!linksOnly && !cardsOnly && !shapesOnly) for (const id of sitePacks()) void loadPack(id).catch(() => undefined);

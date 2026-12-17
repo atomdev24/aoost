@@ -37,7 +37,7 @@ export default {
     // Frozen pages for the Page snapshot block are served so they can never run code (snapshots.ts).
     if (new URL(request.url).pathname.startsWith("/snapshots/")) return snapshotResponse(await env.ASSETS.fetch(request));
     // Public pages and files go straight to the static site (no sign-in work on every visit).
-    if (!/^\/(admin|api|mcp|media|preview|staging|demo|hit|_published\.json|_links\.json|_cards\.json|_signature\.json|_shapes\.json|sig|_expires\.json|\.well-known|oauth)(\/|$)/.test(new URL(request.url).pathname)) {
+    if (!/^\/(admin|api|mcp|media|preview|staging|demo|hit|_published\.json|_links\.json|_cards\.json|_signature\.json|_shapes\.json|_poses\.json|sig|_expires\.json|\.well-known|oauth)(\/|$)/.test(new URL(request.url).pathname)) {
       // A page opened from a printed QR code or an NFC tag (?src=qr / nfc): counted for the weekly report.
       const u = new URL(request.url);
       const scan = request.method === "GET" ? scanKey(u.pathname, u.searchParams.get("src")) : null;
@@ -97,7 +97,7 @@ async function route(request: Request, env: Env, url: URL, path: string): Promis
   }
   if (path === "/api/login" && request.method === "POST") return login(request, env);
   if (path === "/api/logout" && request.method === "POST") return logout(request, env);
-  if (path === "/_published.json" || path === "/_links.json" || path === "/_cards.json" || path === "/_signature.json" || path === "/_shapes.json" || path === "/_expires.json") return new Response("Not found", { status: 404 });
+  if (path === "/_published.json" || path === "/_links.json" || path === "/_cards.json" || path === "/_signature.json" || path === "/_shapes.json" || path === "/_poses.json" || path === "/_expires.json") return new Response("Not found", { status: 404 });
   // The email signature banner: two fixed addresses every signature points at (worker/signature.ts).
   if (path === "/sig" || path.startsWith("/sig/")) return (await signaturePublic(env, path)) ?? new Response("Not found", { status: 404 });
 

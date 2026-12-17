@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { ShapesEditor } from "./ShapesEditor";
+import { Studio } from "./Studio";
 import { closeShapes } from "./open";
 
 /** The shape studio inside the CMS: a sheet over the workspace (rail "Shapes", ⌘K "Shapes"). */
@@ -15,7 +15,7 @@ export function ShapesSheet() {
   }, []);
   return (
     <div className="lk-sheet" role="dialog" aria-modal="true" aria-label="Shapes">
-      <ShapesEditor onClose={closeShapes} />
+      <Studio onClose={closeShapes} />
     </div>
   );
 }

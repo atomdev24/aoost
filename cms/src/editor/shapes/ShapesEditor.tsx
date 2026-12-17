@@ -44,7 +44,7 @@ const fileName = (name: string) => `${name.toLowerCase().replace(/[^a-z0-9]+/g, 
  * you like, then colour it and add effects. "Add to media" makes a picture any page can use. The
  * same screen in the CMS (rail "Shapes", ⌘K) and on its own at /admin/shapes.
  */
-export function ShapesEditor({ onClose, aside }: { onClose?: () => void; aside?: ReactNode }) {
+export function ShapesEditor({ onClose, aside, modes }: { onClose?: () => void; aside?: ReactNode; modes?: ReactNode }) {
   const lib = useSeparateDoc<ShapesDoc>(shapesApi, validateShapes, "the shapes");
   const { state } = lib;
   const [work, setWork] = useState<ShapeRecipe>(() => fromPreset(0, randomSeed()));
@@ -219,6 +219,7 @@ export function ShapesEditor({ onClose, aside }: { onClose?: () => void; aside?:
             <h1>Shapes</h1>
             <span className="lk-addr">{DEMO ? "Demo: publishing only pretends" : "Organic shapes for covers and art"}</span>
           </div>
+          {modes}
         </div>
         <div className="lk-top-actions">
           <Status save={lib.save} publish={lib.publish} unpublished={hasChanges} />
@@ -535,7 +536,7 @@ function PresetTile({ index, name, renderer, onPick }: { index: number; name: st
   );
 }
 
-function Group({ title, children }: { title: string; children: ReactNode }) {
+export function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="shp-group">
       <h3>{title}</h3>
@@ -544,7 +545,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function Choice<T extends string>({ options, names, value, onChange }: { options: readonly T[]; names: Record<T, string>; value: T; onChange: (v: T) => void }) {
+export function Choice<T extends string>({ options, names, value, onChange }: { options: readonly T[]; names: Record<T, string>; value: T; onChange: (v: T) => void }) {
   return (
     <div className="shp-choice" role="radiogroup">
       {options.map((o) => (
@@ -556,7 +557,7 @@ function Choice<T extends string>({ options, names, value, onChange }: { options
   );
 }
 
-function Slider({ label, value, onChange, min = 0, max = 1, step = 0.01, hint, format }: { label: string; value: number; onChange: (v: number) => void; min?: number; max?: number; step?: number; hint?: string; format?: (v: number) => string }) {
+export function Slider({ label, value, onChange, min = 0, max = 1, step = 0.01, hint, format }: { label: string; value: number; onChange: (v: number) => void; min?: number; max?: number; step?: number; hint?: string; format?: (v: number) => string }) {
   const shown = format ? format(value) : String(Math.round(((value - min) / (max - min)) * 100));
   return (
     <label className="shp-slider" title={hint}>
@@ -569,7 +570,7 @@ function Slider({ label, value, onChange, min = 0, max = 1, step = 0.01, hint, f
   );
 }
 
-function ColorInput({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+export function ColorInput({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   return (
     <label className="shp-color">
       <input type="color" value={value} onChange={(e) => onChange(e.target.value)} />

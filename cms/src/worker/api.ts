@@ -8,6 +8,7 @@ import { emailReady, getInbox, getNotifySettings, notify, pushCount, pushKey, pu
 import { cardsApi } from "./cards";
 import { signatureApi } from "./signature";
 import { shapesApi } from "./shapes";
+import { posesApi } from "./poses";
 import type { Op } from "../model/ops";
 import type { StagingMeta } from "../model/protocol";
 import { renderPage } from "../render/document";
@@ -252,6 +253,7 @@ export async function editorApi(request: Request, env: Env, url: URL, who: Ident
   if (url.pathname === "/api/editor/cards" || url.pathname.startsWith("/api/editor/cards/")) return cardsApi(request, env, url, who, { role, publishLocked: () => publishLocked(env, url) });
   if (url.pathname === "/api/editor/signature" || url.pathname.startsWith("/api/editor/signature/")) return signatureApi(request, env, url, who, { role, publishLocked: () => publishLocked(env, url) });
   if (url.pathname === "/api/editor/shapes" || url.pathname.startsWith("/api/editor/shapes/")) return shapesApi(request, env, url, who, { role, publishLocked: () => publishLocked(env, url) });
+  if (url.pathname === "/api/editor/poses" || url.pathname.startsWith("/api/editor/poses/")) return posesApi(request, env, url, who, { role, publishLocked: () => publishLocked(env, url) });
   if (url.pathname === "/api/editor/media") return mediaApi(request, env, url);
 
   switch (route) {
