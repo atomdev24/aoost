@@ -130,10 +130,10 @@ function shelfButton(j,i){const b=document.createElement('button');b.type='butto
   const l=b.querySelector('.it-l');if(l){fillLayer(l,j.citems);l.querySelectorAll('[data-src]').forEach(m=>{m.src=m.dataset.src;if(m.tagName==='VIDEO'){m.autoplay=true;m.play&&m.play().catch(()=>{});}});}
   if(j.mockup)fitMock(b);
   if(j.mag&&j.cover&&!PREVIEW)mag3d(j,b);
-  b.addEventListener('click',()=>{if(PREVIEW)return openJ(j,b);if(j.mag&&window.aoostMag3d&&window.aoostMag3d.open(magData(j),b))return;openRoom(j,b);});return b;}
+  b.addEventListener('click',()=>PREVIEW?openJ(j,b):openRoom(j,b));return b;}
 /* the magazine in 3D (magazine/app.js, built to /magazine/mag3d.js): loaded once the shelf is near,
-   drawn into its slot in the window light; tapping it opens it in 3D. Without WebGL or the file, the
-   picture and the flat room stay as they are. */
+   drawn into its slot in the window light. Tapping it opens the same flat room as the sketchbooks
+   (Alex, 17 Dec: no lighting or shadows once it's open). Without WebGL or the file, the picture stays. */
 let mag3dLoad=null;
 const loadMag3d=()=>mag3dLoad||(mag3dLoad=new Promise((ok,no)=>{if(window.aoostMag3d)return ok(window.aoostMag3d);const s=document.createElement('script');s.src='/magazine/mag3d.js';s.async=true;s.onload=()=>window.aoostMag3d?ok(window.aoostMag3d):no();s.onerror=no;document.head.appendChild(s);}));
 function magData(j){
