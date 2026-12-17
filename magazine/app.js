@@ -147,7 +147,7 @@ function makeScene(renderer, mag, { transparent }) {
   // light: the window sun from the upper left (as on the wall), a cool room fill
   const SUN = new THREE.Vector3(-0.58, 0.62, -0.52).normalize();
   if (transparent) {
-    const key = new THREE.DirectionalLight('#fffaf5', 1.25);
+    const key = new THREE.DirectionalLight('#fffaf5', 1.55);
     key.position.set(-0.5, 1.6, -0.6); key.castShadow = true;
     key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 8; key.shadow.blurSamples = 16;
     key.shadow.bias = -0.0004; key.shadow.normalBias = 0.004;
@@ -161,7 +161,7 @@ function makeScene(renderer, mag, { transparent }) {
   win.shadow.camera.near = 2; win.shadow.camera.far = 4.5;
   scene.add(win, win.target);
   const gobo = windowGobo(mag.light).then((t) => { if (t) { win.map = t; touch(); } });
-  scene.add(new THREE.HemisphereLight('#e9eef8', '#2a2622', transparent ? 0.35 : 0.4));
+  scene.add(new THREE.HemisphereLight('#e9eef8', '#2a2622', transparent ? 0.5 : 0.4));
 
   // page faces: drawn once to a canvas (picture cover-fitted, folio text in the site's mono)
   const PX = SMALL ? 768 : 1200, PY = Math.round(PX * H / W);
@@ -295,7 +295,10 @@ export function shelf(host, mag) {
   const kick = () => { if (!raf) raf = requestAnimationFrame(draw); };
   const ro = new ResizeObserver(() => { size(); kick(); }); ro.observe(cv);
   size();
-  s.ready.then(() => { kick(); cv.classList.add('is-on'); host.classList.add('mag3d-ready'); });
+  // draw the first frame, fade the 3D cover in over the flat one, and only then take the flat one away,
+  // so loading never flashes an empty slot or a different-looking cover
+  s.ready.then(() => { draw(); requestAnimationFrame(() => { cv.classList.add('is-on'); let done = false; const swap = () => { if (!done) { done = true; host.classList.add('mag3d-ready'); } };
+    cv.addEventListener('transitionend', swap, { once: true }); setTimeout(swap, reduce() ? 0 : 900); }); });
   const btn = host.closest('button') || host;
   // a small lift towards the pointer, like picking it up off the mat
   const move = (e) => { if (reduce()) return; const b = cv.getBoundingClientRect(); want = { x: ((e.clientX - b.left) / b.width - 0.5) * 0.12, y: ((e.clientY - b.top) / b.height - 0.5) * 0.12 }; kick(); };
@@ -328,7 +331,7 @@ const css = `
 .mag3d-shelf{position:absolute;left:-25%;top:-25%;width:150%;height:150%;pointer-events:none;opacity:0;transition:opacity .4s ease;filter:drop-shadow(2px 3px 2px rgba(0,0,0,.45)) drop-shadow(8px 18px 20px rgba(0,0,0,.5))}
 .mag3d-shelf.is-on{opacity:1}
 .mag3d-ready>img{opacity:0}
-.ao .jr-cv.mag3d-ready{background:none!important;box-shadow:none!important;overflow:visible!important}
+.ao .jr-cv.mag3d-ready{background:none!important;box-shadow:none!important;overflow:visible!important;filter:none!important}
 .ao .jr-cv.mag3d-ready::before,.ao .jr-cv.mag3d-ready::after{display:none!important}
 `;
 let styled = false;
