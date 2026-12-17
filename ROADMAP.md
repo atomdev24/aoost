@@ -55,6 +55,23 @@ event featured slot ✓ built (PR 206); click and QR counting, then the weekly
 report ✓ built (PR 207); photos from Google Drive in Media ✓ built (needs the Google
 Cloud steps in BLOCKERS.md).
 
+## Next section: event and marketing tools (Alex, 15 Dec 2026)
+
+Tools we build into the CMS instead of renting. Research, sources and effort in
+`EVENTS-AND-MARKETING-TOOLS.md`.
+
+1. ~~**Staff cards**~~ ✓ built (15 Dec, EDITOR-STAFF-CARDS.md): a digital business card per person (QR, NFC, Save contact) for when there
+   are no printed cards.
+2. **Event page kit**: event template with booth, map, demo booking, team cards and counted QR codes.
+3. **Event report**: kept on the list; another team does it today with a Claude artifact.
+4. Later: business card photos from the WhatsApp group straight into Salesforce.
+5. 2027: brochures posted on the website (see the brochure library idea).
+6. Email signatures: link the existing Gemini gem (it builds signatures and pulls profile photos
+   from Google Drive) to the staff card details, so both come from one place.
+- Not doing: booth lead capture app, same-day follow-up (sales does it), booth game, photo booth.
+- Still proposed: short links with UTM and QR, share previews, signup block, testimonial wall, social
+  planner, press kit, email signatures, brochure library, prospect pages, product tour, grower calculator.
+
 ## Tests to rewrite
 
 Updated 28 Nov: the shared drift is fixed (the save dot and live dot became the status pill; variant
