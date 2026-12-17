@@ -123,30 +123,20 @@ test.describe("sketchbook: spread in the dark room", () => {
       await expect(page.locator(".jv")).toHaveCount(0, { timeout: 4000 });
     }
   });
-  test("the magazine in 3D: drawn into its shelf slot, opens over the page, turns and closes", async ({ page }) => {
+  test("the magazine in 3D: drawn into its shelf slot, opens in the same flat room as the sketchbooks", async ({ page }) => {
     const shown = (homeBlock("AoostJournals").journals as { hidden?: boolean; kind?: string; cover?: string }[]).filter((j) => !j.hidden);
     const k = shown.findIndex((j) => j.kind === "magazine" && j.cover);
     test.skip(k < 0, "no magazine with a cover on the published shelf");
-    for (const [width, height] of [[1440, 900], [390, 844]] as const) {
-      await page.setViewportSize({ width, height });
-      await page.goto("/");
-      const slot = page.locator(".jr-shelf > .jr").nth(k);
-      await slot.scrollIntoViewIfNeeded();
-      const cv = slot.locator("canvas.mag3d-shelf");
-      const has3d = await page.evaluate(() => !!document.createElement("canvas").getContext("webgl2"));
-      test.skip(!has3d, "no WebGL in this browser");
-      await expect(cv).toHaveClass(/is-on/, { timeout: 15000 });
-      await slot.click();
-      const dlg = page.locator(".mag3d[role=dialog]");
-      await expect(dlg).toHaveAttribute("aria-label", /^Magazine: /);
-      await expect(dlg.locator(".mag3d-ct")).toHaveText("cover");
-      await page.keyboard.press("ArrowRight");
-      await expect(dlg.locator(".mag3d-ct")).toHaveText("p. 1");
-      await dlg.locator(".mag3d-nx").click();
-      await expect(dlg.locator(".mag3d-ct")).toHaveText("p. 2–3");
-      await page.keyboard.press("Escape");
-      await expect(dlg).toHaveCount(0, { timeout: 4000 });
-      await expect(page.locator(".jv")).toHaveCount(0);
-    }
+    await page.goto("/");
+    const slot = page.locator(".jr-shelf > .jr").nth(k);
+    await slot.scrollIntoViewIfNeeded();
+    const has3d = await page.evaluate(() => !!document.createElement("canvas").getContext("webgl2"));
+    test.skip(!has3d, "no WebGL in this browser");
+    await expect(slot.locator("canvas.mag3d-shelf")).toHaveClass(/is-on/, { timeout: 15000 });
+    await slot.click();
+    await expect(page.locator(".jv.jvr-mag")).toHaveCount(1);
+    await expect(page.locator(".mag3d")).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".jv")).toHaveCount(0, { timeout: 4000 });
   });
 });
