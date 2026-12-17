@@ -649,7 +649,8 @@
                     "image": "/art/mag/skulls-page.webp"
                   },
                   {
-                    "image": "/art/mag/grill.webp"
+                    "image": "/media/2026/aoost-hero-jadeskull-01-front-close-w4dd.png",
+                    "spread": true
                   }
                 ],
                 "cover": "/media/2026/aoost-hero-skull-scuffed-chrome-2400x1000-57ui.png",
