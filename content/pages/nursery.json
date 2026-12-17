@@ -1,0 +1,60 @@
+{
+  "id": "nursery",
+  "title": "Nursery",
+  "slug": "/nursery",
+  "parentId": null,
+  "status": "published",
+  "template": "blank",
+  "seo": {
+    "title": "nursery · aoost",
+    "description": "Plants, 3D-scanned and kept on a shelf, alive or not.",
+    "image": "/nursery/plate_black_desk_rest.jpg"
+  },
+  "isHome": false,
+  "showInNav": true,
+  "sections": [
+    {
+      "id": "nursery-shelf",
+      "kind": "flow",
+      "name": "Shelf",
+      "layout": {
+        "base": {
+          "columns": 1,
+          "gap": 0,
+          "padding": "0px"
+        }
+      },
+      "children": [
+        {
+          "id": "nursery-shelf-block",
+          "type": "AoostNursery",
+          "content": {
+            "heading": "nursery",
+            "intro": "I love plants. I'm not great at keeping them alive. So the ones that grow get scanned and kept here, and if they don't make it, they stay.",
+            "plants": [
+              {
+                "no": "01",
+                "name": "Spekboom",
+                "latin": "Portulacaria afra",
+                "status": "alive",
+                "scanned": "16.12.2026"
+              },
+              {
+                "no": "02",
+                "name": "Spekboom",
+                "latin": "Portulacaria afra",
+                "status": "alive",
+                "scanned": "16.12.2026"
+              }
+            ],
+            "hint": "drag to turn · esc or tap outside to put it back"
+          },
+          "style": {
+            "base": {}
+          }
+        }
+      ]
+    }
+  ],
+  "overlays": []
+}

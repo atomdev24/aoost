@@ -7,6 +7,15 @@ const PLANTS = [
   { file: '/_blob/1c134f20400d85f723b2232fe8ca0d95', local: 'spekboom-01.glb', labelDeg: 137, no: '01', name: 'Spekboom', latin: 'Portulacaria afra', status: 'alive', scanned: '16.12.2026' },
   { file: '/_blob/1b24dfded8ea71ef66a843d4eaac8b6e', local: 'spekboom-02.glb', labelDeg: 135, no: '02', name: 'Spekboom', latin: 'Portulacaria afra', status: 'alive', scanned: '16.12.2026' }
 ];
+// The page is a CMS page (the Nursery block, cms/src/components/aoost/AoostNursery): its words are
+// edited in the editor and arrive as JSON beside the stage. They replace the defaults above, plant by
+// plant in shelf order; the models and turns stay here.
+const BASE = '/nursery/';
+try {
+  const data = JSON.parse(document.getElementById('nursery-data')?.textContent || '{}');
+  (data.plants || []).forEach((t, i) => { if (PLANTS[i]) for (const k of ['no', 'name', 'latin', 'status', 'scanned']) if (typeof t[k] === 'string') PLANTS[i][k] = t[k]; });
+} catch { /* keep the defaults */ }
+const alive = (p) => /^\s*alive\s*$/i.test(p.status);
 const SPACING = 0.36, SHELF_DEPTH = 0.24, SHELF_T = 0.036;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -53,9 +62,9 @@ const rest = document.createElement('div'); rest.id = 'rest'; stage.prepend(rest
 let restA = 0, restReady = false, touched = false;
 let restDone; const whenRest = new Promise((r) => (restDone = r)); setTimeout(() => restDone(), 4000);   // until someone touches a plant, the rest render shows at once
 function setPlate() {
-  stage.style.backgroundImage = `url(plate_${shelfKind}_${plateKey}.jpg)`;
-  const src = `plate_${shelfKind}_${plateKey}_rest.jpg`; restReady = false;
-  const im = new Image(); im.onload = () => { if (src !== `plate_${shelfKind}_${plateKey}_rest.jpg`) return;   // a later size won
+  stage.style.backgroundImage = `url(${BASE}plate_${shelfKind}_${plateKey}.jpg)`;
+  const src = `${BASE}plate_${shelfKind}_${plateKey}_rest.jpg`; restReady = false;
+  const im = new Image(); im.onload = () => { if (src !== `${BASE}plate_${shelfKind}_${plateKey}_rest.jpg`) return;   // a later size won
     rest.style.backgroundImage = `url(${src})`; restReady = true; loading.hidden = true; restDone(); }; im.src = src;
 }
 for (const b of document.querySelectorAll('[data-shelf]')) b.addEventListener('click', () => {
@@ -72,7 +81,7 @@ sun.castShadow = true; sun.shadow.mapSize.set(SMALL ? 1024 : 2048, SMALL ? 1024 
 Object.assign(sun.shadow.camera, { left: -1.2, right: 1.2, top: 1, bottom: -0.6, near: 0.5, far: 6 });
 sun.shadow.radius = 5; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.01;
 scene.add(sun, sun.target);
-const gobo = tex.load('gobo.jpg'); gobo.colorSpace = THREE.SRGBColorSpace;
+const gobo = tex.load(BASE + 'gobo.jpg'); gobo.colorSpace = THREE.SRGBColorSpace;
 const leafSun = new THREE.SpotLight('#ffc78c', 10, 0, THREE.MathUtils.degToRad(7), 0, 0);
 leafSun.position.copy(AIM).addScaledVector(SUN, 6); leafSun.target.position.copy(AIM);
 leafSun.map = gobo; leafSun.castShadow = true;           // three needs castShadow for a light map...
@@ -117,8 +126,8 @@ PLANTS.forEach((p, i) => {
   // plants can be lifted and turned within a second or two. Once both previews are in, the full
   // model (2K textures on phones) loads behind it and takes its place.
   const local = typeof SITE !== 'undefined' || location.hostname === 'localhost';
-  const full = local ? (SMALL ? p.local.replace('.glb', '-m.glb') : p.local) : p.file;
-  const preview = local ? p.local.replace('.glb', '-s.glb') : p.file;
+  const full = local ? BASE + (SMALL ? p.local.replace('.glb', '-m.glb') : p.local) : p.file;
+  const preview = local ? BASE + p.local.replace('.glb', '-s.glb') : p.file;
   const place = (g) => {
     const m = g.scene;
     const box = new THREE.Box3().setFromObject(m);
@@ -143,7 +152,9 @@ PLANTS.forEach((p, i) => {
   const lab = document.createElement('button');
   lab.className = 'label';
   lab.type = 'button';
-  lab.innerHTML = `<span class="no">${p.no}</span><span class="nm">${p.name}</span><span class="lt">${p.latin}</span><span class="st ${p.status}"><i></i>${p.status}</span>`;
+  const span = (cls, text) => { const e = document.createElement('span'); e.className = cls; e.textContent = text; return e; };
+  const st = span('st' + (alive(p) ? '' : ' gone'), p.status); st.prepend(document.createElement('i'));
+  lab.append(span('no', p.no), span('nm', p.name), span('lt', p.latin), st);
   lab.setAttribute('aria-label', `${p.name}, ${p.latin}, ${p.status}. Open to turn it around`);
   lab.addEventListener('click', () => open(it));
   lab.addEventListener('pointerenter', () => (hoverLabel = it));
@@ -220,9 +231,10 @@ function open(it) {
   panel.querySelector('.no').textContent = it.p.no;
   panel.querySelector('.nm').textContent = it.p.name;
   panel.querySelector('.lt').textContent = it.p.latin;
-  panel.querySelector('.st').innerHTML = `<i></i>${it.p.status}`;
-  panel.querySelector('.st').className = 'st ' + it.p.status;
-  panel.querySelector('.sc').textContent = 'scanned ' + it.p.scanned;
+  const st = panel.querySelector('.st');
+  st.textContent = it.p.status; st.prepend(document.createElement('i'));
+  st.className = 'st' + (alive(it.p) ? '' : ' gone');
+  panel.querySelector('.sc').textContent = it.p.scanned ? 'scanned ' + it.p.scanned : '';
   stage.classList.add('inspecting'); panel.hidden = false;
   document.getElementById('close').focus({ preventScroll: true });
 }

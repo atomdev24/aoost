@@ -9,6 +9,7 @@ import { fields as AoostPlaylistBand } from "./AoostPlaylistBand/AoostPlaylistBa
 import { fields as AoostDrawingWall } from "./AoostDrawingWall/AoostDrawingWall.puck";
 import { fields as AoostRodeo } from "./AoostRodeo/AoostRodeo.puck";
 import { fields as AoostFooter } from "./AoostFooter/AoostFooter.puck";
+import { fields as AoostNursery } from "./AoostNursery/AoostNursery.puck";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const aoostFields: Record<string, Record<string, any>> = { AoostHero, AoostProjects, AoostViewer, AoostJournals, AoostTools, AoostAbout, AoostPlaylistBand, AoostDrawingWall, AoostRodeo, AoostFooter };
+export const aoostFields: Record<string, Record<string, any>> = { AoostHero, AoostProjects, AoostViewer, AoostJournals, AoostTools, AoostAbout, AoostPlaylistBand, AoostDrawingWall, AoostRodeo, AoostFooter, AoostNursery };
