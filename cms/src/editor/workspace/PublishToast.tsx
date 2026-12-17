@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { InDock } from "./Dock";
-import { dropUndo, undoPublish, usePublish } from "./publish";
+import { dropNotice, dropUndo, undoPublish, usePublish } from "./publish";
 
 /**
  * After a publish: "Published to the live site · N changes" with a countdown and Undo publish
@@ -17,7 +17,7 @@ export function PublishToast() {
     }, 250);
     return () => clearInterval(t);
   }, [undo]);
-  if (!undo) return null;
+  if (!undo) return <PublishNotice />;
   const left = Math.max(0, Math.ceil((undo.until - now) / 1000));
   return (
     <InDock slot="bottom" name="publish-undo">
@@ -32,6 +32,23 @@ export function PublishToast() {
         </span>
         <button type="button" onClick={() => void undoPublish()}>
           Undo publish
+        </button>
+      </div>
+    </InDock>
+  );
+}
+
+/** How the publish ended ("Published. Your changes are live."), for a few seconds after it does. */
+function PublishNotice() {
+  const notice = usePublish((s) => s.notice);
+  if (!notice) return null;
+  return (
+    <InDock slot="bottom" name="publish-notice">
+      <div className="ed-toast ed-publish-toast" role="status">
+        <span className="ed-publish-toast-dot" aria-hidden="true" />
+        <span>{notice}</span>
+        <button type="button" onClick={dropNotice}>
+          OK
         </button>
       </div>
     </InDock>

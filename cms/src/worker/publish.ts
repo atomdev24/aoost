@@ -105,19 +105,37 @@ export async function publishToGitHub(
 
 export type BuildState = "queued" | "running" | "success" | "failure" | "unknown";
 
+type Run = { id?: number; workflow_id?: number; created_at?: string; status: string; conclusion: string | null };
+
 /**
  * How the rebuild after a publish is going: the GitHub Actions runs for that
  * commit. "unknown" when there is no run (yet) or the token can't read Actions.
+ *
+ * A run GitHub cancelled is not a failure: the deploy workflows cancel an older run when a newer
+ * commit lands (concurrency: cancel-in-progress), and that newer commit's deploy carries this one's
+ * content too. So a cancelled run is replaced by the newest run of the same workflow since then.
  */
 export async function buildStatus(sha: string, opts: { repo: string; token: string; fetcher?: Fetcher }): Promise<BuildState> {
   const fetcher = opts.fetcher ?? ((input, init) => fetch(input, init));
-  try {
-    const res = await fetcher(`https://api.github.com/repos/${opts.repo}/actions/runs?head_sha=${sha}&per_page=10`, {
+  const get = async (path: string): Promise<Run[] | null> => {
+    const res = await fetcher(`https://api.github.com/repos/${opts.repo}${path}`, {
       headers: { Authorization: `Bearer ${opts.token}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "aoost-cms" },
     });
-    if (!res.ok) return "unknown";
-    const { workflow_runs: runs = [] } = (await res.json()) as { workflow_runs?: { status: string; conclusion: string | null }[] };
-    if (!runs.length) return "unknown";
+    if (!res.ok) return null;
+    return ((await res.json()) as { workflow_runs?: Run[] }).workflow_runs ?? [];
+  };
+  try {
+    const own = await get(`/actions/runs?head_sha=${sha}&per_page=10`);
+    if (!own?.length) return "unknown";
+    const runs: Run[] = [];
+    for (const run of own) {
+      if (run.status === "completed" && run.conclusion === "cancelled") {
+        const later = run.workflow_id ? await get(`/actions/workflows/${run.workflow_id}/runs?per_page=5`) : null;
+        const newest = later?.find((r) => r.id !== run.id && (r.created_at ?? "") > (run.created_at ?? ""));
+        // Cancelled with nothing newer: the run was stopped by hand, which is a failure to report.
+        runs.push(newest ?? { status: "completed", conclusion: "failure" });
+      } else runs.push(run);
+    }
     if (runs.some((r) => r.status === "completed" && r.conclusion && !["success", "skipped", "neutral"].includes(r.conclusion))) return "failure";
     if (runs.every((r) => r.status === "completed")) return "success";
     return runs.some((r) => r.status === "in_progress") ? "running" : "queued";
