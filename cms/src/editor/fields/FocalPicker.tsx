@@ -5,7 +5,8 @@ import { useRef } from "react";
  * content that stays in view however the frame is cropped.
  */
 export function FocalPicker({ src, x, y, onChange }: { src: string; x: number; y: number; onChange: (x: number, y: number) => void }) {
-  const ref = useRef<HTMLDivElement>(null);
+  // The picture's own box: a tall picture is narrower than the picker, and the point is a % of the picture.
+  const ref = useRef<HTMLSpanElement>(null);
   const setFrom = (e: React.PointerEvent) => {
     const r = ref.current!.getBoundingClientRect();
     const clamp = (n: number) => Math.round(Math.min(100, Math.max(0, n)));
@@ -13,7 +14,6 @@ export function FocalPicker({ src, x, y, onChange }: { src: string; x: number; y
   };
   return (
     <div
-      ref={ref}
       className="ed-focal"
       role="slider"
       tabIndex={0}
@@ -32,8 +32,10 @@ export function FocalPicker({ src, x, y, onChange }: { src: string; x: number; y
         onChange(Math.min(100, Math.max(0, x + d[0]!)), Math.min(100, Math.max(0, y + d[1]!)));
       }}
     >
-      <img src={src} alt="" draggable={false} />
-      <span className="ed-focal-dot" style={{ left: `${x}%`, top: `${y}%` }} />
+      <span ref={ref} className="ed-focal-pic">
+        <img src={src} alt="" draggable={false} />
+        <span className="ed-focal-dot" style={{ left: `${x}%`, top: `${y}%` }} />
+      </span>
       <span className="ed-focal-tip">Focal point · drag to set</span>
     </div>
   );

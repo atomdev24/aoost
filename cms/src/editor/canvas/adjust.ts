@@ -97,3 +97,23 @@ export function scaleImage(f: FrameFit, factor: number, frame?: Size, natural?: 
 /** "Fill frame": back to covering the frame, centred on the current focal point. */
 export const FILL_FRAME = { fit: "fill", zoom: 1, panX: 0, panY: 0 } as const satisfies Partial<FrameFit>;
 export const fillFrame = (f: FrameFit): FrameFit => ({ ...f, ...FILL_FRAME });
+
+/**
+ * Zoom the picture to `zoom` (1 = just covering the frame) from a slider, without the frame's size
+ * at hand. It zooms into the focal point, so the focal point picks where it zooms. Zooming from
+ * Fill switches to Free; back at 1 with no pan it is Fill again. Zooming out shrinks any pan
+ * towards none in step, so a picture that covered its frame still does.
+ */
+export function zoomTo(f: FrameFit, zoom: number): FrameFit {
+  const z = r2(clamp(zoom, 1, 10));
+  const base = f.fit === "free" ? f : { ...f, fit: "free" as const, zoom: 1, panX: 0, panY: 0 };
+  const t = z < base.zoom && base.zoom > 1 ? (z - 1) / (base.zoom - 1) : 1;
+  const next = { ...base, zoom: z, panX: r2(base.panX * t) + 0, panY: r2(base.panY * t) + 0 };
+  return z === 1 && next.panX === 0 && next.panY === 0 ? { ...next, fit: "fill" } : next;
+}
+
+/** Just the keys a zoom changes, so a per-size edit doesn't also pin the focal point on that size. */
+export function zoomPatch(f: FrameFit, zoom: number): Pick<FrameFit, "fit" | "zoom" | "panX" | "panY"> {
+  const n = zoomTo(f, zoom);
+  return { fit: n.fit, zoom: n.zoom, panX: n.panX, panY: n.panY };
+}

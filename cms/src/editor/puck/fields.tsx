@@ -5,6 +5,8 @@ import { resolve, setOnly } from "../../responsive/resolve";
 import type { FrameFit, Node, Responsive, Section, SectionLayout, Style } from "../../schema";
 import { BREAKPOINT_LABEL, DEFAULT_FRAME_FIT } from "../../schema";
 import { FocalPicker } from "../fields/FocalPicker";
+import { ZoomSlider } from "../fields/ZoomSlider";
+import { zoomPatch } from "../canvas/adjust";
 import { ResponsiveEditor } from "../fields/ResponsiveEditor";
 import { FRAME_ROWS, SECTION_ROWS, STYLE_ROWS } from "../fields/rows";
 import { isHidden, locate, setHidden, updateNode } from "../../model/page-ops";
@@ -236,14 +238,7 @@ function FramePanel({ value, onChange }: { value: Responsive<FrameFit> | undefin
         ))}
       </div>
       {preview ? <FocalPicker src={preview} x={now.focalX} y={now.focalY} onChange={(focalX, focalY) => onChange(setOnly(v, bp, { focalX, focalY }))} /> : null}
-      {now.fit === "free" ? (
-        <div className="ed-row">
-          <span className="ed-label">Zoom</span>
-          <div className="ed-control">
-            <input className="ed-range" type="range" min={0.5} max={4} step={0.05} value={now.zoom} aria-label="Zoom" onChange={(e) => onChange(setOnly(v, bp, { zoom: Number(e.target.value) }))} />
-          </div>
-        </div>
-      ) : null}
+      {(preview || now.fit === "free") && now.fit !== "fit" ? <ZoomSlider zoom={now.fit === "free" ? now.zoom : 1} onChange={(z) => onChange(setOnly(v, bp, zoomPatch({ ...DEFAULT_FRAME_FIT, ...now }, z)))} /> : null}
       <ResponsiveEditor value={v} onChange={onChange} rows={FRAME_ROWS.filter((r) => r.key !== "fit")} ctx={{ fit: now.fit }} />
     </>
   );

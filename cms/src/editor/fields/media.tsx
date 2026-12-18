@@ -6,13 +6,14 @@ import { overridesAt, REFERENCE, resetAt, resolve, setOnly } from "../../respons
 import { itemAt } from "../../components/aoost/frames";
 import type { FrameSlot } from "../../components/types";
 import { DEFAULT_FRAME_FIT, type FrameFit, type Node, type Responsive } from "../../schema";
-import { FILL_FRAME } from "../canvas/adjust";
+import { FILL_FRAME, zoomPatch } from "../canvas/adjust";
 import { slotOf, slotOfField, withItemValue, withSlotFrame, type SlotPath } from "../canvas/slots";
 import { isCancelled, uploadFile } from "../media";
 import { currentPage, getState, updatePage, useEditor } from "../store";
 import { TextInput } from "../ui/kit";
 import { anchorOf, Popover, type Anchor } from "../ui/Popover";
 import { FocalPicker } from "./FocalPicker";
+import { ZoomSlider } from "./ZoomSlider";
 import { OverrideLabel } from "./ResponsiveEditor";
 
 export type MediaKind = "image" | "video" | "audio" | "file" | "font" | "any";
@@ -148,11 +149,14 @@ function MediaPopover({ anchor, value, onChange, kind, label, node, slot, altKey
   const itemAlt = slot && altKey ? ((itemAt(slot.node.content, slot.path)?.[altKey] as string | undefined) ?? "") : null;
   // Background pictures (journal covers) can cover or fit their frame, not pan and zoom.
   const fits = slot?.slot.kind === "bg" ? (["fill", "fit"] as const) : (["fill", "fit", "free"] as const);
+  const key = slot ? `${slot.node.id}:${slot.path.join(".")}` : (node?.id ?? label);
+  // Zoom works on a covering picture (Cover or Free), not on Fit or a CSS background.
+  const zoomable = !!fit && isImage && fits.length === 3 && fit.fit !== "fit";
   return (
     <Popover anchor={anchor} onClose={onClose} side="left" className="ed-mediapop" label={label} width={260}>
       <div className="ed-mediapop-preview">
         {isImage && fit ? (
-          <FocalPicker src={value!} x={fit.focalX} y={fit.focalY} onChange={(focalX, focalY) => setFit({ focalX, focalY }, `focal:${slot ? `${slot.node.id}:${slot.path.join(".")}` : (node?.id ?? label)}`)} />
+          <FocalPicker src={value!} x={fit.focalX} y={fit.focalY} onChange={(focalX, focalY) => setFit({ focalX, focalY }, `focal:${key}`)} />
         ) : isImage ? (
           <img src={value} alt="" />
         ) : (
@@ -185,6 +189,7 @@ function MediaPopover({ anchor, value, onChange, kind, label, node, slot, altKey
           ))}
         </div>
       ) : null}
+      {zoomable ? <ZoomSlider zoom={fit!.fit === "free" ? fit!.zoom : 1} onChange={(z) => setFit(zoomPatch(fit!, z), `zoom:${key}`)} /> : null}
       {fit && isImage ? (
         <button type="button" className="ed-btn ed-btn-sm ed-mediapop-fill" title="Cover the frame again, centred on the focal point" onClick={() => setFit({ ...FILL_FRAME })}>
           Fill frame
@@ -205,7 +210,7 @@ function MediaPopover({ anchor, value, onChange, kind, label, node, slot, altKey
         <span>Link</span>
         <TextInput ariaLabel={`${label} URL`} value={value ?? ""} placeholder="Paste a URL" onCommit={onChange} />
       </label>
-      {fit ? <p className="ed-hint">{slot?.slot.kind === "bg" ? "Double-click the picture on the canvas to move it inside its frame." : "Double-click the picture on the canvas to move and scale it inside its frame."}</p> : null}
+      {fit ? <p className="ed-hint">{slot?.slot.kind === "bg" ? "Double-click the picture on the canvas to move it inside its frame." : "Drag the focal point to choose where to zoom, or double-click the picture on the canvas to move and scale it."}</p> : null}
     </Popover>
   );
 }

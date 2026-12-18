@@ -10,26 +10,50 @@ export const anchorOf = (el: Element): Anchor => {
 };
 
 /**
+ * Where a popover of size `box` goes beside `anchor`, kept inside the window (`view`) with an 8px
+ * margin: below or beside its anchor, moved up when it would run off the bottom, and never taller
+ * than the window (it scrolls inside past that).
+ */
+export function popoverPlace(anchor: Anchor, box: { w: number; h: number }, side: "below" | "left" | "right", view: { w: number; h: number }) {
+  const maxHeight = view.h - 16;
+  const w = box.w;
+  const h = Math.min(box.h, maxHeight);
+  const rawLeft = side === "left" ? anchor.x - w - 8 : side === "right" ? anchor.x + (anchor.w ?? 0) + 8 : anchor.x;
+  const rawTop = side === "below" ? anchor.y + (anchor.h ?? 0) + 4 : anchor.y;
+  const left = Math.max(8, Math.min(rawLeft, view.w - w - 8));
+  const top = Math.max(8, Math.min(rawTop, view.h - h - 8));
+  const anchorRight = anchor.x + (anchor.w ?? 0);
+  // If a below popover shifts left to stay inside the window, anchor its scale to the right edge.
+  const shiftedRight = side === "below" && left < rawLeft && Math.abs(left + w - anchorRight) <= Math.abs(left - anchor.x);
+  const origin = side === "left" ? "top right" : side === "right" ? "top left" : shiftedRight ? "top right" : "top left";
+  return { left, top, origin, maxHeight };
+}
+
+/**
  * A small frosted popover in screen space (portalled to <body>). It opens
  * below its anchor (or to its left when `side` is "left"), stays inside the
- * window, and closes on Esc or a press outside.
+ * window as it grows or the window changes, and closes on Esc or a press outside.
  */
 export function Popover({ anchor, onClose, children, className = "", side = "below", label, width }: { anchor: Anchor; onClose: () => void; children: ReactNode; className?: string; side?: "below" | "left" | "right"; label?: string; width?: number }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [pos, setPos] = useState<{ left: number; top: number; origin: string } | null>(null);
+  const [pos, setPos] = useState<{ left: number; top: number; origin: string; maxHeight: number } | null>(null);
   useLayoutEffect(() => {
     const el = ref.current!;
-    const w = el.offsetWidth;
-    const h = el.offsetHeight;
-    const rawLeft = side === "left" ? anchor.x - w - 8 : side === "right" ? anchor.x + (anchor.w ?? 0) + 8 : anchor.x;
-    const rawTop = side === "below" ? anchor.y + (anchor.h ?? 0) + 4 : anchor.y;
-    const left = Math.max(8, Math.min(rawLeft, window.innerWidth - w - 8));
-    const top = Math.max(8, Math.min(rawTop, window.innerHeight - h - 8));
-    const anchorRight = anchor.x + (anchor.w ?? 0);
-    // If a below popover shifts left to stay inside the window, anchor its scale to the right edge.
-    const shiftedRight = side === "below" && left < rawLeft && Math.abs(left + w - anchorRight) <= Math.abs(left - anchor.x);
-    const origin = side === "left" ? "top right" : side === "right" ? "top left" : shiftedRight ? "top right" : "top left";
-    setPos({ left, top, origin });
+    const place = () => {
+      const w = el.offsetWidth;
+      // Its full height, even while capped to the window (then it scrolls inside).
+      setPos(popoverPlace(anchor, { w, h: el.scrollHeight }, side, { w: window.innerWidth, h: window.innerHeight }));
+    };
+    place();
+    // Place it again whenever it changes size (a picture in it loading, a control appearing) or the window does.
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(place);
+    ro?.observe(el);
+    for (const child of Array.from(el.children)) ro?.observe(child);
+    addEventListener("resize", place);
+    return () => {
+      ro?.disconnect();
+      removeEventListener("resize", place);
+    };
   }, [anchor.x, anchor.y, anchor.w, anchor.h, side]);
   useEffect(() => {
     const down = (e: PointerEvent) => !ref.current?.contains(e.target as Node) && onClose();
@@ -54,7 +78,7 @@ export function Popover({ anchor, onClose, children, className = "", side = "bel
     };
   }, [onClose]);
   return createPortal(
-    <div ref={ref} className={`ed-pop ${className}`} data-side={side} role="dialog" aria-label={label} style={{ left: pos?.left ?? -9999, top: pos?.top ?? -9999, transformOrigin: pos?.origin, width }} onPointerDown={(e) => e.stopPropagation()}>
+    <div ref={ref} className={`ed-pop ${className}`} data-side={side} role="dialog" aria-label={label} style={{ left: pos?.left ?? -9999, top: pos?.top ?? -9999, transformOrigin: pos?.origin, width, maxHeight: pos?.maxHeight }} onPointerDown={(e) => e.stopPropagation()}>
       {children}
     </div>,
     document.body,
