@@ -1,5 +1,6 @@
 /* page-wide effects: the cutting mats' rulers and angle guides, and the focus transition */
 import { reduce } from './shared.js';
+import { focusStyle, REACH } from './focus.js';
 
 export function initMats(){
   /* ruler ticks + numbers along the top of each mat */
@@ -9,9 +10,10 @@ export function initMats(){
     new ResizeObserver(draw).observe(m);});
 }
 
-/* focus transition: the section nearest the middle of the screen is sharp; the rest shrink, fade and blur a little */
+/* focus transition ("calmer", Dec 2026): the section nearest the middle of the screen is as it is; the rest
+   shrink a touch and dim. No blur or grey: blur was heavy for phones and made the next section hard to read. */
 export function initFocus(){if(reduce)return;const fs=[...document.querySelectorAll('.ao .focus-sec')];let tick=false;
   function f(){tick=false;const vh=innerHeight,max=Math.max(1,document.documentElement.scrollHeight-vh),y=scrollY,top=Math.max(0,1-y/(vh*.4)),bot=Math.max(0,1-(max-y)/(vh*.4)),mid=vh*(.45-.25*top+.3*bot);
-    fs.forEach(s=>{if(s.hidden||!s.offsetParent)return;const r=s.getBoundingClientRect(),c=Math.max(r.top,Math.min(mid,r.bottom)),d=Math.min(1,Math.abs(c-mid)/(vh*.7)),e=d*d*(3-2*d);
-      s.style.transform=e<.002?'':`scale(${(1-.07*e).toFixed(4)})`;s.style.opacity=e<.002?'':(1-.55*e).toFixed(3);s.style.filter=e<.002?'':`blur(${(e*2.5).toFixed(2)}px) grayscale(${(e*.5).toFixed(2)})`;});}
+    fs.forEach(s=>{if(s.hidden||!s.offsetParent)return;const r=s.getBoundingClientRect(),c=Math.max(r.top,Math.min(mid,r.bottom)),d=Math.min(1,Math.abs(c-mid)/(vh*REACH)),e=d*d*(3-2*d);
+      Object.assign(s.style,focusStyle(e));});}
   addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(f);}},{passive:true});addEventListener('resize',f);f();}

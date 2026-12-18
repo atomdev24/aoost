@@ -62,5 +62,5 @@ body:has(.ao.wrap){background:#EFF0EC;padding-left:max(16px,env(safe-area-inset-
 .ao .head{position:relative}
 .ao .head .skull{position:absolute;right:0;bottom:0;width:clamp(56px,15vw,84px);height:auto;aspect-ratio:100/72}
 @keyframes spin{to{transform:rotate(360deg)}}
-.ao .focus-sec{transform-origin:50% 50%;will-change:transform,opacity,filter}
+.ao .focus-sec{transform-origin:50% 50%;will-change:transform,filter}
 `;
