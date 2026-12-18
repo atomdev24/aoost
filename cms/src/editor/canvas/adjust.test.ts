@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_FRAME_FIT } from "../../schema";
-import { coverClamp, dragImage, fillFrame, imageRect, panRange, scaleImage, type Size } from "./adjust";
+import { coverClamp, dragImage, fillFrame, imageRect, panRange, scaleImage, zoomTo, type Size } from "./adjust";
 
 const frame = { w: 400, h: 200 };
 const natural = { w: 1000, h: 1000 };
@@ -97,5 +97,30 @@ describe("free mode keeps the picture covering its frame", () => {
   it("Fill frame resets to cover, centred on the focal point", () => {
     const f = fillFrame({ ...free, zoom: 2.5, panX: -30, panY: 12, focalX: 25, focalY: 70 });
     expect(f).toEqual({ ...DEFAULT_FRAME_FIT, fit: "fill", focalX: 25, focalY: 70 });
+  });
+  describe("zoom slider", () => {
+    it("zooms Fill into the focal point as Free, and is Fill again at 100%", () => {
+      const f = { ...DEFAULT_FRAME_FIT, focalX: 30, focalY: 70 };
+      const z = zoomTo(f, 2);
+      expect(z).toMatchObject({ fit: "free", zoom: 2, panX: 0, panY: 0, focalX: 30, focalY: 70 });
+      expect(zoomTo(z, 1)).toMatchObject({ fit: "fill", zoom: 1 });
+    });
+    it("keeps a covering picture covering when zooming out", () => {
+      const fr: Size = { w: 400, h: 300 };
+      const nat: Size = { w: 1200, h: 600 };
+      let f = coverClamp({ ...DEFAULT_FRAME_FIT, fit: "free", zoom: 3, panX: 80, panY: -60 }, { ...DEFAULT_FRAME_FIT, fit: "free", zoom: 3 }, fr, nat);
+      for (const z of [2.5, 1.8, 1.2, 1]) {
+        f = zoomTo(f, z);
+        const r = panRange(f, fr, nat);
+        expect(f.panX).toBeGreaterThanOrEqual(r.x[0] - 0.01);
+        expect(f.panX).toBeLessThanOrEqual(r.x[1] + 0.01);
+        expect(f.panY).toBeGreaterThanOrEqual(r.y[0] - 0.01);
+        expect(f.panY).toBeLessThanOrEqual(r.y[1] + 0.01);
+      }
+      expect(f).toMatchObject({ fit: "fill", zoom: 1, panX: 0, panY: 0 });
+    });
+    it("never zooms below covering", () => {
+      expect(zoomTo(DEFAULT_FRAME_FIT, 0.5).zoom).toBe(1);
+    });
   });
 });

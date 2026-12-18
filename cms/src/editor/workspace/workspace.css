@@ -1376,6 +1376,9 @@
   position: fixed;
   z-index: 400;
   box-sizing: border-box;
+  /* Popover.tsx caps it to the window's height; past that it scrolls inside. */
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 8px;
   background: var(--ed-menu-bg);
   -webkit-backdrop-filter: var(--ed-menu-backdrop);
@@ -1971,6 +1974,11 @@ body:has(.ed-scrub.is-scrubbing) {
   flex-direction: column;
   gap: 8px;
   padding: 10px;
+}
+/* Capped to the window's height they scroll; their rows keep their size instead of squashing. */
+.ed-picker > *,
+.ed-mediapop > * {
+  flex-shrink: 0;
 }
 .ed-mediapop-preview {
   border-radius: 8px;
@@ -3732,4 +3740,18 @@ html[data-ed-theme="paper"] .ed-tag {
   font: 500 12px var(--ed-font);
   white-space: nowrap;
   pointer-events: none;
+}
+
+/* Zoom in the picture popover: label, slider and % on one line. */
+.ed-mediapop .ed-zoom {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  min-height: 0;
+  margin: 0;
+}
+.ed-mediapop .ed-zoom .ed-label {
+  color: var(--ed-sub);
+  font-size: 12px;
 }
