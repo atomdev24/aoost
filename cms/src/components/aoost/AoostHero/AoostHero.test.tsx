@@ -155,6 +155,9 @@ describe("AoostHero", () => {
     expect(renderNode("AoostHero", d)).not.toContain("hr-intro");
     const html = renderNode("AoostHero", { ...d, intro: "session", screen: { show: true } });
     expect(html).toContain('data-intro="session"');
+    // the falling line unless the clover is chosen
+    expect(html).not.toContain("data-intro-style");
+    expect(renderNode("AoostHero", { ...d, intro: "session", introStyle: "clover", screen: { show: true } })).toContain('data-intro-style="clover"');
     expect(html).toMatch(/class="hero-rect focus-sec[^"]*is-intro/);
     // the cover sits after the artwork and before the matte screen and the labels
     const i = html.indexOf("hr-intro"), track = html.indexOf("hr-track"), screen = html.indexOf("hr-screen"), top = html.indexOf("hr-top");

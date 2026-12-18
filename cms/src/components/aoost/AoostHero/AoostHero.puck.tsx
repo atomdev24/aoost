@@ -52,6 +52,14 @@ export const fields: Fields<AoostHeroContent> = {
       { label: "Once per visit", value: "session" },
     ],
   },
+  introStyle: {
+    type: "radio",
+    label: "Opening style",
+    options: [
+      { label: "Falling line", value: "line" },
+      { label: "Clover in dots", value: "clover" },
+    ],
+  },
   overlay: {
     type: "select",
     label: "Text over the artwork",
