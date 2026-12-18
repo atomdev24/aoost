@@ -3,6 +3,7 @@
    No labels unless a piece has plaque text: then a small "i" shows its plaque card. */
 import { overlays, placeholderCanvas, reduce } from './shared.js';
 import { plaqueParts } from './plaque.js';
+import { setSources } from './sources.js';
 import { viewerInner } from '../AoostViewer/viewer.markup';
 
 let viewer=null,vStage=null,vCount,vPrev,vNext,vInfo,vPlaque,lastFocus=null;
@@ -34,7 +35,7 @@ function ensure(){
 
 /** The piece itself: an image, a drawn canvas, or a placeholder. */
 function pieceEl(item){
-  if(item.src){const img=new Image();img.alt=item.alt||'Artwork';img.decoding='async';img.src=item.src;return img;}
+  if(item.src){const img=new Image();img.alt=item.alt||'Artwork';img.decoding='async';setSources(img,item.src,'100vw');return img;}
   if(item.fnArt){const cv=document.createElement('canvas');cv.width=800;cv.height=1000;item.fnArt(cv.getContext('2d'),800,1000);cv.setAttribute('role','img');cv.setAttribute('aria-label','Artwork');return cv;}
   const cv=placeholderCanvas(item.ph,1000);cv.setAttribute('role','img');cv.setAttribute('aria-label','Artwork');return cv;
 }

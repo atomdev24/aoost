@@ -20,7 +20,7 @@ describe("AoostJournals", () => {
     const html = renderNode("AoostJournals", d);
     expect(html.match(/class="jr"/g)).toHaveLength(4);
     expect(html).toContain('aria-label="Open journal: sketchbook 01" style="--r:-5deg;--i:0"');
-    expect(html).toContain("--cbg:url(&#x27;/art/j-star1.jpg&#x27;) center/cover no-repeat,#222");
+    expect(html).toContain("--cbg:url(&#x27;/art/j-star1.1600.webp&#x27;) center/cover no-repeat,#222");
     expect(html).toContain('<img class="st" src="/art/hear-no-evil-ring.png" alt=""/>');
     expect(html).toContain("--band:#7A1A1A");
     expect(html).toContain("<i>02</i><b>hear no evil</b><span>8 pages · 2025</span>");
@@ -100,7 +100,7 @@ describe("AoostJournals magazine", () => {
 
   it("a magazine with a cover image shows it, with no work-in-progress mark", () => {
     const html = shelf({ kind: "magazine", cover: "/art/mag/cover.webp" });
-    expect(html).toContain('<span class="jr-cv jr-magcv" style="--cbg:url(&#x27;/art/mag/cover.webp&#x27;) center/cover no-repeat,#F4F3EF;--tone:#333;--band:#141516"></span>');
+    expect(html).toContain('<span class="jr-cv jr-magcv" style="--cbg:url(&#x27;/art/mag/cover.1600.webp&#x27;) center/cover no-repeat,#F4F3EF;--tone:#333;--band:#141516"></span>');
     expect(html).not.toContain("jr-wip");
   });
 

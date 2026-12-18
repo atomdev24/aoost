@@ -1,8 +1,15 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { RefItem } from "../../model/refs";
+import { imageSources } from "../../render/media";
 import { InDock } from "../workspace/Dock";
 import { activateBreakpoint } from "./bridge";
 import { framePointAt, previewRefDrop, refToPage } from "./ref-page";
+/** A right-sized copy of an uploaded picture for how wide the board draws it, not the full upload. */
+function refPicture(src: string, shown: number): { src: string; srcSet?: string; sizes?: string } {
+  const s = imageSources(src);
+  return s.srcSet ? { ...s, sizes: `${Math.max(1, Math.ceil(shown))}px` } : s;
+}
+
 // Parked blocks render the page's own code, so they load only when one is on the board.
 const ParkedBlock = lazy(() => import("./ParkedBlock").then((m) => ({ default: m.ParkedBlock })));
 import { getRefs, loadRefs, lowerRef, moveRef, raiseRef, removeRef, selectRef, sizeRef, useRefs, setParkedText } from "./refs-store";
@@ -142,7 +149,7 @@ export function RefLayer({ pageId, zoom }: { pageId: string; zoom: number }) {
               <Suspense fallback={null}>
                 <ParkedBlock item={r} />
               </Suspense>
-            ) : <img src={r.src} alt="" draggable={false} />}
+            ) : <img {...refPicture(r.src, r.w * zoom)} alt="" draggable={false} />}
             {editing === r.id ? <ParkedTextEditor item={r} zoom={zoom} done={() => setEditing(null)} /> : null}
             {on ? (
               <>

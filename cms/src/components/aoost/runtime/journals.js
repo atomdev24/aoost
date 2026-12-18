@@ -1,7 +1,7 @@
 /* journals: A6 books on the mat, opened in a 3D viewer.
    Ported from the original page. The journals come from the block's fields (fromFields below);
    everything after that is the original script, including the Atom app's preview hook. */
-import { sourceAttrs } from './sources.js';
+import { sized, sourceAttrs } from './sources.js';
 import { blockData, overlays } from './shared.js';
 import { frameRatio, imgStyle, isPlain } from './crop.js';
 
@@ -61,6 +61,11 @@ const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const num=(v,d)=>{const n=+v;return Number.isFinite(n)?n:d;};
 const col=(v,d)=>/^#[0-9a-f]{3,8}$|^rgba?\([\d\s.,%]+\)$|^[a-z]+$/i.test(String(v||''))?v:d;
 const url=u=>String(u||'').replace(/'/g,'%27');
+/* right-sized copies (sources.js): how wide a picture is drawn, so a phone or a page never loads the full upload */
+const PAGE_W='(max-width: 640px) 100vw, 50vw',ITEM_W='(max-width: 640px) 60vw, 30vw',TIP_W='240px';
+const pic=(src,sizes)=>sourceAttrs(String(src||''),sizes,esc);
+/* a cover is a CSS background: one copy, big enough for the opened cover */
+const COVER_W=1600;
 
 /* Caveat (the "hand" font) loads only when a text item uses it */
 let caveat=false;function needHand(){if(caveat)return;caveat=true;const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&display=swap';document.head.appendChild(l);}
@@ -81,7 +86,7 @@ function media(it,p){const src=esc(it.src),poster=p.poster?` poster="${esc(p.pos
 function inner(it){const p=isObj(it.props)?it.props:{};
   switch(it.kind){
     case 'sticker':case 'photo':{const sh=p.shadow==='none'?'':' sh',lift=num(p.lift,0);
-      return {cls:`ji-${it.kind}${sh}`,style:lift?`--lift:${lift}`:'',html:`<img alt="" src="${esc(it.src)}" loading="lazy" draggable="false">${tapes(p)}`};}
+      return {cls:`ji-${it.kind}${sh}`,style:lift?`--lift:${lift}`:'',html:`<img alt="" ${pic(it.src,ITEM_W)} loading="lazy" draggable="false">${tapes(p)}`};}
     case 'gif':case 'video':{const m=['circle','star','blob','polaroid','tv','torn'].includes(p.mask)?p.mask:'none';
       return {cls:`ji-media jm-${m}`,style:`--ar:${num(p.aspect,1)}`,html:`<span class="jm-fr"><span class="jm-in">${media(it,p)}</span></span>`};}
     case 'tape':{const c=TAPE[p.style]||'jt-mask';return {cls:'ji-tape',style:p.color?`--tc:${col(p.color,'')}`:'',html:`<i class="jt ${c}"></i>`};}
@@ -92,8 +97,8 @@ function inner(it){const p=isObj(it.props)?it.props:{};
       return {cls:'ji-doodle'+(p.draw?' jd-draw':''),style:`--ar:${vb[2]/Math.max(1,vb[3])}`,html:`<svg viewBox="${vb.join(' ')}" fill="none" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="none">${paths}</svg>`};}
     case 'clip':{const s=CLIPS[p.style]?p.style:'paperclip';return {cls:'ji-clip',style:`--ar:${CLIP_ASPECT[s]}`,html:CLIPS[s](col(p.color,s==='pin'?'#E5484D':'#8E9196'))};}
     case 'flap':{const b=isObj(p.back)?p.back:{},hinge=p.hinge==='left'?'left':'top';
-      const back=b.kind==='text'?`<span class="jf-txt">${esc(b.text||'').replace(/\n/g,'<br>')}</span>`:b.src?`<img alt="" src="${esc(b.src)}" loading="lazy">`:'';
-      return {cls:`ji-flap jh-${hinge}`,style:`--ar:${num(p.aspect,1)}`,html:`<span class="jf-back">${back}</span><span class="jf-front"><img alt="" src="${esc(p.front||it.src||'')}" loading="lazy"></span>`};}
+      const back=b.kind==='text'?`<span class="jf-txt">${esc(b.text||'').replace(/\n/g,'<br>')}</span>`:b.src?`<img alt="" ${pic(b.src,ITEM_W)} loading="lazy">`:'';
+      return {cls:`ji-flap jh-${hinge}`,style:`--ar:${num(p.aspect,1)}`,html:`<span class="jf-back">${back}</span><span class="jf-front"><img alt="" ${pic(p.front||it.src||'',ITEM_W)} loading="lazy"></span>`};}
   }
   return null;}
 /* one item's box: position, size, rotation, skew, stacking */
@@ -112,7 +117,7 @@ function layerHTML(off){return `<div class="it-l${off?' sp':''}"${off?` style="-
 
 /* ---------- covers ---------- */
 /* an image cover sits on the cover colour, so a transparent image (a library sticker) never shows what's behind the board */
-const coverStyle=j=>(j.cover?`--cbg:url('${url(j.cover)}') center/cover no-repeat,${j.cbg||'#222'}`:`--cbg:${j.cbg||'#222'}`)+`;--tone:${j.tone||'#333'};--band:${j.band||'#141516'}`;
+const coverStyle=j=>(j.cover?`--cbg:url('${url(sized(j.cover,COVER_W))}') center/cover no-repeat,${j.cbg||'#222'}`:`--cbg:${j.cbg||'#222'}`)+`;--tone:${j.tone||'#333'};--band:${j.band||'#141516'}`;
 function coverExtras(j,shelfCover){const p=j.props||{};let h='';
   if(p.wear==='light'||p.wear==='heavy')h+=`<span class="jw jw-${p.wear}"></span>`;
   if(p.title_stamp)h+=`<span class="jstamp${p.cover_text==='light'?' lt':''}">${esc(j.title)}</span>`;
@@ -121,7 +126,7 @@ function coverExtras(j,shelfCover){const p=j.props||{};let h='';
 /* cover material (kraft board, worn leather): a class on the cover and a texture layer under the sticker */
 const matCls=j=>j.mat?` cv-${j.mat}${j.cover?' cv-img':''}`:'';
 const matLayer=j=>j.mat?'<span class="jmat"></span>':'';
-const coverInner=j=>`${matLayer(j)}${j.sticker?`<img class="st" src="${esc(j.sticker)}" alt="">`:''}<span class="jr-coil"></span><span class="jr-tip"><img src="${esc(j.cover||j.sticker||'')}" alt=""></span><span class="jr-deb">${esc(j.title)}</span><span class="jr-stk">${(j.stk||[]).map((u,k)=>`<img src="${u}" alt="" style="--k:${k}">`).join('')}</span><span class="jr-band"></span>${coverExtras(j)}<span class="jr-lbl">${esc(j.title)}</span>`;
+const coverInner=j=>`${matLayer(j)}${j.sticker?`<img class="st" ${pic(j.sticker,ITEM_W)} alt="">`:''}<span class="jr-coil"></span><span class="jr-tip"><img ${pic(j.cover||j.sticker||'',TIP_W)} alt=""></span><span class="jr-deb">${esc(j.title)}</span><span class="jr-stk">${(j.stk||[]).map((u,k)=>`<img src="${u}" alt="" style="--k:${k}">`).join('')}</span><span class="jr-band"></span>${coverExtras(j)}<span class="jr-lbl">${esc(j.title)}</span>`;
 const ribbon=j=>{const r=(j.props||{}).ribbon;return r&&r!=='none'?`<span class="jrib" style="--rib:${col(r,'#C8161F')}"></span>`:'';};
 
 function shelfButton(j,i){const b=document.createElement('button');b.type='button';b.className='jr';b.style.setProperty('--r',(j.r||0)+'deg');
@@ -136,19 +141,21 @@ function shelfButton(j,i){const b=document.createElement('button');b.type='butto
    (Alex, 17 Dec: no lighting or shadows once it's open). Without WebGL or the file, the picture stays. */
 let mag3dLoad=null;
 const loadMag3d=()=>mag3dLoad||(mag3dLoad=new Promise((ok,no)=>{if(window.aoostMag3d)return ok(window.aoostMag3d);const s=document.createElement('script');s.src='/magazine/mag3d.js';s.async=true;s.onload=()=>window.aoostMag3d?ok(window.aoostMag3d):no();s.onerror=no;document.head.appendChild(s);}));
+/* the 3D magazine draws a page up to 1200 px wide (magazine/app.js PX) */
+const TEX_W=1200;
 function magData(j){
   const light=(document.querySelector('.jr-light')||{dataset:{}}).dataset.sun||'/art/aoost_mat_window2_sunlight_3000x1650.webp';
   const pages=[];let carry=null;
   j.pages.forEach(p=>{
     if(carry){pages.push(carry);carry=null;return;}
-    if(typeof p==='string')return pages.push({img:p});
-    const pr=p.props||{},img=p.scan||p.full||null;
+    if(typeof p==='string')return pages.push({img:sized(p,TEX_W)});
+    const pr=p.props||{},src=p.scan||p.full||null,img=src&&sized(src,pr.spread?TEX_W*2:TEX_W);
     const texts=(p.items||[]).filter(it=>it.kind==='text').map(it=>{const q=isObj(it.props)?it.props:{};return {text:String(q.text||''),x:+it.x||0,y:+it.y||0,size:+q.size||.024,color:typeof q.color==='string'?q.color:''};});
     const pg={img,dark:pr.paper==='black',texts};
     if(pr.spread&&img){pg.half=0;carry={img,half:1,texts:[]};}
     pages.push(pg);});
   if(carry)pages.push(carry);
-  return {title:j.title,cover:j.cover,light,pages};}
+  return {title:j.title,cover:sized(j.cover,TEX_W),light,pages};}
 function mag3d(j,b){
   loadMag3d().then(M=>{const host=b.querySelector('.jr-cv');if(host&&b.isConnected)M.shelf(host,magData(j));}).catch(()=>{});}
 /* a mockup keeps its own shape: same height on the shelf, width from the picture */
@@ -159,11 +166,11 @@ JOURNALS.forEach((j,i)=>shelf.appendChild(shelfButton(j,i)));
 const PAPERS=['dots','lined','graph','blank','kraft','black','tracing'];
 /* a picture that fills the page, framed by its crop */
 const styleAttr=crop=>{const s=imgStyle(crop);return s?` style="${s}"`:'';};
-const fullImg=(src,crop,cls='full')=>`<img class="${cls}" src="${esc(src)}" alt=""${styleAttr(crop)}>`;
+const fullImg=(src,crop,cls='full')=>`<img class="${cls}" ${pic(src,cls.includes('sp-')||num((crop||{}).zoom,1)>1?'100vw':PAGE_W)} alt=""${styleAttr(crop)}>`;
 /* a photo taped to the page: its own shape, or cropped to a shape (and zoomed) by its crop */
 function picHTML(p){const r=frameRatio(p.crop);
-  if(!r)return `<div class="pic" style="--t:${p.t||'-2deg'}"><img src="${p.pic}" alt="" loading="lazy"></div>`;
-  return `<div class="pic crop" style="--t:${p.t||'-2deg'}"><span class="pic-fr" style="--ar:${r}"><img src="${esc(p.pic)}" alt="" loading="lazy"${styleAttr(p.crop)}></span></div>`;}
+  if(!r)return `<div class="pic" style="--t:${p.t||'-2deg'}"><img ${pic(p.pic,ITEM_W)} alt="" loading="lazy"></div>`;
+  return `<div class="pic crop" style="--t:${p.t||'-2deg'}"><span class="pic-fr" style="--ar:${r}"><img ${pic(p.pic,num((p.crop||{}).zoom,1)>1?PAGE_W:ITEM_W)} alt="" loading="lazy"${styleAttr(p.crop)}></span></div>`;}
 const inHTML=p=>{const date=p.date?`<span class="date">${esc(p.date)}</span>`:'',note=p.note?`<span class="hand">${esc(p.note).replace(/\n/g,'<br>')}</span>`:'';
   return p.pic||date||note?`<div class="in">${date}${p.pic?picHTML(p):''}${note}</div>`:'';};
 function page(p,n,dark,mag){
@@ -178,7 +185,7 @@ function page(p,n,dark,mag){
   const note=p.note?`<span class="hand">${esc(p.note).replace(/\n/g,'<br>')}</span>`:'';
   let mid='';
   if(p.pic)mid=picHTML(p);
-  else if(p.raw)mid=`<div class="pic raw"><img src="${p.raw}" alt="" loading="lazy"></div>`;
+  else if(p.raw)mid=`<div class="pic raw"><img ${pic(p.raw,ITEM_W)} alt="" loading="lazy"></div>`;
   else if(p.sw)mid=`<div class="sw">${p.sw.map(c=>`<i style="--c:${c}"></i>`).join('')}</div>`;
   return {cls:dark?'dark':'dots',html:`<div class="in">${date}${mid}${note}</div><span class="pn">${n}</span>`};}
 
@@ -205,7 +212,7 @@ const insideBack=j=>j.mag?{cls:'pp-blank',html:''}:({cls:'end',style:`--end:${j.
 
 function build(j){
   const leaves=[];const P=j.pages,pr=j.props||{};
-  const back=pr.back_cover_url?`--cbg:url('${url(pr.back_cover_url)}') center/cover no-repeat,${j.cbg||'#222'};--band:${j.band||'#141516'}`:coverStyle(j);
+  const back=pr.back_cover_url?`--cbg:url('${url(sized(pr.back_cover_url,COVER_W))}') center/cover no-repeat,${j.cbg||'#222'};--band:${j.band||'#141516'}`:coverStyle(j);
   leaves.push({f:{cls:'cover cvx'+matCls(j),style:coverStyle(j),html:coverInner(j),citems:j.citems},b:insideFront(j)});
   const faces=facesOf(j);
   for(let k=0;k<P.length;k+=2)leaves.push({f:faces[k],b:faces[k+1]});
