@@ -1,9 +1,11 @@
-/* The hero's opening: the screen tunes in. A blank screen in the screen's dark tone; one dot
+/* The hero's opening, clover style (the falling-line style is in intro-line.js): the screen tunes in. A blank screen in the screen's dark tone; one dot
    lights; the clover builds itself out of dots (lit by the metal fixture's own shading, like the
    dot board); it squashes into one row of dots that fuses into a bright line; the line runs out
    to both edges and opens up and down onto the artwork, a little overexposed, then settles
    (a CRT switching on). Drawn on a canvas inside .hr-intro, under the matte screen, so the glass
    is over it too. Returns a promise that resolves when the artwork is showing (the reel waits). */
+
+import { playLine } from './intro-line.js';
 
 const CLOVER = '/art/aoost_clover_symbol_shaded_360.png';
 const SEEN = 'aoost.intro.seen';
@@ -37,6 +39,8 @@ export function startIntro(header) {
 
   const tone = getComputedStyle(header).getPropertyValue('--sc-tone').trim() || '#000';
   cover.classList.add('is-playing');
+  // the falling-line style (intro-line.js); the clover one follows
+  if (header.dataset.introStyle !== 'clover') return playLine(header, cover, tone, () => header.classList.remove('is-intro')).then(finish);
   const cv = document.createElement('canvas');
   cover.appendChild(cv);
   const ctx = cv.getContext('2d');

@@ -70,6 +70,11 @@ export const AoostHeroContent = z.object({
    * switching on). "always": every page load; "session": once per visit. Older content: off.
    */
   intro: z.enum(["off", "always", "session"]).optional(),
+  /**
+   * Which opening: "line" (a line falls from the top, lands in the middle and becomes the line that
+   * opens onto the artwork) or "clover" (the clover in dots squashing into the line). Older content: line.
+   */
+  introStyle: z.enum(["line", "clover"]).optional(),
   /** Darken the artwork (0 = as it is, 0.8 = very dark), under the text and the glass. Older content: 0.15. */
   artDim: z.number().min(0).max(0.8).optional(),
   /** Seconds each artwork stays before the strip moves on. */
@@ -484,6 +489,7 @@ export const AoostHero = defineComponent<AoostHeroContent>({
           className={`hero-rect focus-sec${heightClasses(content)}${joined ? " sc-joined" : ""}${intro ? " is-intro" : ""}${content.reelBar === false ? " no-bar" : ""}${content.reelViewer === false ? " no-viewer" : ""}${pan ? " pan" : ""}`}
           style={pan || toneVar ? { ...pan, ...toneVar } : undefined}
           data-intro={intro ?? undefined}
+          data-intro-style={intro && content.introStyle === "clover" ? "clover" : undefined}
           data-motion={pan ? "keep" : undefined}
           aria-label="Artwork"
           data-parallax-inner=""
