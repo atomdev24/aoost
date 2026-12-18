@@ -1,4 +1,4 @@
-import { imageSources } from "../../../render/media";
+import { imageSources, sizedImage } from "../../../render/media";
 import type { CSSProperties } from "react";
 import { z } from "zod";
 import { ResponsiveFrameFit } from "../../../schema";
@@ -10,6 +10,9 @@ import { css } from "./AoostJournals.styles";
 import { magazineCss } from "./magazine.styles";
 import { KRAFT_BROWN, materialCss } from "./materials.styles";
 import { roomCss } from "./room.styles";
+
+/** A cover is a CSS background (one copy, no srcset): big enough for the opened cover. Same as the script (runtime/journals.js). */
+const COVER_W = 1600;
 
 /** A page inside a journal. Empty pages show as "work in progress". */
 export const AoostJournalPage = z.object({
@@ -121,7 +124,7 @@ function ShelfBook({ j, i }: { j: AoostJournal; i: number }) {
   const o = j.options ?? {};
   const mat = materialOf(j);
   const base = j.coverColor || (mat === "kraft" ? KRAFT_BROWN : "#222");
-  const cover = { "--cbg": j.cover ? `url('${j.cover.replace(/'/g, "%27")}') center/cover no-repeat,${base}` : base, "--tone": "#333", "--band": j.band || "#141516" } as CSSProperties;
+  const cover = { "--cbg": j.cover ? `url('${sizedImage(j.cover, COVER_W).replace(/'/g, "%27")}') center/cover no-repeat,${base}` : base, "--tone": "#333", "--band": j.band || "#141516" } as CSSProperties;
   const caption = (
     <>
       <span className="jr-n">0{i + 1}</span>
@@ -137,7 +140,7 @@ function ShelfBook({ j, i }: { j: AoostJournal; i: number }) {
   if (j.kind === "magazine" && !j.mockup)
     return (
       <button type="button" className="jr jr-mag" aria-label={`Open magazine: ${j.title}`} style={shelfStyle(j, i)}>
-        <span className="jr-cv jr-magcv" style={j.cover ? ({ "--cbg": `url('${j.cover.replace(/'/g, "%27")}') center/cover no-repeat,${j.coverColor || MAG_PAPER}`, "--tone": "#333", "--band": j.band || "#141516" } as CSSProperties) : undefined}>
+        <span className="jr-cv jr-magcv" style={j.cover ? ({ "--cbg": `url('${sizedImage(j.cover, COVER_W).replace(/'/g, "%27")}') center/cover no-repeat,${j.coverColor || MAG_PAPER}`, "--tone": "#333", "--band": j.band || "#141516" } as CSSProperties) : undefined}>
           {j.cover ? null : <span className="jr-wip">work in progress</span>}
         </span>
         {caption}

@@ -12,6 +12,13 @@ export function sources(src){
   if(src.startsWith('/media/')&&RASTER.test(src))return {src:`${src}?w=960`,srcset:UPLOAD.map(w=>`${src}?w=${w} ${w}w`).join(', ')};
   return {src};
 }
+/** One copy at least `w` px wide (or the biggest there is), for a CSS background or a 3D texture, which can't use srcset. */
+export function sized(src,w){
+  if(!src)return src;
+  if(src.startsWith('/art/')&&RASTER.test(src)&&!/\.\d+\.webp$/.test(src))return variant(src,STATIC.find(x=>x>=w)||STATIC[STATIC.length-1]);
+  if(src.startsWith('/media/')&&RASTER.test(src)&&!src.includes('?'))return `${src}?w=${UPLOAD.find(x=>x>=w)||UPLOAD[UPLOAD.length-1]}`;
+  return src;
+}
 /** The smallest copy, for reading a picture's colours rather than showing it. */
 export function smallest(src){const s=sources(src);return s.srcset?s.srcset.split(', ')[0].split(' ')[0]:src;}
 /** Point an <img> at the right size for how wide it's drawn (`sizes`, as in HTML). */

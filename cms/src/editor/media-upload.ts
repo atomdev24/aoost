@@ -1,4 +1,4 @@
-import { IMAGE_WIDTHS } from "../render/media";
+import { IMAGE_WIDTHS, needsSizes } from "../render/media";
 import { DEMO } from "./demo";
 import { MAX_UPLOAD, type MediaItem } from "./media";
 import { startUpload, updateUpload, UploadCancelled } from "./uploads";
@@ -30,14 +30,18 @@ async function toWebp(bitmap: ImageBitmap, width: number): Promise<Blob | null> 
   }
 }
 
-/** WebP copies at the site's widths, never wider than the original. */
+/**
+ * WebP copies at the site's widths, never wider than the original. The first size the picture is
+ * narrower than gets a copy at the picture's own width, so asking for that size (or more) still
+ * gets a small WebP instead of the full original (see needsSizes).
+ */
 async function makeVariants(bitmap: ImageBitmap, cancelled = () => false): Promise<Map<number, Blob>> {
   const out = new Map<number, Blob>();
   for (const w of IMAGE_WIDTHS) {
     if (cancelled()) break;
-    if (w >= bitmap.width) continue;
-    const blob = await toWebp(bitmap, w);
+    const blob = await toWebp(bitmap, Math.min(w, bitmap.width));
     if (blob) out.set(w, blob);
+    if (w >= bitmap.width) break;
   }
   return out;
 }
@@ -45,12 +49,12 @@ async function makeVariants(bitmap: ImageBitmap, cancelled = () => false): Promi
 const FILLED = new Set<string>();
 /**
  * Pictures stored without resized copies (uploaded by Claude through the connector, or before
- * Safari could make them) get them here, a few at a time when the media library opens, so the
+ * Safari could make them), or without the own-width copy a small picture now gets, get them here, in the background when the media library opens (up to 30 each time), so the
  * site stops sending visitors the full-size original. Quietly does nothing if it can't.
  */
-export async function fillMissingSizes(items: MediaItem[], limit = 6): Promise<MediaItem[]> {
+export async function fillMissingSizes(items: MediaItem[], limit = 30): Promise<MediaItem[]> {
   if (DEMO) return [];
-  const todo = items.filter((i) => i.kind === "image" && RASTER.test(i.key) && !i.variants.length && (i.width ?? Infinity) > IMAGE_WIDTHS[0] && !FILLED.has(i.key)).slice(0, limit);
+  const todo = items.filter((i) => i.kind === "image" && RASTER.test(i.key) && needsSizes(i.width, i.variants) && !FILLED.has(i.key)).slice(0, limit);
   const done: MediaItem[] = [];
   for (const item of todo) {
     FILLED.add(item.key);
