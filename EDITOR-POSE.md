@@ -16,8 +16,13 @@ from the model.
   the remeshed `Clover` has rings in its surface that its Blender material hides. "Your file…"
   opens any .glb for the visit (not saved: a view must name a model everyone can load).
 - *Posing.* The model turns, the camera and light stay: drag to turn (turntable: turn round the up
-  axis, then tip towards you), shift-drag or two fingers to move, wheel or pinch to zoom; sliders
-  for turn, tip, roll, zoom and lens (flat, like a technical drawing, to wide). Quick views: front,
+  axis, then tip towards you), wheel or pinch to zoom; sliders for turn, tip, roll, zoom and lens
+  (flat, like a technical drawing, to wide). *Moving* (Alex, 19 Dec): a **Turn | Move** switch by
+  Lock sets what a plain drag does (shift swaps it; right- or middle-drag and two fingers always
+  move), arrow keys nudge the focused preview (shift: further, one undo per run), and "Left /
+  right", "Up / down" sliders sit under Frame. The model can go further off centre when zoomed in
+  (up to ±zoom halves of the frame, max 4), so any part can be brought to the middle. Saved views
+  keep where it sits (x, y). Quick views: front,
   ¾, side, back, top, below. **Lock** stops the model moving (the look still changes); a saved view
   opens locked.
 - *Looks.* Metal (studio reflections), Clay (matte, for drawing reference), Line art, Sketch

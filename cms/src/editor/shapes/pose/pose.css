@@ -10,6 +10,13 @@
 .pose-preview canvas:active {
   cursor: grabbing;
 }
+.pose-preview canvas.is-move {
+  cursor: move;
+}
+.pose-preview canvas:focus-visible {
+  outline: 2px solid var(--ed-accent);
+  outline-offset: 2px;
+}
 .pose-preview canvas.is-locked {
   cursor: default;
 }
@@ -26,6 +33,17 @@
   margin: -4px 0 0;
   color: var(--ed-hint);
   font-size: var(--ed-fs-hint);
+}
+.pose-tool {
+  grid-template-columns: repeat(2, auto);
+}
+.pose-tool button {
+  min-height: 30px;
+  padding: 0 12px;
+}
+.pose-tool button:disabled {
+  cursor: default;
+  opacity: 0.45;
 }
 .pose-lock {
   display: inline-flex;

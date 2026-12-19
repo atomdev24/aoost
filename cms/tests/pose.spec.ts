@@ -93,6 +93,54 @@ test("pose the skull, lock it, save the view, make a sticker", async ({ page }) 
   expect(corner).toEqual({ alpha: 0, w: 2400, middle: 255 });
 });
 
+test("move the model: the Move switch, shift-drag, arrow keys and the sliders", async ({ page }) => {
+  test.setTimeout(90_000);
+  await signIn(page, password!);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/admin/pose");
+  await expect(page.locator(".pose-loading")).toBeHidden({ timeout: 20_000 });
+  const across = async () => Number(await page.getByLabel("Left / right", { exact: true }).inputValue());
+  const upDown = async () => Number(await page.getByLabel("Up / down", { exact: true }).inputValue());
+  const canvas = page.locator(".pose-preview canvas");
+  const box = (await canvas.boundingBox())!;
+  const drag = async (dx: number, dy: number, shift = false) => {
+    if (shift) await page.keyboard.down("Shift");
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 + dx, box.y + box.height / 2 + dy, { steps: 4 });
+    await page.mouse.up();
+    if (shift) await page.keyboard.up("Shift");
+  };
+
+  // Move: a plain drag moves right and up, and doesn't turn.
+  await page.getByRole("radio", { name: "Move" }).click();
+  const turned = await turn(page);
+  await drag(60, -40);
+  await expect.poll(across).toBeGreaterThan(0.1);
+  expect(await upDown()).toBeGreaterThan(0.1);
+  expect(await turn(page)).toBe(turned);
+  // Shift-drag turns while Move is on.
+  await drag(60, 0, true);
+  await expect.poll(() => turn(page)).not.toBe(turned);
+
+  // Arrow keys nudge; one undo puts a run of presses back.
+  await page.getByRole("button", { name: "Centre and fit" }).click();
+  await canvas.focus();
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowLeft");
+  await expect.poll(across).toBeCloseTo(-0.04, 3);
+  await page.waitForTimeout(700);
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect.poll(across).toBe(0);
+
+  // Zoomed in, the model can move further than half the frame.
+  await page.getByRole("radio", { name: "Turn" }).click();
+  await page.getByLabel("Zoom", { exact: true }).fill("3");
+  await page.getByLabel("Left / right", { exact: true }).fill("2");
+  await expect.poll(across).toBe(2);
+  await expect.poll(() => drawn(page)).toBeGreaterThan(3);
+});
+
 test("the 3D side opens from the Shapes switch, and fits a phone", async ({ page }) => {
   test.setTimeout(90_000);
   await signIn(page, password!);
