@@ -252,3 +252,82 @@
   height: 100%;
   object-fit: cover;
 }
+.pose-arrange {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+.pose-lights {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.pose-arrange .lk-btn,
+.pose-lights .lk-btn {
+  padding-inline: 4px;
+  white-space: nowrap;
+}
+.pose-scope {
+  grid-template-columns: repeat(2, 1fr);
+}
+@media (max-width: 420px) {
+  .pose-arrange,
+  .pose-lights {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+/* More exports dialog. */
+.pose-more {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 0 16px 16px;
+  max-height: min(75vh, 720px);
+  overflow-y: auto;
+}
+.pose-more section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--ed-line);
+}
+.pose-more section:last-child {
+  border-bottom: 0;
+}
+.pose-more h4 {
+  margin: 0;
+  color: var(--ed-text);
+  font: 600 var(--ed-fs-field) / 1.2 var(--ed-font);
+}
+.pose-more p {
+  margin: 0;
+}
+.pose-more-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.pose-more-seg {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--ed-sub);
+  font-size: var(--ed-fs-label);
+}
+.pose-more-seg .shp-choice {
+  display: flex;
+}
+.pose-more-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.pose-more-actions progress {
+  flex: 1 1 120px;
+  accent-color: var(--ed-accent);
+}
+.pose-more-seg .shp-choice button {
+  white-space: nowrap;
+}

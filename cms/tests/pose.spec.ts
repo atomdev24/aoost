@@ -206,6 +206,53 @@ test("several models, guides, a background picture and a shadow", async ({ page 
   expect(corner).toEqual({ alpha: 255, dark: false });
 });
 
+test("a look for each model, order, light presets, a spekboom, and the other exports", async ({ page }) => {
+  test.setTimeout(150_000);
+  await signIn(page, password!);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/admin/pose");
+  await expect(page.locator(".pose-loading")).toBeHidden({ timeout: 20_000 });
+
+  // Two models; the second becomes a spekboom in pink line art, the first stays metal.
+  await page.getByRole("button", { name: "+ Add" }).click();
+  await page.locator(".pose-models button", { hasText: /^Spekboom$/ }).click();
+  await expect(page.locator(".pose-object[role=radio]")).toHaveText(["Skull", "Spekboom"]);
+  await expect(page.locator(".pose-loading")).toBeHidden({ timeout: 20_000 });
+  await page.getByRole("tab", { name: "Look" }).click();
+  await page.getByRole("radio", { name: "Spekboom only" }).click();
+  await page.locator(".pose-looks button", { hasText: "Neon" }).click();
+  await expect(page.getByRole("radio", { name: "Line art" })).toHaveAttribute("aria-checked", "true");
+  await page.getByRole("radio", { name: "All models" }).click();
+  await expect(page.getByRole("radio", { name: "Metal" })).toHaveAttribute("aria-checked", "true");
+  await page.locator(".pose-lights button", { hasText: "Rim" }).click();
+  expect(Number(await page.getByLabel("Rim light", { exact: true }).inputValue())).toBeCloseTo(0.9);
+
+  // Back: the spekboom goes behind the skull (first in the list).
+  await page.getByRole("tab", { name: "Pose" }).click();
+  await page.getByRole("button", { name: "Send back" }).click();
+  await expect(page.locator(".pose-object[role=radio]")).toHaveText(["Spekboom", "Skull"]);
+  await page.getByRole("button", { name: "Line up" }).click();
+  await page.getByRole("button", { name: "Space evenly" }).click();
+
+  // More exports: a sticker sheet (A4 PNG) and the line art as an SVG.
+  await page.getByRole("button", { name: "More…" }).click();
+  const section = (n: number) => page.locator(".pose-more section").nth(n);
+  await page.getByRole("radio", { name: "4", exact: true }).click();
+  await page.getByRole("button", { name: "Make the sheet" }).click();
+  await expect(section(1).getByRole("button", { name: /^Download/ })).toBeVisible({ timeout: 60_000 });
+  let download = page.waitForEvent("download");
+  await section(1).getByRole("button", { name: /^Download/ }).click();
+  const sheet = (await import("node:fs")).readFileSync((await (await download).path())!);
+  expect(sheet.readUInt32BE(16)).toBe(2480);
+  await page.getByRole("button", { name: "Make the SVG" }).click();
+  await expect(section(2).getByRole("button", { name: /^Download/ })).toBeVisible({ timeout: 60_000 });
+  download = page.waitForEvent("download");
+  await section(2).getByRole("button", { name: /^Download/ }).click();
+  const svg = (await import("node:fs")).readFileSync((await (await download).path())!, "utf8");
+  expect(svg).toMatch(/^<svg[^>]*viewBox/);
+  expect((svg.match(/<path /g) ?? []).length).toBeGreaterThan(20);
+});
+
 test("the 3D side opens from the Shapes switch, and fits a phone", async ({ page }) => {
   test.setTimeout(90_000);
   await signIn(page, password!);

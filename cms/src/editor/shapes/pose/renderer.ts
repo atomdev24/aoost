@@ -26,7 +26,7 @@ import {
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { backdropRect, objectsOf, shadowOf, STYLES, type ModelId, type PoseView } from "../../../model/poses";
+import { backdropRect, lookOf, objectsOf, shadowOf, STYLES, type ModelId, type PoseView } from "../../../model/poses";
 import { COMPOSITE_FRAG, FULLSCREEN_VERT, ND_FRAG, ND_VERT } from "./shaders";
 
 /** How each model is stood up before posing (degrees about x, y, z): front = facing you. */
@@ -91,10 +91,12 @@ export function loadPicture(url: string): Promise<HTMLImageElement> {
   return p;
 }
 
-/** Up to 600 points spread over a model's surface (its own space), to find where it sits on screen. */
+/**
+ * Up to 600 points spread over a model's surface, to find where it sits on screen. In the space the
+ * loaded model sits in (its own centring and scale included), as its copy under each pivot does.
+ */
 function samplePoints(model: Object3D): Vector3[] {
   model.updateMatrixWorld(true);
-  const inv = model.matrixWorld.clone().invert();
   const meshes: Mesh[] = [];
   model.traverse((o) => (o as Mesh).isMesh && meshes.push(o as Mesh));
   const total = meshes.reduce((n, m) => n + (m.geometry.getAttribute("position")?.count ?? 0), 0) || 1;
@@ -104,7 +106,7 @@ function samplePoints(model: Object3D): Vector3[] {
     if (!pos) continue;
     const take = Math.max(8, Math.round((600 * pos.count) / total));
     const step = Math.max(1, Math.floor(pos.count / take));
-    const to = inv.clone().multiply(m.matrixWorld);
+    const to = m.matrixWorld;
     for (let i = 0; i < pos.count; i += step) out.push(new Vector3().fromBufferAttribute(pos, i).applyMatrix4(to));
   }
   return out;
@@ -141,6 +143,7 @@ export class PoseRenderer {
   private nd = new ShaderMaterial({ vertexShader: ND_VERT, fragmentShader: ND_FRAG, side: DoubleSide });
   private key = new DirectionalLight(0xffffff, 2.6);
   private fill = new HemisphereLight(0xffffff, 0x404048, 0.7);
+  private rim = new DirectionalLight(0xffffff, 0);
   private env: Texture;
   private rtBeauty: WebGLRenderTarget;
   private rtNd: WebGLRenderTarget;
@@ -159,7 +162,7 @@ export class PoseRenderer {
     const pm = new PMREMGenerator(this.gl);
     this.env = pm.fromScene(new RoomEnvironment(), 0.04).texture;
     pm.dispose();
-    this.scene.add(this.key, this.key.target, this.fill);
+    this.scene.add(this.key, this.key.target, this.fill, this.rim, this.rim.target);
     this.rtBeauty = new WebGLRenderTarget(4, 4, { samples: 4, type: HalfFloatType });
     this.rtNd = new WebGLRenderTarget(4, 4, { samples: 4, type: HalfFloatType });
     this.comp = new ShaderMaterial({
@@ -238,7 +241,7 @@ export class PoseRenderer {
    * Draw the view at w × h pixels into this renderer's canvas. keys name the mesh for each model
    * (sourcesOf); a model whose mesh isn't loaded yet is left out.
    */
-  draw(v: PoseView, w: number, h: number, keys: string[] = sourcesOf(v).map((s) => s.key), backdrop: HTMLImageElement | null = null) {
+  draw(v: PoseView, w: number, h: number, keys: string[] = sourcesOf(v).map((s) => s.key), backdrop: HTMLImageElement | null = null, only?: number) {
     const gl = this.gl;
     if (this.glCanvas.width !== w || this.glCanvas.height !== h) gl.setSize(w, h, false);
     if (this.canvas.width !== w || this.canvas.height !== h) {
@@ -285,117 +288,137 @@ export class PoseRenderer {
     this.key.position.copy(dir).multiplyScalar(10);
     this.scene.environmentRotation.set(0, az, 0);
 
-    const shaded = v.style === "metal" || v.style === "clay";
-    if (shaded) {
-      const m = v.style === "metal" ? this.metal : this.clay;
-      m.color.set(v.color);
-      if (v.style === "metal") {
-        this.metal.roughness = 0.6 - v.gloss * 0.5;
-        this.metal.envMapIntensity = 0.75;
-        this.scene.environment = this.env;
-        this.key.intensity = 1.6;
-        this.fill.intensity = 0.15;
-      } else {
-        this.scene.environment = null;
-        this.key.intensity = 2.4;
-        this.fill.intensity = 0.9;
-      }
-      this.scene.overrideMaterial = m;
-      gl.setRenderTarget(this.rtBeauty);
-      gl.setClearColor(0x000000, 0);
-      gl.clear();
-      gl.render(this.scene, cam);
-    }
-    this.scene.overrideMaterial = this.nd;
-    gl.setRenderTarget(this.rtNd);
-    gl.setClearColor(0x000000, 0);
-    gl.clear();
-    gl.render(this.scene, cam);
-    this.scene.overrideMaterial = null;
+    // A rim light from behind, opposite the key, and the soft fill.
+    this.rim.position.set(-dir.x * 6, -dir.y * 6 + 2, -8);
+    const rimAmount = v.rim ?? 0;
+    const fillAmount = v.fill;
 
+    // Under everything: the background colour or picture, then the ground shadows.
+    const ctx = this.out;
+    ctx.save();
+    ctx.clearRect(0, 0, w, h);
+    this.background(v, w, h, backdrop);
+    const sh = shadowOf(v);
+    const away = { x: -Math.sin(az), y: Math.cos(az) };
+    if (sh.kind === "ground") this.groundShadows(keys, w, h, sh, away, only);
+
+    // Each model is drawn on its own with its own look, back to front (later ones in front).
     const u = this.comp.uniforms as Record<string, { value: unknown }>;
     (u.res!.value as Vector2).set(w, h);
     u.unit!.value = h / 1000;
-    u.styleId!.value = STYLES.indexOf(v.style);
-    u.ink!.value = hex(v.ink);
-    u.fillColor!.value = hex(v.color);
     u.bg!.value = hex(v.bg);
     // The models are drawn on nothing; the background, picture and shadows go under them in 2D.
     u.clear!.value = 1;
     u.line!.value = v.line;
     u.detail!.value = v.detail;
-    u.outline!.value = v.outline ? 1 : 0;
     u.border!.value = v.border;
     u.borderColor!.value = hex(v.borderColor);
     u.lightDir!.value = dir;
     u.shade!.value = v.gloss;
     u.pxSize!.value = (2 * Math.tan(half)) / h;
-    gl.setRenderTarget(null);
-    gl.setClearColor(0x000000, 0);
-    gl.clear();
-    gl.render(this.quadScene, this.quadCam);
-    this.compose(v, w, h, keys, backdrop, az);
+    const visible = this.pivots.map((p) => p.group.visible);
+    objects.forEach((o, i) => {
+      if (!visible[i] || (only !== undefined && only !== i)) return;
+      this.pivots.forEach((p, j) => (p.group.visible = j === i));
+      const look = lookOf(v, o);
+      if (look.style === "metal" || look.style === "clay") {
+        const m = look.style === "metal" ? this.metal : this.clay;
+        m.color.set(look.color);
+        if (look.style === "metal") {
+          this.metal.roughness = 0.6 - v.gloss * 0.5;
+          this.metal.envMapIntensity = 0.75 * (0.6 + (fillAmount ?? 0.5) * 0.8);
+          this.scene.environment = this.env;
+          this.key.intensity = 1.6;
+          this.fill.intensity = 0.3 * (fillAmount ?? 0.5);
+        } else {
+          this.scene.environment = null;
+          this.key.intensity = 2.4;
+          this.fill.intensity = 1.8 * (fillAmount ?? 0.5);
+        }
+        this.rim.intensity = rimAmount * 4;
+        this.scene.overrideMaterial = m;
+        gl.setRenderTarget(this.rtBeauty);
+        gl.setClearColor(0x000000, 0);
+        gl.clear();
+        gl.render(this.scene, cam);
+      }
+      this.scene.overrideMaterial = this.nd;
+      gl.setRenderTarget(this.rtNd);
+      gl.setClearColor(0x000000, 0);
+      gl.clear();
+      gl.render(this.scene, cam);
+      this.scene.overrideMaterial = null;
+
+      u.styleId!.value = STYLES.indexOf(look.style);
+      u.ink!.value = hex(look.ink);
+      u.fillColor!.value = hex(look.color);
+      u.outline!.value = look.outline ? 1 : 0;
+      gl.setRenderTarget(null);
+      gl.setClearColor(0x000000, 0);
+      gl.clear();
+      gl.render(this.quadScene, this.quadCam);
+
+      ctx.save();
+      if (sh.kind === "drop") {
+        const d = (4 + sh.distance * 90) * (h / 1000);
+        ctx.shadowColor = `rgba(0,0,0,${sh.strength})`;
+        ctx.shadowBlur = (2 + sh.soft * 70) * (h / 1000);
+        ctx.shadowOffsetX = away.x * d;
+        ctx.shadowOffsetY = away.y * d;
+      }
+      ctx.drawImage(this.glCanvas, 0, 0, w, h);
+      ctx.restore();
+    });
+    this.pivots.forEach((p, j) => (p.group.visible = visible[j]!));
+    ctx.restore();
   }
 
-  /** The finished picture: background colour or picture, shadows, then the models. */
-  private compose(v: PoseView, w: number, h: number, keys: string[], backdrop: HTMLImageElement | null, az: number) {
+  /** The background colour, and the picture over it (none when the PNG is see-through). */
+  private background(v: PoseView, w: number, h: number, backdrop: HTMLImageElement | null) {
+    if (v.clear) return;
     const ctx = this.out;
-    ctx.save();
-    ctx.clearRect(0, 0, w, h);
-    if (!v.clear) {
-      ctx.fillStyle = v.bg;
-      ctx.fillRect(0, 0, w, h);
-      if (v.backdrop && backdrop?.naturalWidth) {
-        const r = backdropRect(v.backdrop, backdrop.naturalWidth, backdrop.naturalHeight, w, h);
-        ctx.imageSmoothingQuality = "high";
-        ctx.drawImage(backdrop, r.x, r.y, r.w, r.h);
-      }
+    ctx.fillStyle = v.bg;
+    ctx.fillRect(0, 0, w, h);
+    if (v.backdrop && backdrop?.naturalWidth) {
+      const r = backdropRect(v.backdrop, backdrop.naturalWidth, backdrop.naturalHeight, w, h);
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(backdrop, r.x, r.y, r.w, r.h);
     }
-    const sh = shadowOf(v);
-    const unit = h / 1000;
-    // Shadows fall away from the light (0° = light from above, so the shadow falls below).
-    const away = { x: -Math.sin(az), y: Math.cos(az) };
-    if (sh.kind === "ground") {
-      for (const b of this.screenBounds(keys, w, h)) {
-        const width = b.maxX - b.minX;
-        // A pool of shade on the ground under the model, nudged away from the light.
-        const rx = width * 0.55;
-        const ry = Math.max(2, rx * 0.2);
-        const cx = (b.minX + b.maxX) / 2 + away.x * width * 0.15;
-        const cy = b.maxY + ry * 0.35;
-        const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
-        g.addColorStop(0, `rgba(0,0,0,${sh.strength})`);
-        g.addColorStop(Math.min(0.9, (1 - sh.soft) * 0.7), `rgba(0,0,0,${sh.strength * 0.8})`);
-        g.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.scale(1, ry / rx);
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(0, 0, rx, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-    }
-    if (sh.kind === "drop") {
-      const d = (4 + sh.distance * 90) * unit;
-      ctx.shadowColor = `rgba(0,0,0,${sh.strength})`;
-      ctx.shadowBlur = (2 + sh.soft * 70) * unit;
-      ctx.shadowOffsetX = away.x * d;
-      ctx.shadowOffsetY = away.y * d;
-    }
-    ctx.drawImage(this.glCanvas, 0, 0, w, h);
-    ctx.restore();
+  }
+
+  /** A pool of shade on the ground under each model, nudged away from the light. */
+  private groundShadows(keys: string[], w: number, h: number, sh: ReturnType<typeof shadowOf>, away: { x: number; y: number }, only?: number) {
+    const ctx = this.out;
+    this.screenBounds(keys, w, h).forEach((b, i) => {
+      if (!b || (only !== undefined && only !== i)) return;
+      const width = b.maxX - b.minX;
+      const rx = width * 0.55;
+      const ry = Math.max(2, rx * 0.2);
+      const cx = (b.minX + b.maxX) / 2 + away.x * width * 0.15;
+      const cy = b.maxY + ry * 0.35;
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+      g.addColorStop(0, `rgba(0,0,0,${sh.strength})`);
+      g.addColorStop(Math.min(0.9, (1 - sh.soft) * 0.7), `rgba(0,0,0,${sh.strength * 0.8})`);
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(1, ry / rx);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(0, 0, rx, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
   }
 
   /** Where each drawn model sits in the picture, in pixels (from its sample points). */
   private screenBounds(keys: string[], w: number, h: number) {
-    const out: { minX: number; maxX: number; minY: number; maxY: number }[] = [];
+    const out: ({ minX: number; maxX: number; minY: number; maxY: number } | undefined)[] = [];
     const p = new Vector3();
     keys.forEach((key, i) => {
       const g = this.pivots[i]?.group;
       const pts = this.points.get(key);
-      if (!g?.visible || !pts?.length) return;
+      if (!g?.visible || !pts?.length) return void (out[i] = undefined);
       const b = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
       for (const q of pts) {
         p.copy(q).applyMatrix4(g.matrixWorld).project(this.persp);
@@ -406,7 +429,7 @@ export class PoseRenderer {
         b.minY = Math.min(b.minY, y);
         b.maxY = Math.max(b.maxY, y);
       }
-      out.push(b);
+      out[i] = b;
     });
     return out;
   }

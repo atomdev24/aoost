@@ -1,8 +1,17 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { aspectRatio, ASPECTS } from "../../../model/shapes";
 import {
   addObject,
   applyPatch,
+  LIGHTS,
+  LOOK_KEYS,
+  lineUp,
+  lookOf,
+  mixedLooks,
+  reorder,
+  setLook,
+  spaceEvenly,
+  type OwnLook,
   defaultView,
   MAX_OBJECTS,
   objectNames,
@@ -35,8 +44,12 @@ import { docApi } from "../../links/links-api";
 import { isCancelled, uploadFile } from "../../media";
 import { Choice, ColorInput, Group, Slider } from "../ShapesEditor";
 import { BackdropPicker } from "./BackdropPicker";
+
 import { loadInto, loadPicture, PoseRenderer, sourcesOf } from "./renderer";
 import "./pose.css";
+
+/** Turntable, sticker sheet and SVG: loaded when the dialog opens. */
+const MoreExports = lazy(() => import("./MoreExports").then((m) => ({ default: m.MoreExports })));
 
 const posesApi = docApi<PosesDoc>("poses");
 
@@ -108,6 +121,9 @@ export function PoseEditor({ onClose, aside, modes }: { onClose?: () => void; as
     }
   };
   const [choosing, setChoosing] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  /** With several models: does the Look tab change all of them, or only the picked one? */
+  const [lookScope, setLookScope] = useState<"all" | "one">("all");
   const [own, setOwn] = useState<OwnFile | null>(null);
   const [tab, setTab] = useState<Tab>("pose");
   const [busy, setBusy] = useState<string | null>(null);
@@ -205,6 +221,25 @@ export function PoseEditor({ onClose, aside, modes }: { onClose?: () => void; as
   // The move sliders reach further when zoomed in (and never hide where the model already is).
   const xyLim = Math.max(panLimit(work.zoom), Math.abs(cur.x), Math.abs(cur.y));
   const shadow = shadowOf(work);
+  const several = objects.length > 1;
+  const oneLook = several && lookScope === "one";
+  /** The look the Look tab shows and changes: the picked model's own, or everyone's. */
+  const look = oneLook ? lookOf(work, cur) : { style: work.style, color: work.color, ink: work.ink, outline: work.outline };
+  const setLookPart = (patch: OwnLook) => edit((r) => setLook(r, oneLook ? at : -1, patch));
+  /** A starting look: style and colours go to the scope, the rest (lines, background) to the view. */
+  const applyLook = (patch: Partial<PoseView>) =>
+    edit((r) => {
+      const own = Object.fromEntries(Object.entries(patch).filter(([k]) => (LOOK_KEYS as readonly string[]).includes(k))) as OwnLook;
+      const rest = Object.fromEntries(Object.entries(patch).filter(([k]) => !(LOOK_KEYS as readonly string[]).includes(k)));
+      return setLook(oneLook ? { ...r, ...pickLineKeys(rest) } : { ...r, ...rest }, oneLook ? at : -1, own);
+    });
+  const arrange = (fn: (v: PoseView) => PoseView) => !locked && edit(fn);
+  const step = (dir: 1 | -1) => {
+    if (locked) return;
+    const r = reorder(work, at, dir);
+    edit(() => r.view);
+    setSel(r.index);
+  };
   const setBackdrop = (patch: Partial<NonNullable<PoseView["backdrop"]>>) => edit((r) => (r.backdrop ? { ...r, backdrop: { ...r.backdrop, ...patch } } : r));
 
   /** Swap the picked model for another, turned to that model's usual start. */
@@ -313,7 +348,7 @@ export function PoseEditor({ onClose, aside, modes }: { onClose?: () => void; as
   if (!state) return <div className="lk lk-center">Loading 3D views…</div>;
   const saved = state.doc.views;
   const hasChanges = state.unpublished && (saved.length > 0 || !!state.live);
-  const inked = INKED.includes(work.style) || work.outline;
+  const inked = INKED.includes(look.style) || look.outline || objects.some((o) => { const l = lookOf(work, o); return INKED.includes(l.style) || l.outline; });
 
   return (
     <div className="lk shp pose">
@@ -430,6 +465,9 @@ export function PoseEditor({ onClose, aside, modes }: { onClose?: () => void; as
               <span>No background</span>
             </label>
             <span className="shp-bar-gap" />
+            <button type="button" className="lk-btn" disabled={!side} onClick={() => setMoreOpen(true)} title="Turntable video or GIF, sticker sheet, line art as SVG">
+              More…
+            </button>
             <button type="button" className="lk-btn" disabled={!!busy || !side} onClick={() => void download()}>
               Download PNG
             </button>
@@ -461,6 +499,22 @@ export function PoseEditor({ onClose, aside, modes }: { onClose?: () => void; as
                       + Add
                     </button>
                   </div>
+                  {objects.length > 1 ? (
+                    <div className="pose-arrange">
+                      <button type="button" className="lk-btn" disabled={locked || at === objects.length - 1} onClick={() => step(1)} title="Draw it in front of the next one">
+                        Bring forward
+                      </button>
+                      <button type="button" className="lk-btn" disabled={locked || at === 0} onClick={() => step(-1)} title="Draw it behind the one before">
+                        Send back
+                      </button>
+                      <button type="button" className="lk-btn" disabled={locked} onClick={() => arrange((v) => lineUp(v, at))} title="Every model at this one's height">
+                        Line up
+                      </button>
+                      <button type="button" className="lk-btn" disabled={locked} onClick={() => arrange(spaceEvenly)} title="Even gaps from left to right">
+                        Space evenly
+                      </button>
+                    </div>
+                  ) : null}
                   {objects.length > 1 ? (
                     <p className="lk-hint pose-objects-hint">
                       Tap a model in the preview or here to pose it.{" "}
@@ -536,20 +590,33 @@ export function PoseEditor({ onClose, aside, modes }: { onClose?: () => void; as
 
             {tab === "look" ? (
               <>
+                {several ? (
+                  <Group title="Change the look of">
+                    <div className="shp-choice pose-scope" role="radiogroup" aria-label="Change the look of">
+                      <button type="button" role="radio" aria-checked={!oneLook} className={!oneLook ? "is-on" : ""} onClick={() => setLookScope("all")}>
+                        All models
+                      </button>
+                      <button type="button" role="radio" aria-checked={oneLook} className={oneLook ? "is-on" : ""} onClick={() => setLookScope("one")}>
+                        {at === 0 && own ? own.name : names[at]} only
+                      </button>
+                    </div>
+                    {!oneLook && mixedLooks(work) ? <p className="lk-hint">Some models have a look of their own; what you change here goes to all of them.</p> : null}
+                  </Group>
+                ) : null}
                 <Group title="Start from">
                   <div className="pose-looks">
                     {LOOKS.map((l) => (
-                      <button key={l.name} type="button" className="lk-btn" onClick={() => edit((r) => ({ ...r, ...l.patch }))}>
+                      <button key={l.name} type="button" className="lk-btn" onClick={() => applyLook(l.patch)}>
                         {l.name}
                       </button>
                     ))}
                   </div>
                 </Group>
                 <Group title="Style">
-                  <Choice options={STYLES} names={STYLE_NAMES} value={work.style} onChange={(v) => set("style", v)} />
-                  {!INKED.includes(work.style) ? (
+                  <Choice options={STYLES} names={STYLE_NAMES} value={look.style} onChange={(v) => setLookPart({ style: v })} />
+                  {!INKED.includes(look.style) ? (
                     <label className="lk-check">
-                      <input type="checkbox" checked={work.outline} onChange={(e) => set("outline", e.target.checked)} />
+                      <input type="checkbox" checked={look.outline} onChange={(e) => setLookPart({ outline: e.target.checked })} />
                       <span>Ink outline</span>
                     </label>
                   ) : null}
@@ -558,21 +625,30 @@ export function PoseEditor({ onClose, aside, modes }: { onClose?: () => void; as
                   <Group title="Lines">
                     <Slider label="Thickness" value={work.line} min={0.5} max={8} step={0.1} onChange={(v) => set("line", v)} format={(v) => v.toFixed(1)} />
                     <Slider label="Detail" value={work.detail} onChange={(v) => set("detail", v)} hint="Low: the outline only. High: folds, petals and creases too" />
-                    {work.style === "sketch" ? <Slider label="Shading" value={work.gloss} onChange={(v) => set("gloss", v)} hint="How much pencil hatching" /> : null}
+                    {objects.some((o) => lookOf(work, o).style === "sketch") ? <Slider label="Shading" value={work.gloss} onChange={(v) => set("gloss", v)} hint="How much pencil hatching" /> : null}
                   </Group>
                 ) : null}
                 <Group title="Colours">
                   <div className="shp-colors">
-                    {work.style === "metal" || work.style === "clay" || work.style === "flat" ? <ColorInput label="Model" value={work.color} onChange={(v) => set("color", v)} /> : null}
-                    {inked ? <ColorInput label="Ink" value={work.ink} onChange={(v) => set("ink", v)} /> : null}
+                    {look.style === "metal" || look.style === "clay" || look.style === "flat" ? <ColorInput label="Model" value={look.color} onChange={(v) => setLookPart({ color: v })} /> : null}
+                    {inked ? <ColorInput label="Ink" value={look.ink} onChange={(v) => setLookPart({ ink: v })} /> : null}
                     <ColorInput label={work.style === "sketch" ? "Paper" : "Background"} value={work.bg} onChange={(v) => set("bg", v)} />
                   </div>
                 </Group>
-                {work.style !== "line" && work.style !== "flat" ? (
+                {objects.some((o) => { const st = lookOf(work, o).style; return st !== "line" && st !== "flat"; }) ? (
                   <Group title="Light">
+                    <div className="pose-lights">
+                      {LIGHTS.map((l) => (
+                        <button key={l.name} type="button" className="lk-btn" onClick={() => edit((r) => ({ ...r, ...l.patch }))}>
+                          {l.name}
+                        </button>
+                      ))}
+                    </div>
                     <Slider label="Comes from" value={work.light} min={0} max={360} step={1} onChange={(v) => set("light", v)} format={deg} />
                     <Slider label="Height" value={work.height} onChange={(v) => set("height", v)} hint="Low: long shadows from the side. High: light from the front" />
-                    {work.style === "metal" ? <Slider label="Gloss" value={work.gloss} onChange={(v) => set("gloss", v)} /> : null}
+                    <Slider label="Rim light" value={work.rim ?? 0} onChange={(v) => set("rim", v)} hint="A light from behind that traces the edges" />
+                    <Slider label="Soft light" value={work.fill ?? 0.5} onChange={(v) => set("fill", v)} hint="How much soft light fills the shadows" />
+                    {objects.some((o) => lookOf(work, o).style === "metal") ? <Slider label="Gloss" value={work.gloss} onChange={(v) => set("gloss", v)} /> : null}
                   </Group>
                 ) : null}
               </>
@@ -664,6 +740,11 @@ export function PoseEditor({ onClose, aside, modes }: { onClose?: () => void; as
           )}
         </section>
       </div>
+      {moreOpen ? (
+        <Suspense fallback={null}>
+          <MoreExports renderer={side} view={work} own={own} names={names} selected={at} baseName={own ? `${own.name} ${work.name}` : work.name} onClose={() => setMoreOpen(false)} />
+        </Suspense>
+      ) : null}
       {choosing ? (
         <BackdropPicker
           onClose={() => setChoosing(false)}
@@ -679,6 +760,12 @@ export function PoseEditor({ onClose, aside, modes }: { onClose?: () => void; as
 }
 
 const deg = (v: number) => `${Math.round(v)}°`;
+/** The line settings a starting look brings along when it's applied to one model. */
+const pickLineKeys = (p: Partial<PoseView>): Partial<PoseView> => {
+  const out: Partial<PoseView> = {};
+  for (const k of ["line", "detail"] as const) if (p[k] !== undefined) (out as Record<string, unknown>)[k] = p[k];
+  return out;
+};
 
 /**
  * The big preview: drag to turn or move the picked model (the Turn | Move switch; shift, right-drag

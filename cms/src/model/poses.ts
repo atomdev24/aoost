@@ -10,9 +10,9 @@ import { ASPECTS } from "./shapes";
 export const POSES_FILE = "content/poses.json";
 
 /** The models the studio ships with (cms/public/pose/<id>.glb, behind the editor sign-in). */
-export const MODELS = ["skull", "clover"] as const;
+export const MODELS = ["skull", "clover", "spekboom", "spekboom-bush"] as const;
 export type ModelId = (typeof MODELS)[number];
-export const MODEL_NAMES: Record<ModelId, string> = { skull: "Skull", clover: "Clover" };
+export const MODEL_NAMES: Record<ModelId, string> = { skull: "Skull", clover: "Clover", spekboom: "Spekboom", "spekboom-bush": "Spekboom bush" };
 
 export const STYLES = ["metal", "clay", "line", "sketch", "flat"] as const;
 export type PoseStyle = (typeof STYLES)[number];
@@ -22,6 +22,11 @@ export const INKED: readonly PoseStyle[] = ["line", "sketch"];
 
 const Hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, "A colour like #1a2b3c");
 const Unit = z.number().min(0).max(1);
+
+/** A model's own look, over the view's: any of style, colour, ink and outline. */
+export const LOOK_KEYS = ["style", "color", "ink", "outline"] as const;
+export const OwnLook = z.object({ style: z.enum(STYLES), color: Hex, ink: Hex, outline: z.boolean() }).partial();
+export type OwnLook = z.infer<typeof OwnLook>;
 
 /** Most models one view can hold (the first lives in the view's own fields, the rest in `more`). */
 export const MAX_OBJECTS = 8;
@@ -37,6 +42,8 @@ export const PoseObject = z.object({
   y: z.number().min(-4).max(4),
   /** 1 = as big as the first model at its normal size. */
   size: Size,
+  /** Its own look; missing parts follow the view's. */
+  look: OwnLook.optional(),
 });
 export type PoseObject = z.infer<typeof PoseObject>;
 
@@ -66,8 +73,9 @@ export const PoseView = z.object({
   /** Where the model sits in the frame, in halves of the frame (0 = centred). Up to ±1, or ±zoom when zoomed in. */
   x: z.number().min(-4).max(4),
   y: z.number().min(-4).max(4),
-  /** The first model's size (1 when missing). */
+  /** The first model's size (1 when missing), and its own look over the view's. */
   size: Size.optional(),
+  look: OwnLook.optional(),
   /** More models in the same picture, each posed on its own. */
   more: z.array(PoseObject).max(MAX_OBJECTS - 1).optional(),
   /** Lens: 0 = flat (no perspective, like a technical drawing), 1 = wide. */
@@ -85,6 +93,9 @@ export const PoseView = z.object({
   /** Light: where it comes from (degrees round the picture, 0 = above), and how high. */
   light: z.number().min(0).max(360),
   height: Unit,
+  /** A light from behind that traces the edges (0 = none), and how much soft light fills the shade. */
+  rim: Unit.optional(),
+  fill: Unit.optional(),
   /** Metal: how glossy. Sketch: how much shading. */
   gloss: Unit,
   bg: Hex,
@@ -191,12 +202,82 @@ export function panBy(v: Pick<PoseView, "x" | "y" | "zoom">, dx: number, dy: num
 }
 
 /** The fields that belong to one model in the picture (the rest are the camera and the look). */
-export const OBJECT_KEYS = ["model", "turn", "tip", "roll", "x", "y", "size"] as const;
+export const OBJECT_KEYS = ["model", "turn", "tip", "roll", "x", "y", "size", "look"] as const;
 
 /** Every model in the picture, the first one made from the view's own fields. */
 export function objectsOf(v: PoseView): PoseObject[] {
-  return [{ model: v.model, turn: v.turn, tip: v.tip, roll: v.roll, x: v.x, y: v.y, size: v.size ?? 1 }, ...(v.more ?? [])];
+  return [{ model: v.model, turn: v.turn, tip: v.tip, roll: v.roll, x: v.x, y: v.y, size: v.size ?? 1, ...(v.look ? { look: v.look } : {}) }, ...(v.more ?? [])];
 }
+
+/** The view with its models replaced by list (the first goes back into the view's own fields). */
+export function withObjects(v: PoseView, list: PoseObject[]): PoseView {
+  const [first, ...rest] = list as [PoseObject, ...PoseObject[]];
+  const { look: _old, ...base } = v;
+  return { ...base, model: first.model, turn: first.turn, tip: first.tip, roll: first.roll, x: first.x, y: first.y, size: first.size, ...(first.look ? { look: first.look } : {}), more: rest };
+}
+
+/** The look a model is drawn with: its own parts over the view's. */
+export function lookOf(v: PoseView, o: PoseObject): { style: PoseStyle; color: string; ink: string; outline: boolean } {
+  return { style: v.style, color: v.color, ink: v.ink, outline: v.outline, ...o.look };
+}
+
+/** Change model i's own look, or with i = -1 every model's (the view's look, over their own). */
+export function setLook(v: PoseView, i: number, patch: OwnLook): PoseView {
+  if (i < 0) {
+    // For every model: the view's look changes, and models drop their own value for what changed.
+    const keys = Object.keys(patch);
+    const list = objectsOf(v).map((o) => {
+      if (!o.look) return o;
+      const look = Object.fromEntries(Object.entries(o.look).filter(([k]) => !keys.includes(k)));
+      const { look: _l, ...rest } = o;
+      return Object.keys(look).length ? { ...rest, look } : rest;
+    });
+    return withObjects({ ...v, ...patch }, list);
+  }
+  const list = objectsOf(v);
+  list[i] = { ...list[i]!, look: { ...list[i]!.look, ...patch } };
+  return withObjects(v, list);
+}
+
+/** Whether any model has a look of its own. */
+export const mixedLooks = (v: PoseView) => objectsOf(v).some((o) => o.look && Object.keys(o.look).length);
+
+/** Move model i one step towards the front (+1) or the back (-1). Later models are drawn in front. */
+export function reorder(v: PoseView, i: number, step: 1 | -1): { view: PoseView; index: number } {
+  const list = objectsOf(v);
+  const j = i + step;
+  if (j < 0 || j >= list.length) return { view: v, index: i };
+  [list[i], list[j]] = [list[j]!, list[i]!];
+  return { view: withObjects(v, list), index: j };
+}
+
+/** Put every model on the picked one's height. */
+export function lineUp(v: PoseView, i: number): PoseView {
+  const list = objectsOf(v);
+  const y = list[i]?.y ?? 0;
+  return withObjects(v, list.map((o) => ({ ...o, y })));
+}
+
+/** Space the models evenly from left to right, between the outermost ones (or across the middle). */
+export function spaceEvenly(v: PoseView): PoseView {
+  const list = objectsOf(v);
+  if (list.length < 2) return v;
+  const order = list.map((o, i) => ({ x: o.x, i })).sort((a, b) => a.x - b.x || a.i - b.i);
+  let lo = order[0]!.x;
+  let hi = order[order.length - 1]!.x;
+  if (hi - lo < 0.2) [lo, hi] = [-0.66, 0.66];
+  const step = (hi - lo) / (list.length - 1);
+  order.forEach((o, k) => (list[o.i] = { ...list[o.i]!, x: Math.round((lo + step * k) * 1000) / 1000 }));
+  return withObjects(v, list);
+}
+
+/** Light set-ups: where the light comes from, how high, a rim from behind, how much soft fill. */
+export const LIGHTS: readonly { name: string; patch: Pick<PoseView, "light" | "height"> & { rim: number; fill: number } }[] = [
+  { name: "Studio", patch: { light: 320, height: 0.6, rim: 0, fill: 0.5 } },
+  { name: "Rim", patch: { light: 200, height: 0.25, rim: 0.9, fill: 0.15 } },
+  { name: "Hard sun", patch: { light: 300, height: 0.35, rim: 0, fill: 0.05 } },
+  { name: "Soft window", patch: { light: 270, height: 0.55, rim: 0.2, fill: 0.85 } },
+];
 
 /** Change the view: model fields go to model i, the rest (zoom, lens, look) to the view. */
 export function applyPatch(v: PoseView, i: number, patch: Partial<PoseView>): PoseView {
@@ -250,8 +331,7 @@ export function removeObject(v: PoseView, i: number): PoseView {
   const more = v.more ?? [];
   if (!more.length) return v;
   if (i > 0) return { ...v, more: more.filter((_, j) => j !== i - 1) };
-  const [next, ...rest] = more as [PoseObject, ...PoseObject[]];
-  return { ...v, ...next, more: rest };
+  return withObjects(v, objectsOf(v).slice(1));
 }
 
 /** Shadow settings with every value filled in. */
@@ -280,6 +360,26 @@ export function panBackdrop(b: Backdrop, dx: number, dy: number, nw: number, nh:
   const spareH = r.h - h;
   const c = (n: number) => Math.round(Math.min(100, Math.max(0, n)) * 10) / 10;
   return { x: spareW > 0.5 ? c(b.x - (dx / spareW) * 100) : b.x, y: spareH > 0.5 ? c(b.y - (dy / spareH) * 100) : b.y };
+}
+
+/** Turntable: the view at time t (0..1) of one turn: every model, or only model `only`, spun round once. */
+export function turntableView(v: PoseView, t: number, only?: number): PoseView {
+  const list = objectsOf(v).map((o, i) => (only === undefined || only === i ? { ...o, turn: wrapAngle(o.turn + 360 * t) } : o));
+  return withObjects(v, list);
+}
+
+/** A die-cut sticker of model i alone: centred, filling a square, see-through, with a border. */
+export function stickerView(v: PoseView, i: number): PoseView {
+  const o = objectsOf(v)[i] ?? objectsOf(v)[0]!;
+  const { backdrop: _b, ...rest } = v;
+  return withObjects({ ...rest, aspect: "1:1", zoom: 1, clear: true, shadow: "none", border: v.border || 28 }, [{ ...o, x: 0, y: 0, size: 1 }]);
+}
+
+/** Every model as plain ink lines on nothing, for tracing into an SVG. */
+export function lineArtView(v: PoseView): PoseView {
+  const { backdrop: _b, ...rest } = v;
+  const list = objectsOf(v).map(({ look: _l, ...o }) => o);
+  return withObjects({ ...rest, style: "line", ink: "#000000", outline: false, clear: true, shadow: "none", border: 0 }, list);
 }
 
 /** Normalise an angle to -180..180. */

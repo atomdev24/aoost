@@ -59,3 +59,15 @@ a no-background PNG is see-through at the corner and solid in the middle, the Sh
 
 **Later.** SVG export of the line art (trace the lines), more models (monkey, spekboom scans),
 soft shadow under stickers, several models in one picture.
+- *Round three* (Alex, 19 Dec: "add these"). **A look per model**: with several models the Look tab
+  asks "All models" or "<model> only"; a model's own style, colour, ink and outline live in its
+  `look` and win over the view's. Each model is now drawn on its own (beauty, normals, composite)
+  and stacked in list order, so **Bring forward / Send back** reorder the list; **Line up** and
+  **Space evenly** tidy positions. **Light presets** (Studio, Rim, Hard sun, Soft window) set the
+  light plus two new fields, `rim` (a light from behind) and `fill` (soft light). **Models**:
+  Spekboom and Spekboom bush, made from the nursery v2 scans with `pose/slim_glb.mjs` (textures and
+  UVs dropped, welded, meshopt; 0.6 and 0.8 MB). **More…** by the export buttons: a turntable
+  (MP4 via WebCodecs + mediabunny, or GIF via gifenc; 3–8 s; all models or the picked one), an A4
+  300 dpi sticker sheet (4–12 stickers, models in turn), and the line art traced to SVG
+  (imagetracerjs). All three load only when used; mediabunny is kept out of the start-up file in
+  vite.config.ts.
