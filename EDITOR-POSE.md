@@ -22,7 +22,18 @@ from the model.
   move), arrow keys nudge the focused preview (shift: further, one undo per run), and "Left /
   right", "Up / down" sliders sit under Frame. The model can go further off centre when zoomed in
   (up to ±zoom halves of the frame, max 4), so any part can be brought to the middle. Saved views
-  keep where it sits (x, y). Quick views: front,
+  keep where it sits (x, y).
+- *Several models, guides, background picture, shadow* (Alex, 19 Dec). "+ Add" puts a copy of
+  the picked model beside it (up to 8; the camera steps back so they fit); chips under "In the
+  picture" or a tap in the preview pick which one the Pose controls and drags act on, each with
+  its own turn, tip, roll, place and Size. The first model stays in the view's own fields and the
+  rest go in `more`, so older views load unchanged. **Guides** (Thirds, Grid, Centre) sit over the
+  preview only, remembered per device. **Scene** tab: a background picture from the media library
+  or an upload (`backdrop`: url, focal x/y, zoom 1–4, like the main editor's picture crop; the
+  Background drag mode pans it, the wheel zooms it) and a shadow: Drop (soft copy away from the
+  light) or Ground (a pool under each model), with strength, softness and distance. The models are
+  drawn in WebGL on nothing, then a 2D pass adds background colour or picture, shadows and the
+  models, so exports and thumbnails match the preview. Quick views: front,
   ¾, side, back, top, below. **Lock** stops the model moving (the look still changes); a saved view
   opens locked.
 - *Looks.* Metal (studio reflections), Clay (matte, for drawing reference), Line art, Sketch
@@ -48,3 +59,15 @@ a no-background PNG is see-through at the corner and solid in the middle, the Sh
 
 **Later.** SVG export of the line art (trace the lines), more models (monkey, spekboom scans),
 soft shadow under stickers, several models in one picture.
+- *Round three* (Alex, 19 Dec: "add these"). **A look per model**: with several models the Look tab
+  asks "All models" or "<model> only"; a model's own style, colour, ink and outline live in its
+  `look` and win over the view's. Each model is now drawn on its own (beauty, normals, composite)
+  and stacked in list order, so **Bring forward / Send back** reorder the list; **Line up** and
+  **Space evenly** tidy positions. **Light presets** (Studio, Rim, Hard sun, Soft window) set the
+  light plus two new fields, `rim` (a light from behind) and `fill` (soft light). **Models**:
+  Spekboom and Spekboom bush, made from the nursery v2 scans with `pose/slim_glb.mjs` (textures and
+  UVs dropped, welded, meshopt; 0.6 and 0.8 MB). **More…** by the export buttons: a turntable
+  (MP4 via WebCodecs + mediabunny, or GIF via gifenc; 3–8 s; all models or the picked one), an A4
+  300 dpi sticker sheet (4–12 stickers, models in turn), and the line art traced to SVG
+  (imagetracerjs). All three load only when used; mediabunny is kept out of the start-up file in
+  vite.config.ts.

@@ -69,7 +69,8 @@ export default defineConfig({
       output: {
         codeSplitting: {
           groups: [
-            { name: "editor", test: (id: string) => /\/src\//.test(id) && !LATER.test(id) && !PACKS.test(id), priority: 1 },
+            // (mediabunny keeps its modules under dist/modules/src/: it loads only with the 3D turntable.)
+            { name: "editor", test: (id: string) => /\/src\//.test(id) && !LATER.test(id) && !PACKS.test(id) && !/\/node_modules\/mediabunny\//.test(id), priority: 1 },
           ],
         },
       },
