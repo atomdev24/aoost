@@ -671,7 +671,8 @@
                     "focalX": 55
                   }
                 },
-                "material": "none"
+                "material": "none",
+                "hidden": false
               }
             ],
             "windowLight": true
