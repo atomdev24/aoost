@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultView, LOOKS, MODELS, newViewId, PoseView, validatePoses, VIEWS, wrapAngle } from "./poses";
+import { defaultView, LOOKS, MODELS, newViewId, panBy, panLimit, PoseView, validatePoses, VIEWS, wrapAngle } from "./poses";
 
 describe("poses", () => {
   it("a fresh view of every model is valid", () => {
@@ -25,5 +25,12 @@ describe("poses", () => {
     expect(wrapAngle(180)).toBe(180);
     expect(wrapAngle(-180)).toBe(180);
     expect(wrapAngle(45)).toBe(45);
+  });
+  it("moves further off centre when zoomed in", () => {
+    expect(panLimit(0.5)).toBe(1);
+    expect(panLimit(2.5)).toBe(2.5);
+    expect(panBy({ x: 0.9, y: 0, zoom: 1 }, 0.5, -0.2)).toEqual({ x: 1, y: -0.2 });
+    expect(panBy({ x: 0.9, y: 0, zoom: 3 }, 0.5, 0)).toEqual({ x: 1.4, y: 0 });
+    expect(PoseView.safeParse({ ...defaultView(), zoom: 4, x: 4, y: -4 }).success).toBe(true);
   });
 });

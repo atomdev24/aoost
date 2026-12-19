@@ -7,6 +7,8 @@ import {
   MODEL_NAMES,
   MODELS,
   newViewId,
+  panBy,
+  panLimit,
   STYLE_NAMES,
   STYLES,
   validatePoses,
@@ -40,6 +42,14 @@ const fileName = (name: string) => `${name.toLowerCase().replace(/[^a-z0-9]+/g, 
 /** The parts of a view that move the model (locked by Lock). */
 const POSE_KEYS = ["turn", "tip", "roll", "zoom", "x", "y", "lens"] as const;
 
+type Tool = "turn" | "move";
+const TOOLS: readonly { id: Tool; label: string; title: string }[] = [
+  { id: "turn", label: "Turn", title: "Drag turns the model (shift-drag moves it)" },
+  { id: "move", label: "Move", title: "Drag moves the model in the picture (shift-drag turns it)" },
+];
+/** A move slider's value as a share of the frame: 0 is centred. */
+const place = (v: number) => (Math.abs(v) < 0.005 ? "Centre" : `${v > 0 ? "+" : "−"}${Math.round(Math.abs(v) * 50)}%`);
+
 /**
  * 3D pose (EDITOR-POSE.md): turn the skull or the clover to the view you want, lock it, keep the
  * view, and make a picture of it: shaded, line art, a pencil sketch or a flat sticker, with no
@@ -51,6 +61,8 @@ export function PoseEditor({ onClose, aside, modes }: { onClose?: () => void; as
   const [work, setWork] = useState<PoseView>(() => defaultView("skull"));
   const [editingId, setEditingId] = useState<string | null>(null);
   const [locked, setLocked] = useState(false);
+  /** What a plain drag on the preview does: turn the model, or move it in the frame. */
+  const [tool, setTool] = useState<Tool>("turn");
   const [own, setOwn] = useState<OwnFile | null>(null);
   const [tab, setTab] = useState<Tab>("pose");
   const [busy, setBusy] = useState<string | null>(null);
@@ -128,6 +140,8 @@ export function PoseEditor({ onClose, aside, modes }: { onClose?: () => void; as
     if (locked) return;
     edit((r) => ({ ...r, ...patch }));
   };
+  // The move sliders reach further when zoomed in (and never hide where the model already is).
+  const xyLim = Math.max(panLimit(work.zoom), Math.abs(work.x), Math.abs(work.y));
 
   const pickModel = (m: ModelId) => {
     setOwn(null);
@@ -277,9 +291,16 @@ export function PoseEditor({ onClose, aside, modes }: { onClose?: () => void; as
 
       <div className="shp-body">
         <section className="shp-stage" aria-label="Preview">
-          <Stage view={work} source={source} sourceKey={sourceKey} locked={locked} onStart={mark} onMove={(patch) => setWork((v) => ({ ...v, ...patch }))} />
+          <Stage view={work} source={source} sourceKey={sourceKey} locked={locked} tool={tool} onStart={mark} onMove={(patch) => setWork((v) => ({ ...v, ...patch }))} />
           <div className="shp-bar">
             <input className="shp-name" aria-label="Name" value={work.name} maxLength={80} onChange={(e) => edit((r) => ({ ...r, name: e.target.value || "Untitled" }), { history: false })} />
+            <div className="shp-choice pose-tool" role="radiogroup" aria-label="Dragging the preview">
+              {TOOLS.map((t) => (
+                <button key={t.id} type="button" role="radio" aria-checked={tool === t.id} className={tool === t.id ? "is-on" : ""} disabled={locked} onClick={() => setTool(t.id)} title={t.title}>
+                  {t.label}
+                </button>
+              ))}
+            </div>
             <button type="button" className={`lk-btn pose-lock${locked ? " is-on" : ""}`} aria-pressed={locked} onClick={() => setLocked((l) => !l)} title={locked ? "Unlock to turn the model again" : "Lock the view so it can't be moved by accident"}>
               <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
                 <rect x="3" y="7" width="10" height="7" rx="1.5" />
@@ -304,7 +325,7 @@ export function PoseEditor({ onClose, aside, modes }: { onClose?: () => void; as
               ↷
             </button>
           </div>
-          <p className="pose-help">{locked ? "Locked: the look can still change." : "Drag to turn. Shift-drag or two fingers to move. Scroll or pinch to zoom."}</p>
+          <p className="pose-help">{locked ? "Locked: the look can still change." : tool === "move" ? "Drag to move. Shift-drag to turn. Scroll or pinch to zoom. Arrow keys nudge." : "Drag to turn. Shift-drag, right-drag or two fingers to move. Scroll or pinch to zoom. Arrow keys nudge."}</p>
           <div className="shp-export">
             <label className="shp-inline">
               <span>Size</span>
@@ -375,6 +396,8 @@ export function PoseEditor({ onClose, aside, modes }: { onClose?: () => void; as
                   <Group title="Frame">
                     <Slider label="Zoom" value={work.zoom} min={0.3} max={4} step={0.01} onChange={(v) => setPose({ zoom: v })} format={(v) => `${Math.round(v * 100)}%`} />
                     <Slider label="Lens" value={work.lens} onChange={(v) => setPose({ lens: v })} hint="Flat like a technical drawing, or wide with strong perspective" format={(v) => (v < 0.08 ? "Flat" : v > 0.75 ? "Wide" : String(Math.round(v * 100)))} />
+                    <Slider label="Left / right" value={work.x} min={-xyLim} max={xyLim} step={0.01} onChange={(v) => setPose({ x: v })} format={place} hint="Move the model across the picture" />
+                    <Slider label="Up / down" value={work.y} min={-xyLim} max={xyLim} step={0.01} onChange={(v) => setPose({ y: v })} format={place} hint="Move the model up or down the picture" />
                     <button type="button" className="lk-link-btn pose-centre" onClick={() => setPose({ x: 0, y: 0, zoom: 1 })}>
                       Centre and fit
                     </button>
@@ -489,7 +512,8 @@ function pick<T extends object, K extends keyof T>(o: T, keys: readonly K[]): Pi
 }
 
 /**
- * The big preview: drag to turn (or move with shift / two fingers), wheel or pinch to zoom.
+ * The big preview: drag to turn or move (the Turn | Move switch; shift, right-drag or two fingers
+ * for moving too), arrow keys to nudge, wheel or pinch to zoom.
  * Redrawn on the next frame after a change, sharp on retina.
  */
 function Stage({
@@ -497,6 +521,7 @@ function Stage({
   source,
   sourceKey,
   locked,
+  tool,
   onStart,
   onMove,
 }: {
@@ -504,6 +529,7 @@ function Stage({
   source: ModelId | { url: string; key: string };
   sourceKey: string;
   locked: boolean;
+  tool: Tool;
   onStart: () => void;
   onMove: (patch: Partial<PoseView>) => void;
 }) {
@@ -571,11 +597,12 @@ function Stage({
     return () => cancelAnimationFrame(id);
   }, [view, size, ready, sourceKey]);
 
-  // Pointers: one drags to turn (shift: move), two move and pinch.
+  // Pointers: one drags to turn or move (by the tool; shift, right or middle button for the other), two move and pinch.
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const pinch = useRef<{ d: number; zoom: number; cx: number; cy: number; x: number; y: number } | null>(null);
   const down = (e: React.PointerEvent) => {
-    if (locked || e.button === 1) return;
+    if (locked) return;
+    if (e.button === 1) e.preventDefault(); // no autoscroll: the middle button moves the model
     (e.target as Element).setPointerCapture(e.pointerId);
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.current.size === 1) onStart();
@@ -598,21 +625,32 @@ function Stage({
       const d = Math.hypot(a.x - b.x, a.y - b.y);
       const cx = (a.x + b.x) / 2;
       const cy = (a.y + b.y) / 2;
-      onMove({
-        zoom: clamp(p.zoom * (d / (p.d || 1)), 0.3, 4),
-        x: clamp(p.x + (cx - p.cx) / (half * ar), -1, 1),
-        y: clamp(p.y - (cy - p.cy) / half, -1, 1),
-      });
+      const zoom = clamp(p.zoom * (d / (p.d || 1)), 0.3, 4);
+      onMove({ zoom, ...panBy({ x: p.x, y: p.y, zoom }, (cx - p.cx) / (half * ar), -(cy - p.cy) / half) });
       return;
     }
     const dx = now.x - prev.x;
     const dy = now.y - prev.y;
-    if (e.shiftKey || e.button === 2 || e.buttons === 2) onMove({ x: clamp(v.x + dx / (half * ar), -1, 1), y: clamp(v.y - dy / half, -1, 1) });
+    // Right or middle button always moves; shift swaps the tool.
+    const moving = e.buttons === 2 || e.buttons === 4 || (tool === "move") !== e.shiftKey;
+    if (moving) onMove(panBy(v, dx / (half * ar), -dy / half));
     else onMove({ turn: wrapAngle(v.turn + dx * 0.45), tip: wrapAngle(v.tip + dy * 0.45) });
   };
   const up = (e: React.PointerEvent) => {
     pointers.current.delete(e.pointerId);
     if (pointers.current.size < 2) pinch.current = null;
+  };
+  // Arrow keys on the focused preview nudge the model (shift: further). One undo step per run of presses.
+  const nudging = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const key = (e: React.KeyboardEvent) => {
+    const dir = ({ ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] } as Record<string, [number, number]>)[e.key];
+    if (!dir || locked || e.metaKey || e.ctrlKey || e.altKey) return;
+    e.preventDefault();
+    if (!nudging.current) onStart();
+    clearTimeout(nudging.current);
+    nudging.current = setTimeout(() => (nudging.current = undefined), 600);
+    const step = e.shiftKey ? 0.1 : 0.02;
+    onMove(panBy(latest.current, dir[0] * step, dir[1] * step));
   };
   // Wheel zoom: a native listener, so the page doesn't scroll instead.
   useEffect(() => {
@@ -636,10 +674,12 @@ function Stage({
     <div ref={box} className="shp-preview pose-preview">
       <canvas
         ref={canvas}
-        className={`${view.clear ? "is-clear" : ""}${locked ? " is-locked" : ""}`}
+        className={`${view.clear ? "is-clear" : ""}${locked ? " is-locked" : tool === "move" ? " is-move" : ""}`}
         style={{ width: size.w, height: size.h }}
         role="img"
         aria-label={`${view.name}: ${STYLE_NAMES[view.style]}, turned ${Math.round(view.turn)}°, tipped ${Math.round(view.tip)}°`}
+        tabIndex={locked ? -1 : 0}
+        onKeyDown={key}
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={up}

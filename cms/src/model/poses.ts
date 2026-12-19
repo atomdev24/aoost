@@ -33,9 +33,9 @@ export const PoseView = z.object({
   roll: z.number().min(-180).max(180),
   /** 1 = the model fills the frame; bigger is closer. */
   zoom: z.number().min(0.3).max(4),
-  /** Where the model sits in the frame, -1..1 of half the frame. */
-  x: z.number().min(-1).max(1),
-  y: z.number().min(-1).max(1),
+  /** Where the model sits in the frame, in halves of the frame (0 = centred). Up to ±1, or ±zoom when zoomed in. */
+  x: z.number().min(-4).max(4),
+  y: z.number().min(-4).max(4),
   /** Lens: 0 = flat (no perspective, like a technical drawing), 1 = wide. */
   lens: Unit,
   style: z.enum(STYLES),
@@ -137,6 +137,16 @@ export const LOOKS: readonly { name: string; patch: Partial<PoseView> }[] = [
   { name: "Sticker", patch: { style: "flat", color: "#2236f2", ink: "#141516", outline: true, line: 3, detail: 0.3, border: 28, borderColor: "#ffffff", clear: true } },
   { name: "Neon", patch: { style: "line", ink: "#ff2d95", bg: "#141516", line: 3, detail: 0.45 } },
 ];
+
+/** How far the model can move off centre (halves of the frame): further when zoomed in, so any part can be brought to the middle. */
+export const panLimit = (zoom: number) => Math.min(4, Math.max(1, zoom));
+
+/** Move a view by dx, dy halves of the frame, kept within reach. */
+export function panBy(v: Pick<PoseView, "x" | "y" | "zoom">, dx: number, dy: number): { x: number; y: number } {
+  const lim = panLimit(v.zoom);
+  const c = (n: number) => Math.round(Math.min(lim, Math.max(-lim, n)) * 1000) / 1000;
+  return { x: c(v.x + dx), y: c(v.y + dy) };
+}
 
 /** Normalise an angle to -180..180. */
 export const wrapAngle = (a: number) => {
