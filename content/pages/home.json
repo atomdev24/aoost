@@ -645,7 +645,14 @@
                     "image": "/art/mag/skulls-page.webp"
                   },
                   {
-                    "image": "/media/2026/aoost-hero-jadeskull-01-front-close-w4dd.png",
+                    "image": "/media/2026/skull-1-copy-copy-d4sr.png",
+                    "crop": {
+                      "x": 33.8,
+                      "y": 50,
+                      "zoom": 1,
+                      "shape": "photo",
+                      "ar": 1.78
+                    },
                     "spread": true
                   }
                 ],
