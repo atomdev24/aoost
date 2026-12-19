@@ -141,6 +141,71 @@ test("move the model: the Move switch, shift-drag, arrow keys and the sliders", 
   await expect.poll(() => drawn(page)).toBeGreaterThan(3);
 });
 
+test("several models, guides, a background picture and a shadow", async ({ page }) => {
+  test.setTimeout(120_000);
+  await signIn(page, password!);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/admin/pose");
+  await expect(page.locator(".pose-loading")).toBeHidden({ timeout: 20_000 });
+  const slider = (name: string) => page.getByLabel(name, { exact: true });
+
+  // Three skulls, each posed on its own.
+  await page.getByRole("button", { name: "+ Add" }).click();
+  await page.getByRole("button", { name: "+ Add" }).click();
+  await expect(page.locator(".pose-object[role=radio]")).toHaveText(["Skull 1", "Skull 2", "Skull 3"]);
+  await expect(page.locator(".pose-picked")).toHaveText("Skull 3");
+  await slider("Turn").fill("90");
+  await page.getByRole("radio", { name: "Skull 1" }).click();
+  expect(Number(await slider("Turn").inputValue())).toBe(-30);
+  // Tapping a model in the preview picks it (Skull 3 sits on the left).
+  const box = (await page.locator(".pose-preview canvas").boundingBox())!;
+  await page.mouse.click(box.x + box.width * 0.17, box.y + box.height * 0.55);
+  await expect(page.locator(".pose-picked")).toHaveText("Skull 3");
+  expect(Number(await slider("Turn").inputValue())).toBe(90);
+  await page.getByRole("button", { name: "Remove Skull 3" }).click();
+  await expect(page.locator(".pose-object[role=radio]")).toHaveCount(2);
+
+  // Guides: on screen only, remembered on this device.
+  await page.getByRole("button", { name: "Guides" }).click();
+  await expect(page.locator(".pose-guides line")).toHaveCount(4);
+  await page.getByRole("radio", { name: "Grid" }).click();
+  expect(await page.locator(".pose-guides line").count()).toBeGreaterThan(10);
+  await page.reload();
+  await expect(page.locator(".pose-guides")).toBeVisible();
+  await page.getByRole("button", { name: "Guides" }).click();
+  await expect(page.locator(".pose-guides")).toHaveCount(0);
+  await expect(page.locator(".pose-loading")).toBeHidden({ timeout: 20_000 });
+
+  // A background picture, uploaded, then zoomed and dragged.
+  await page.getByRole("tab", { name: "Scene" }).click();
+  await page.getByRole("button", { name: "Add a background picture" }).click();
+  await page.locator(".pose-pick input[type=file]").setInputFiles("../art/hero.jpg");
+  await expect(page.locator(".pose-backdrop img")).toBeVisible({ timeout: 20_000 });
+  await slider("Picture zoom").fill("2");
+  await expect(page.getByRole("radio", { name: "Background" })).toHaveAttribute("aria-checked", "true");
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 60, box.y + box.height / 2, { steps: 4 });
+  await page.mouse.up();
+  await expect.poll(async () => Number(await slider("Picture left / right").inputValue())).toBeLessThan(50);
+
+  // A drop shadow; the PNG has the picture behind (no see-through corners).
+  await page.locator(".shp-panel").getByRole("radio", { name: "Drop" }).click();
+  await expect(slider("Distance")).toBeVisible();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download PNG" }).click();
+  const file = await (await download).path();
+  const corner = await page.evaluate(async (bytes) => {
+    const bmp = await createImageBitmap(new Blob([new Uint8Array(bytes)], { type: "image/png" }));
+    const c = new OffscreenCanvas(bmp.width, bmp.height);
+    const ctx = c.getContext("2d")!;
+    ctx.drawImage(bmp, 0, 0);
+    const d = ctx.getImageData(2, 2, 1, 1).data;
+    return { alpha: d[3], dark: d[0]! < 30 && d[1]! < 30 && d[2]! < 30 };
+  }, [...(await import("node:fs")).readFileSync(file!)]);
+  expect(corner).toEqual({ alpha: 255, dark: false });
+});
+
 test("the 3D side opens from the Shapes switch, and fits a phone", async ({ page }) => {
   test.setTimeout(90_000);
   await signIn(page, password!);

@@ -11,6 +11,7 @@ import {
   OrthographicCamera,
   PerspectiveCamera,
   PlaneGeometry,
+  Raycaster,
   PMREMGenerator,
   Scene,
   ShaderMaterial,
@@ -25,7 +26,7 @@ import {
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { STYLES, type ModelId, type PoseView } from "../../../model/poses";
+import { backdropRect, objectsOf, shadowOf, STYLES, type ModelId, type PoseView } from "../../../model/poses";
 import { COMPOSITE_FRAG, FULLSCREEN_VERT, ND_FRAG, ND_VERT } from "./shaders";
 
 /** How each model is stood up before posing (degrees about x, y, z): front = facing you. */
@@ -60,6 +61,55 @@ export function loadModel(source: ModelId | { url: string; key: string }): Promi
   return p;
 }
 
+/** Where a model's mesh comes from: one of ours, or your own file (for the first model, this visit). */
+export type ModelSource = ModelId | { url: string; key: string };
+/** The meshes a view needs, in model order: your own file stands in for the first model. */
+export function sourcesOf(v: PoseView, own?: { url: string; key: string } | null): { key: string; source: ModelSource }[] {
+  return objectsOf(v).map((o, i) => (i === 0 && own ? { key: own.key, source: own } : { key: o.model, source: o.model }));
+}
+/** Load every mesh a view needs into a renderer. */
+export async function loadInto(r: PoseRenderer, list: { key: string; source: ModelSource }[]) {
+  await Promise.all(list.map(async ({ key, source }) => r.setModel(key, await loadModel(source))));
+}
+
+/** A backdrop picture, loaded once per address. */
+const pictures = new Map<string, Promise<HTMLImageElement>>();
+export function loadPicture(url: string): Promise<HTMLImageElement> {
+  let p = pictures.get(url);
+  if (!p) {
+    p = new Promise((resolve, reject) => {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.decoding = "async";
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error("The background picture couldn't be loaded."));
+      img.src = url;
+    });
+    p.catch(() => pictures.delete(url));
+    pictures.set(url, p);
+  }
+  return p;
+}
+
+/** Up to 600 points spread over a model's surface (its own space), to find where it sits on screen. */
+function samplePoints(model: Object3D): Vector3[] {
+  model.updateMatrixWorld(true);
+  const inv = model.matrixWorld.clone().invert();
+  const meshes: Mesh[] = [];
+  model.traverse((o) => (o as Mesh).isMesh && meshes.push(o as Mesh));
+  const total = meshes.reduce((n, m) => n + (m.geometry.getAttribute("position")?.count ?? 0), 0) || 1;
+  const out: Vector3[] = [];
+  for (const m of meshes) {
+    const pos = m.geometry.getAttribute("position");
+    if (!pos) continue;
+    const take = Math.max(8, Math.round((600 * pos.count) / total));
+    const step = Math.max(1, Math.floor(pos.count / take));
+    const to = inv.clone().multiply(m.matrixWorld);
+    for (let i = 0; i < pos.count; i += step) out.push(new Vector3().fromBufferAttribute(pos, i).applyMatrix4(to));
+  }
+  return out;
+}
+
 const hex = (h: string) => {
   const n = parseInt(h.slice(1), 16);
   return new Vector3(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
@@ -74,12 +124,17 @@ const rad = (d: number) => (d * Math.PI) / 180;
  * of picture height, so a 3600 px export looks like the preview, only sharper.
  */
 export class PoseRenderer {
+  /** The finished picture (2D): background, backdrop picture, shadows, then the model drawing. */
   readonly canvas: HTMLCanvasElement;
+  private out: CanvasRenderingContext2D;
+  private glCanvas = document.createElement("canvas");
   private gl: WebGLRenderer;
+  private points = new Map<string, Vector3[]>();
   private scene = new Scene();
-  private pivot = new Group();
-  private model: Object3D | null = null;
-  private modelKey = "";
+  /** Loaded meshes by key, and one turning pivot per model in the picture. */
+  private sources = new Map<string, Object3D>();
+  private pivots: { group: Group; key: string }[] = [];
+  private ray = new Raycaster();
   private persp = new PerspectiveCamera(30, 1, 0.1, 100);
   private metal = new MeshStandardMaterial({ metalness: 1, roughness: 0.3, side: DoubleSide });
   private clay = new MeshStandardMaterial({ metalness: 0, roughness: 0.85, side: DoubleSide });
@@ -95,13 +150,16 @@ export class PoseRenderer {
 
   constructor(canvas?: HTMLCanvasElement) {
     this.canvas = canvas ?? document.createElement("canvas");
-    this.gl = new WebGLRenderer({ canvas: this.canvas, alpha: true, antialias: false, preserveDrawingBuffer: true, premultipliedAlpha: false });
+    const out = this.canvas.getContext("2d");
+    if (!out) throw new Error("This browser can't draw pictures.");
+    this.out = out;
+    this.gl = new WebGLRenderer({ canvas: this.glCanvas, alpha: true, antialias: false, preserveDrawingBuffer: true, premultipliedAlpha: false });
     if (!this.gl.capabilities.isWebGL2) throw new Error("3D pose needs WebGL 2, which this browser doesn't offer.");
     this.gl.setPixelRatio(1);
     const pm = new PMREMGenerator(this.gl);
     this.env = pm.fromScene(new RoomEnvironment(), 0.04).texture;
     pm.dispose();
-    this.scene.add(this.pivot, this.key, this.key.target, this.fill);
+    this.scene.add(this.key, this.key.target, this.fill);
     this.rtBeauty = new WebGLRenderTarget(4, 4, { samples: 4, type: HalfFloatType });
     this.rtNd = new WebGLRenderTarget(4, 4, { samples: 4, type: HalfFloatType });
     this.comp = new ShaderMaterial({
@@ -133,22 +191,60 @@ export class PoseRenderer {
     this.quadScene.add(new Mesh(new PlaneGeometry(2, 2), this.comp));
   }
 
-  /** Put a loaded model (from loadModel) in the scene, once per key. */
+  /** Make a loaded model (from loadModel) available under its key. */
   setModel(key: string, model: Object3D) {
-    if (key === this.modelKey) return;
-    if (this.model) this.pivot.remove(this.model);
-    this.model = model.clone();
-    this.modelKey = key;
-    this.pivot.add(this.model);
+    if (this.sources.get(key) === model) return;
+    this.sources.set(key, model);
+    this.points.set(key, samplePoints(model));
   }
-  get hasModel() {
-    return !!this.model;
+  has(key: string) {
+    return this.sources.has(key);
   }
 
-  /** Draw the view at w × h pixels into this renderer's canvas. */
-  draw(v: PoseView, w: number, h: number) {
+  /** One pivot per model, each holding its own copy of the mesh it shows. */
+  private place(keys: string[]) {
+    keys.forEach((key, i) => {
+      let p = this.pivots[i];
+      if (!p) {
+        p = { group: new Group(), key: "" };
+        this.pivots.push(p);
+        this.scene.add(p.group);
+      }
+      if (p.key !== key) {
+        p.group.clear();
+        const src = this.sources.get(key);
+        if (src) p.group.add(src.clone());
+        p.key = src ? key : "";
+      }
+      p.group.visible = !!p.key;
+    });
+    for (let i = keys.length; i < this.pivots.length; i++) this.pivots[i]!.group.visible = false;
+  }
+
+  /** Which model is under a point of the last drawn picture (0..1 across, 0..1 down), or -1. */
+  pick(u: number, v: number): number {
+    this.ray.setFromCamera(new Vector2(u * 2 - 1, 1 - v * 2), this.persp);
+    let best = -1;
+    let near = Infinity;
+    this.pivots.forEach((p, i) => {
+      if (!p.group.visible) return;
+      const hit = this.ray.intersectObject(p.group, true)[0];
+      if (hit && hit.distance < near) [best, near] = [i, hit.distance];
+    });
+    return best;
+  }
+
+  /**
+   * Draw the view at w × h pixels into this renderer's canvas. keys name the mesh for each model
+   * (sourcesOf); a model whose mesh isn't loaded yet is left out.
+   */
+  draw(v: PoseView, w: number, h: number, keys: string[] = sourcesOf(v).map((s) => s.key), backdrop: HTMLImageElement | null = null) {
     const gl = this.gl;
-    if (this.canvas.width !== w || this.canvas.height !== h) gl.setSize(w, h, false);
+    if (this.glCanvas.width !== w || this.glCanvas.height !== h) gl.setSize(w, h, false);
+    if (this.canvas.width !== w || this.canvas.height !== h) {
+      this.canvas.width = w;
+      this.canvas.height = h;
+    }
     if (this.rtNd.width !== w || this.rtNd.height !== h) {
       this.rtNd.setSize(w, h);
       this.rtBeauty.setSize(w, h);
@@ -163,15 +259,24 @@ export class PoseRenderer {
     const cam = this.persp;
     cam.fov = fov;
     cam.aspect = aspect;
-    cam.near = Math.max(0.01, dist - 3);
-    cam.far = dist + 3;
+    const objects = objectsOf(v);
+    const reach = 1 + 2 * Math.max(...objects.map((o) => o.size));
+    cam.near = Math.max(0.01, dist - reach);
+    cam.far = dist + reach;
     cam.position.set(0, 0, dist);
     cam.lookAt(0, 0, 0);
     cam.updateProjectionMatrix();
-    // Pose: turn about up, then tip towards you, then roll in the picture; then move in the frame.
+    // Each model: turn about up, then tip towards you, then roll in the picture; then move in the
+    // frame and size.
     const hh = Math.tan(half) * dist;
-    this.pivot.rotation.copy(new Euler(rad(v.tip), rad(v.turn), rad(v.roll), "ZXY"));
-    this.pivot.position.set(v.x * hh * aspect, v.y * hh, 0);
+    this.place(keys);
+    objects.forEach((o, i) => {
+      const g = this.pivots[i]!.group;
+      g.rotation.copy(new Euler(rad(o.tip), rad(o.turn), rad(o.roll), "ZXY"));
+      g.position.set(o.x * hh * aspect, o.y * hh, 0);
+      g.scale.setScalar(o.size);
+    });
+    this.scene.updateMatrixWorld();
 
     // Light: round the picture (0 = from above), height = how far round towards you.
     const el = rad(8 + v.height * 72);
@@ -215,7 +320,8 @@ export class PoseRenderer {
     u.ink!.value = hex(v.ink);
     u.fillColor!.value = hex(v.color);
     u.bg!.value = hex(v.bg);
-    u.clear!.value = v.clear ? 1 : 0;
+    // The models are drawn on nothing; the background, picture and shadows go under them in 2D.
+    u.clear!.value = 1;
     u.line!.value = v.line;
     u.detail!.value = v.detail;
     u.outline!.value = v.outline ? 1 : 0;
@@ -228,17 +334,92 @@ export class PoseRenderer {
     gl.setClearColor(0x000000, 0);
     gl.clear();
     gl.render(this.quadScene, this.quadCam);
+    this.compose(v, w, h, keys, backdrop, az);
   }
 
-  async png(v: PoseView, w: number, h: number): Promise<Blob> {
-    this.draw(v, w, h);
+  /** The finished picture: background colour or picture, shadows, then the models. */
+  private compose(v: PoseView, w: number, h: number, keys: string[], backdrop: HTMLImageElement | null, az: number) {
+    const ctx = this.out;
+    ctx.save();
+    ctx.clearRect(0, 0, w, h);
+    if (!v.clear) {
+      ctx.fillStyle = v.bg;
+      ctx.fillRect(0, 0, w, h);
+      if (v.backdrop && backdrop?.naturalWidth) {
+        const r = backdropRect(v.backdrop, backdrop.naturalWidth, backdrop.naturalHeight, w, h);
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(backdrop, r.x, r.y, r.w, r.h);
+      }
+    }
+    const sh = shadowOf(v);
+    const unit = h / 1000;
+    // Shadows fall away from the light (0° = light from above, so the shadow falls below).
+    const away = { x: -Math.sin(az), y: Math.cos(az) };
+    if (sh.kind === "ground") {
+      for (const b of this.screenBounds(keys, w, h)) {
+        const width = b.maxX - b.minX;
+        // A pool of shade on the ground under the model, nudged away from the light.
+        const rx = width * 0.55;
+        const ry = Math.max(2, rx * 0.2);
+        const cx = (b.minX + b.maxX) / 2 + away.x * width * 0.15;
+        const cy = b.maxY + ry * 0.35;
+        const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+        g.addColorStop(0, `rgba(0,0,0,${sh.strength})`);
+        g.addColorStop(Math.min(0.9, (1 - sh.soft) * 0.7), `rgba(0,0,0,${sh.strength * 0.8})`);
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(1, ry / rx);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, 0, rx, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+    if (sh.kind === "drop") {
+      const d = (4 + sh.distance * 90) * unit;
+      ctx.shadowColor = `rgba(0,0,0,${sh.strength})`;
+      ctx.shadowBlur = (2 + sh.soft * 70) * unit;
+      ctx.shadowOffsetX = away.x * d;
+      ctx.shadowOffsetY = away.y * d;
+    }
+    ctx.drawImage(this.glCanvas, 0, 0, w, h);
+    ctx.restore();
+  }
+
+  /** Where each drawn model sits in the picture, in pixels (from its sample points). */
+  private screenBounds(keys: string[], w: number, h: number) {
+    const out: { minX: number; maxX: number; minY: number; maxY: number }[] = [];
+    const p = new Vector3();
+    keys.forEach((key, i) => {
+      const g = this.pivots[i]?.group;
+      const pts = this.points.get(key);
+      if (!g?.visible || !pts?.length) return;
+      const b = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
+      for (const q of pts) {
+        p.copy(q).applyMatrix4(g.matrixWorld).project(this.persp);
+        const x = (p.x * 0.5 + 0.5) * w;
+        const y = (0.5 - p.y * 0.5) * h;
+        b.minX = Math.min(b.minX, x);
+        b.maxX = Math.max(b.maxX, x);
+        b.minY = Math.min(b.minY, y);
+        b.maxY = Math.max(b.maxY, y);
+      }
+      out.push(b);
+    });
+    return out;
+  }
+
+  async png(v: PoseView, w: number, h: number, keys?: string[], backdrop?: HTMLImageElement | null): Promise<Blob> {
+    this.draw(v, w, h, keys, backdrop);
     const blob = await new Promise<Blob | null>((res) => this.canvas.toBlob(res, "image/png"));
     if (!blob) throw new Error("The picture couldn't be made. Try a smaller size.");
     return blob;
   }
 
-  thumb(v: PoseView, w: number, h: number): string {
-    this.draw(v, w, h);
+  thumb(v: PoseView, w: number, h: number, keys?: string[], backdrop?: HTMLImageElement | null): string {
+    this.draw(v, w, h, keys, backdrop);
     return this.canvas.toDataURL("image/png");
   }
 

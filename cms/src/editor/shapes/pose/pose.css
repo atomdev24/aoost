@@ -35,7 +35,9 @@
   font-size: var(--ed-fs-hint);
 }
 .pose-tool {
-  grid-template-columns: repeat(2, auto);
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
 }
 .pose-tool button {
   min-height: 30px;
@@ -44,6 +46,92 @@
 .pose-tool button:disabled {
   cursor: default;
   opacity: 0.45;
+}
+.pose-guides-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pose-guides-btn.is-on {
+  border-color: var(--ed-accent);
+  color: var(--ed-text);
+}
+/* Guide lines over the preview: in difference, so they read on light and dark backgrounds. */
+.pose-guides {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  pointer-events: none;
+  mix-blend-mode: difference;
+}
+.pose-guides line,
+.pose-guides circle {
+  fill: none;
+  stroke: rgb(var(--ed-tint) / 0.55);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.pose-picked {
+  position: absolute;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgb(var(--ed-shade) / 0.55);
+  backdrop-filter: blur(8px);
+  color: var(--ed-text);
+  font: 500 var(--ed-fs-hint) / 1.2 var(--ed-font);
+  pointer-events: none;
+}
+.pose-objects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pose-object {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--ed-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ed-sub);
+  font: 500 var(--ed-fs-label) / 1.1 var(--ed-font);
+  cursor: pointer;
+}
+.pose-object.is-on {
+  border-color: var(--ed-accent);
+  background: var(--ed-seg-on);
+  color: var(--ed-text);
+}
+.pose-object:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.pose-add {
+  border-style: dashed;
+}
+.pose-objects-hint {
+  margin: 0;
+}
+.pose-guide-kinds {
+  grid-template-columns: repeat(4, 1fr);
+}
+.pose-backdrop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pose-backdrop img {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--ed-r-btn);
+  object-fit: cover;
+  background: var(--ed-input);
+}
+.pose-backdrop div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 .pose-lock {
   display: inline-flex;
@@ -119,4 +207,48 @@
   .pose .lk-top h1 {
     white-space: nowrap;
   }
+}
+
+/* The background picture chooser. */
+.pose-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 16px 16px;
+  max-height: min(70vh, 640px);
+  overflow-y: auto;
+}
+.pose-pick-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.pose-pick-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pose-pick-grid button {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid var(--ed-line);
+  border-radius: var(--ed-r-btn);
+  background: var(--ed-input);
+  overflow: hidden;
+  cursor: pointer;
+}
+.pose-pick-grid button:hover,
+.pose-pick-grid button:focus-visible {
+  border-color: var(--ed-accent);
+}
+.pose-pick-grid img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }

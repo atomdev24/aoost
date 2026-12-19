@@ -22,7 +22,18 @@ from the model.
   move), arrow keys nudge the focused preview (shift: further, one undo per run), and "Left /
   right", "Up / down" sliders sit under Frame. The model can go further off centre when zoomed in
   (up to ±zoom halves of the frame, max 4), so any part can be brought to the middle. Saved views
-  keep where it sits (x, y). Quick views: front,
+  keep where it sits (x, y).
+- *Several models, guides, background picture, shadow* (Alex, 19 Dec). "+ Add" puts a copy of
+  the picked model beside it (up to 8; the camera steps back so they fit); chips under "In the
+  picture" or a tap in the preview pick which one the Pose controls and drags act on, each with
+  its own turn, tip, roll, place and Size. The first model stays in the view's own fields and the
+  rest go in `more`, so older views load unchanged. **Guides** (Thirds, Grid, Centre) sit over the
+  preview only, remembered per device. **Scene** tab: a background picture from the media library
+  or an upload (`backdrop`: url, focal x/y, zoom 1–4, like the main editor's picture crop; the
+  Background drag mode pans it, the wheel zooms it) and a shadow: Drop (soft copy away from the
+  light) or Ground (a pool under each model), with strength, softness and distance. The models are
+  drawn in WebGL on nothing, then a 2D pass adds background colour or picture, shadows and the
+  models, so exports and thumbnails match the preview. Quick views: front,
   ¾, side, back, top, below. **Lock** stops the model moving (the look still changes); a saved view
   opens locked.
 - *Looks.* Metal (studio reflections), Clay (matte, for drawing reference), Line art, Sketch
